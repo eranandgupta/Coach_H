@@ -209,6 +209,12 @@ export default function FitnessToolPage({ params }: { params: { tool: string } }
                 <div className="mt-1 text-sm text-gray-400">{t.tagline}</div>
               </Link>
             ))}
+            {tool.guides?.map((g) => (
+              <Link key={g.href} href={g.href} className="rounded-xl border border-white/10 p-4 hover:border-brand-blue/50 transition-colors">
+                <div className="font-semibold text-white">{g.label}</div>
+                <div className="mt-1 text-sm text-gray-400">{g.detail}</div>
+              </Link>
+            ))}
             <Link href="/calorie-calculator" className="rounded-xl border border-white/10 p-4 hover:border-brand-blue/50 transition-colors">
               <div className="font-semibold text-white">Indian Food Calorie Calculator</div>
               <div className="mt-1 text-sm text-gray-400">Count the calories and macros in dal, roti, rice and full meals.</div>

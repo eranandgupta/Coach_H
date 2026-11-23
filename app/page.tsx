@@ -44,6 +44,7 @@ import AnnouncementBar from '@/components/AnnouncementBar';
 import Fireworks from '@/components/diwali/Fireworks';
 import Diya from '@/components/diwali/Diya';
 import LazyVideo from '@/components/LazyVideo';
+import HomeCalculators from '@/components/HomeCalculators';
 import { useCart } from '@/contexts/CartContext';
 import {
   LOWEST_PLAN_PRICE,
@@ -2307,6 +2308,9 @@ export default function Home() {
           )}
         </div>
       </section>
+
+      {/* All calculators in one place */}
+      <HomeCalculators />
 
       {/* Rhynogrip Fitness Gear Partner Section */}
       <section className="py-12 md:py-16 px-4 md:px-6 relative overflow-hidden section-glass border-y border-white/[0.04] cv-auto" aria-label="Fitness gear partner Rhynogrip">

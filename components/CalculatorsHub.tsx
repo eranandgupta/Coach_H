@@ -26,6 +26,8 @@ export const CALCULATORS: { slug: CalcSlug; label: string; hint: string }[] = [
   { slug: 'bmi-calculator', label: 'BMI', hint: 'BMI against Indian and WHO cut-offs.' },
   { slug: 'ideal-weight-calculator', label: 'Ideal Weight', hint: 'Healthy weight range for a height.' },
   { slug: 'body-fat-calculator', label: 'Body Fat', hint: 'Estimate body-fat % with a tape measure.' },
+  { slug: 'one-rep-max-calculator', label: 'One Rep Max', hint: 'Estimate a 1RM and working weights from any set.' },
+  { slug: 'water-intake-calculator', label: 'Water', hint: 'Daily water target, plus sweat lost in training.' },
 ];
 
 interface CalculatorsHubProps {

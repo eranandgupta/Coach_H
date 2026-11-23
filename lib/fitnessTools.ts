@@ -210,6 +210,56 @@ export function bodyFatBand(pct: number, sex: Sex): BodyFatBand | null {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// One-rep max — Epley (1985) and Brzycki (1993) rep-to-max estimates
+// ─────────────────────────────────────────────────────────────────────────────
+/** Highest rep count the estimate is shown for without a caution. */
+export const ORM_MAX_REPS = 10;
+
+export function epley1rm(weightKg: number, reps: number): number {
+  return reps <= 1 ? weightKg : weightKg * (1 + reps / 30);
+}
+
+export function brzycki1rm(weightKg: number, reps: number): number {
+  return reps <= 1 ? weightKg : (weightKg * 36) / (37 - reps);
+}
+
+/** Estimated 1RM: the average of Epley and Brzycki, to 0.5 kg. */
+export function oneRepMax(weightKg: number, reps: number) {
+  const e = epley1rm(weightKg, reps);
+  const b = brzycki1rm(weightKg, reps);
+  const half = (n: number) => Math.round(n * 2) / 2;
+  return { epley: half(e), brzycki: half(b), estimate: half((e + b) / 2) };
+}
+
+/** Share of 1RM you can lift for a number of reps (Brzycki in reverse: 1 rep = 100%). */
+export function percentForReps(reps: number): number {
+  return reps <= 1 ? 1 : (37 - reps) / 36;
+}
+
+/** Plate-friendly load: rounded to the nearest 2.5 kg. */
+export const plateRound = (kgValue: number) => Math.round(kgValue / 2.5) * 2.5;
+
+export const ORM_REP_TARGETS = [1, 2, 3, 4, 5, 6, 8, 10, 12];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Water — EFSA 2010 adequate intakes; sweat loss from a before/after weigh-in
+// ─────────────────────────────────────────────────────────────────────────────
+/** EFSA (2010): "a daily intake of 2.0 litres is considered adequate for women and 2.5 litres for men". */
+export const WATER_ADEQUATE_L: Record<Sex, number> = { female: 2.0, male: 2.5 };
+export const GLASS_ML = 250;
+
+export const glasses = (litres: number) => Math.round((litres * 1000) / GLASS_ML);
+
+/** Fluid lost in a session: each kg of body weight lost is about 1 litre, plus whatever you drank during it. */
+export function sweatLossL(beforeKg: number, afterKg: number, drankMl = 0): number {
+  return Math.max(0, round1(beforeKg - afterKg + drankMl / 1000));
+}
+
+export function dailyWaterL(sex: Sex, sweatL = 0): number {
+  return round1(WATER_ADEQUATE_L[sex] + sweatL);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Tool pages — copy, worked examples and reference tables
 // ─────────────────────────────────────────────────────────────────────────────
 export type ToolSlug =
@@ -220,7 +270,9 @@ export type ToolSlug =
   | 'protein-calculator'
   | 'macro-calculator'
   | 'ideal-weight-calculator'
-  | 'body-fat-calculator';
+  | 'body-fat-calculator'
+  | 'one-rep-max-calculator'
+  | 'water-intake-calculator';
 
 export interface ToolFaq { question: string; answer: string; }
 
@@ -252,6 +304,8 @@ export interface FitnessTool {
   faqs: ToolFaq[];
   sources: string[];
   related: ToolSlug[];
+  /** Extra internal links shown with the related calculators (exercise guides, plans). */
+  guides?: { href: string; label: string; detail: string }[];
 }
 
 // Reference people used in worked examples.
@@ -352,7 +406,7 @@ export const FITNESS_TOOLS: FitnessTool[] = [
     metaTitle: 'TDEE Calculator: Maintenance Calories & BMR',
     metaDescription:
       'Free TDEE calculator. Enter age, sex, height, weight and activity level to get your BMR and maintenance calories with the Mifflin-St Jeor equation.',
-    keywords: ['tdee calculator', 'maintenance calorie calculator', 'bmr calculator', 'tdee calculator india', 'how many calories should i eat', 'daily calorie requirement calculator', 'mifflin st jeor calculator'],
+    keywords: ['tdee calculator', 'maintenance calorie calculator', 'tdee calculator india', 'how many calories should i eat', 'daily calorie requirement calculator', 'mifflin st jeor calculator'],
     answer:
       'TDEE (total daily energy expenditure) is the number of calories you burn in a day, so eating at your TDEE keeps your weight steady. It is your BMR, the calories your body uses at complete rest, multiplied by an activity factor between 1.2 and 1.9. This calculator uses the Mifflin-St Jeor equation, which comparison studies have found to be the most accurate BMR formula for most adults.',
     formulaLines: [
@@ -405,7 +459,7 @@ export const FITNESS_TOOLS: FitnessTool[] = [
       'Mifflin M.D., St Jeor S.T. et al. A new predictive equation for resting energy expenditure in healthy individuals. American Journal of Clinical Nutrition, 1990',
       'Frankenfield D. et al. Comparison of predictive equations for resting metabolic rate in healthy nonobese and obese adults. Journal of the American Dietetic Association, 2005',
     ],
-    related: ['calorie-deficit-calculator', 'macro-calculator', 'protein-calculator'],
+    related: ['bmr-calculator', 'calorie-deficit-calculator', 'macro-calculator', 'protein-calculator'],
   },
   {
     slug: 'calorie-deficit-calculator',
@@ -718,6 +772,209 @@ export const FITNESS_TOOLS: FitnessTool[] = [
       'American Council on Exercise (ACE). Percent body fat norms for men and women',
     ],
     related: ['bmi-calculator', 'ideal-weight-calculator', 'macro-calculator'],
+  },
+  {
+    slug: 'bmr-calculator',
+    name: 'BMR Calculator',
+    tagline: 'Calories your body burns at complete rest.',
+    metaTitle: 'BMR Calculator: Basal Metabolic Rate (Mifflin-St Jeor)',
+    metaDescription:
+      'Free BMR calculator. Enter age, sex, height and weight to get your basal metabolic rate in kcal a day with the Mifflin-St Jeor equation, plus your daily calories.',
+    keywords: ['bmr calculator', 'basal metabolic rate calculator', 'bmr calculator india', 'how to calculate bmr', 'bmr calculator for women', 'bmr calculator for men', 'what is my bmr', 'resting metabolic rate calculator'],
+    answer: `BMR (basal metabolic rate) is the number of calories your body burns at complete rest, just to keep you alive: breathing, circulation, brain and organ function. A ${MAN.age}-year-old man who weighs ${MAN.weight} kg and is ${MAN.height} cm tall has a BMR of about ${fmt(manBmr)} kcal a day; a ${WOMAN.age}-year-old woman at ${WOMAN.weight} kg and ${WOMAN.height} cm has about ${fmt(womanBmr)} kcal. This calculator uses the Mifflin-St Jeor equation. Your daily calorie need is higher than your BMR once you add movement.`,
+    formulaLines: [
+      'BMR (men)   = 10 × weight (kg) + 6.25 × height (cm) − 5 × age + 5',
+      'BMR (women) = 10 × weight (kg) + 6.25 × height (cm) − 5 × age − 161',
+    ],
+    method:
+      'Weight and height raise BMR because a bigger body has more tissue to keep running; age lowers it, by 5 kcal a day for every year in the equation. Men and women differ by 166 kcal at the same size because men carry more muscle on average. BMR is not what you should eat: multiply it by an activity factor to get your maintenance calories (TDEE).',
+    example: `A ${MAN.age}-year-old man, ${MAN.weight} kg and ${MAN.height} cm: 10 × ${MAN.weight} + 6.25 × ${MAN.height} − 5 × ${MAN.age} + 5 = ${fmt(manBmr)} kcal a day, or about ${Math.round(manBmr / 24)} kcal an hour at rest. On a sedentary day (BMR × 1.2) he burns about ${fmt(tdee(MAN.sex, MAN.weight, MAN.height, MAN.age, 'sedentary'))} kcal. A ${WOMAN.age}-year-old woman, ${WOMAN.weight} kg and ${WOMAN.height} cm: 10 × ${WOMAN.weight} + 6.25 × ${WOMAN.height} − 5 × ${WOMAN.age} − 161 = ${fmt(womanBmr)} kcal a day.`,
+    table: {
+      caption: `BMR by age for a ${MAN.weight} kg, ${MAN.height} cm man and a ${WOMAN.weight} kg, ${WOMAN.height} cm woman`,
+      headers: ['Age', `Man (${MAN.weight} kg, ${MAN.height} cm)`, `Woman (${WOMAN.weight} kg, ${WOMAN.height} cm)`],
+      rows: [20, 30, 40, 50, 60, 70].map((age) => [
+        `${age} years`,
+        `${fmt(bmr('male', MAN.weight, MAN.height, age))} kcal`,
+        `${fmt(bmr('female', WOMAN.weight, WOMAN.height, age))} kcal`,
+      ]),
+      note: 'Mifflin-St Jeor equation. Kcal per day at complete rest.',
+    },
+    coachNote:
+      'People often worry their BMR is "slow". At the same weight and height, the equation only moves 50 kcal a day per decade of age, less than a teaspoon of ghee. Most stalled fat loss comes from eating more and moving less than people think, not from a broken metabolism. Muscle is the part of BMR you can change: strength training two to four times a week and enough protein help you keep it while you diet, and build more when you eat at or above maintenance.',
+    faqs: [
+      {
+        question: 'What is BMR?',
+        answer:
+          'BMR stands for basal metabolic rate: the calories your body uses in 24 hours at complete rest to keep breathing, circulating blood and running your brain and organs. It is the largest part of the calories most people burn in a day, but it does not include walking, work, exercise or digesting food.',
+      },
+      {
+        question: 'How do I calculate my BMR?',
+        answer: `Use the Mifflin-St Jeor equation. For men: 10 × weight in kg + 6.25 × height in cm − 5 × age + 5. For women, the last step is − 161 instead of + 5. A ${MAN.age}-year-old man who weighs ${MAN.weight} kg and is ${MAN.height} cm tall has a BMR of ${fmt(manBmr)} kcal a day.`,
+      },
+      {
+        question: 'What is the difference between BMR and TDEE?',
+        answer: `BMR is what you burn lying still all day. TDEE (total daily energy expenditure) is BMR multiplied by an activity factor from 1.2 to 1.9, adding everything you do on top. For the ${MAN.age}-year-old man above, BMR is ${fmt(manBmr)} kcal and TDEE ranges from ${fmt(tdee(MAN.sex, MAN.weight, MAN.height, MAN.age, 'sedentary'))} kcal (sedentary) to ${fmt(tdee(MAN.sex, MAN.weight, MAN.height, MAN.age, 'extra'))} kcal (extra active). Plan your diet from TDEE, not BMR.`,
+      },
+      {
+        question: 'Should I eat less than my BMR to lose weight?',
+        answer:
+          'Usually there is no need. Because your TDEE is well above your BMR, a deficit of 300–500 kcal below TDEE is enough for steady fat loss for most people and often still sits above BMR. Very low intakes make it harder to keep muscle and to stick with the diet. Use the calorie deficit calculator to set a target with a safety floor.',
+      },
+      {
+        question: 'Does BMR go down with age?',
+        answer: `In the Mifflin-St Jeor equation, each year of age lowers BMR by 5 kcal a day, so 50 kcal per decade at the same weight and height. For a ${MAN.weight} kg, ${MAN.height} cm man that is ${fmt(bmr('male', MAN.weight, MAN.height, 30))} kcal at 30 and ${fmt(bmr('male', MAN.weight, MAN.height, 50))} kcal at 50. Losing muscle as you age makes the real drop bigger, which strength training helps prevent.`,
+      },
+      {
+        question: 'How accurate is a BMR calculator?',
+        answer:
+          'For most healthy adults the Mifflin-St Jeor equation predicts resting metabolism to within about 10%, and comparison studies found it the most accurate of the common equations. Any equation can be off for an individual; a lab test (indirect calorimetry) measures it directly if you ever need an exact number.',
+      },
+    ],
+    sources: [
+      'Mifflin M.D., St Jeor S.T. et al. A new predictive equation for resting energy expenditure in healthy individuals. American Journal of Clinical Nutrition, 1990',
+      'Frankenfield D. et al. Comparison of predictive equations for resting metabolic rate in healthy nonobese and obese adults. Journal of the American Dietetic Association, 2005',
+    ],
+    related: ['tdee-calculator', 'calorie-deficit-calculator', 'macro-calculator'],
+  },
+  {
+    slug: 'one-rep-max-calculator',
+    name: 'One Rep Max Calculator',
+    tagline: 'Estimate your 1RM and training weights from any set.',
+    metaTitle: 'One Rep Max Calculator (1RM): Epley & Brzycki',
+    metaDescription:
+      'Free one rep max calculator. Enter the weight you lifted and your reps to estimate your 1RM with the Epley and Brzycki formulas, plus a % of 1RM chart for training.',
+    keywords: ['one rep max calculator', '1rm calculator', 'one rep max', 'bench press max calculator', 'squat 1rm calculator', 'deadlift max calculator', 'epley formula', 'brzycki formula', 'percentage of 1rm chart'],
+    answer: `Your one rep max (1RM) is the heaviest weight you can lift once with good form. You do not need to test it: you can estimate it from a set of 2–${ORM_MAX_REPS} reps. The Epley formula is weight × (1 + reps ÷ 30) and the Brzycki formula is weight × 36 ÷ (37 − reps). If you bench 60 kg for 5 reps, Epley gives ${oneRepMax(60, 5).epley} kg and Brzycki ${oneRepMax(60, 5).brzycki} kg, so your estimated 1RM is about ${oneRepMax(60, 5).estimate} kg.`,
+    formulaLines: [
+      'Epley:   1RM = weight × (1 + reps ÷ 30)',
+      'Brzycki: 1RM = weight × 36 ÷ (37 − reps)',
+      'Estimate = average of the two, to the nearest 0.5 kg',
+      'Weight for N reps = 1RM × (37 − N) ÷ 36',
+    ],
+    method: `Both formulas turn a set taken close to failure into a predicted single. Up to about ${ORM_MAX_REPS} reps they stay within a few kilograms of each other (60 kg for 5 reps: Epley ${oneRepMax(60, 5).epley} kg, Brzycki ${oneRepMax(60, 5).brzycki} kg). Beyond that they split: with 50 kg for 15 reps, Epley gives ${oneRepMax(50, 15).epley} kg and Brzycki ${oneRepMax(50, 15).brzycki} kg. That is why the result is most trustworthy from a set of ${ORM_MAX_REPS} reps or fewer. Run in reverse, the same maths gives the weight to use for any rep target.`,
+    example: `You squat 80 kg for 6 reps with good form and stop with about one rep left. Epley: 80 × (1 + 6 ÷ 30) = ${oneRepMax(80, 6).epley} kg. Brzycki: 80 × 36 ÷ 31 = ${oneRepMax(80, 6).brzycki} kg. Estimated 1RM: ${oneRepMax(80, 6).estimate} kg. For sets of 8 you would load about ${plateRound(oneRepMax(80, 6).estimate * percentForReps(8))} kg, and for sets of 10 about ${plateRound(oneRepMax(80, 6).estimate * percentForReps(10))} kg.`,
+    table: {
+      caption: 'Percentage of 1RM chart: training weights for a 100 kg one rep max',
+      headers: ['Reps', '% of 1RM', 'Weight (100 kg 1RM)', 'Typical use'],
+      rows: ORM_REP_TARGETS.map((r) => [
+        `${r} ${r === 1 ? 'rep' : 'reps'}`,
+        `${Math.round(percentForReps(r) * 100)}%`,
+        `${plateRound(100 * percentForReps(r))} kg`,
+        r <= 3 ? 'Heavy strength work' : r <= 6 ? 'Strength and size' : 'Muscle building',
+      ]),
+      note: 'Brzycki formula in reverse, rounded to the nearest 2.5 kg plate jump. Swap 100 for your own 1RM.',
+    },
+    coachNote:
+      'You almost never need to test a true max, and beginners should not. A hard set of 3–6 reps with clean form tells you as much, with far less risk. Re-estimate every four to six weeks from your best recent set and let the number guide your loading, not your ego: if the bar slows down or your form breaks before the planned reps, the weight is too heavy that day. Formulas fit barbell lifts best; for machines and dumbbells, treat the result as a rough guide.',
+    faqs: [
+      {
+        question: 'What is a one rep max?',
+        answer:
+          'Your one rep max (1RM) is the most weight you can lift for one complete repetition of an exercise with correct form. It is the standard way to measure strength on lifts like the squat, bench press, deadlift and overhead press, and training programmes often set weights as a percentage of it.',
+      },
+      {
+        question: 'How do I calculate my 1RM without maxing out?',
+        answer: `Lift a weight for as many good reps as you can, ideally between 2 and ${ORM_MAX_REPS}, then use a formula. Epley: weight × (1 + reps ÷ 30). Brzycki: weight × 36 ÷ (37 − reps). For 60 kg × 5 reps, that gives ${oneRepMax(60, 5).epley} kg and ${oneRepMax(60, 5).brzycki} kg; the calculator averages them to ${oneRepMax(60, 5).estimate} kg.`,
+      },
+      {
+        question: 'Which 1RM formula is most accurate?',
+        answer: `Neither is perfect for everyone, and at low reps they give almost the same answer. They separate on high-rep sets: with 50 kg for 15 reps, Epley says ${oneRepMax(50, 15).epley} kg and Brzycki ${oneRepMax(50, 15).brzycki} kg. Averaging the two and using a set of ${ORM_MAX_REPS} reps or fewer gives the most dependable estimate.`,
+      },
+      {
+        question: 'What percentage of my 1RM should I lift to build muscle?',
+        answer: `Muscle grows across a wide range of loads as long as sets are taken close to failure. A practical middle ground is sets of 6–12 reps, which is about ${Math.round(percentForReps(12) * 100)}–${Math.round(percentForReps(6) * 100)}% of your 1RM. Heavy sets of 1–5 reps (about ${Math.round(percentForReps(5) * 100)}–100%) build maximal strength most directly.`,
+      },
+      {
+        question: 'Is it safe for beginners to test a one rep max?',
+        answer:
+          'A true max attempt is not needed in your first months of training. Technique is still changing, and a heavy single carries more risk for little benefit. Estimate your 1RM from a 5–8 rep set instead, and if you do test a true max later, use a spotter or safety bars.',
+      },
+      {
+        question: 'How often should I recalculate my 1RM?',
+        answer:
+          'Every four to six weeks, from your best recent set rather than a dedicated test. Beginners often get stronger week to week, so their estimate goes out of date faster; experienced lifters change more slowly.',
+      },
+    ],
+    sources: [
+      'Epley B. Poundage chart. Boyd Epley Workout. Lincoln, NE: Body Enterprises, 1985',
+      'Brzycki M. Strength testing: predicting a one-rep max from reps-to-fatigue. Journal of Physical Education, Recreation & Dance, 1993',
+    ],
+    related: ['protein-calculator', 'tdee-calculator', 'body-fat-calculator'],
+    guides: [
+      { href: '/exercises/barbell-back-squat', label: 'How to Barbell Back Squat', detail: 'Setup, steps and common mistakes.' },
+      { href: '/exercises/barbell-bench-press', label: 'How to Bench Press', detail: 'Setup, steps and common mistakes.' },
+      { href: '/exercises/barbell-overhead-press', label: 'How to Overhead Press', detail: 'Setup, steps and common mistakes.' },
+      { href: '/exercises/romanian-deadlift', label: 'How to Romanian Deadlift', detail: 'Setup, steps and common mistakes.' },
+    ],
+  },
+  {
+    slug: 'water-intake-calculator',
+    name: 'Water Intake Calculator',
+    tagline: 'Daily water target, plus what you sweat out in training.',
+    metaTitle: 'Water Intake Calculator: How Much Water Should I Drink?',
+    metaDescription:
+      'Free water intake calculator. See how much water to drink a day in litres and glasses (EFSA and NHS guidance), and how much extra to replace sweat after exercise.',
+    keywords: ['water intake calculator', 'how much water should i drink a day', 'daily water intake', 'water intake calculator india', 'how many litres of water a day', 'water intake for gym', 'how much water to drink after workout', 'sweat rate calculator'],
+    answer: `The European Food Safety Authority (EFSA) considers ${WATER_ADEQUATE_L.female.toFixed(1)} litres of water a day adequate for women and ${WATER_ADEQUATE_L.male.toFixed(1)} litres for men; that is about ${glasses(WATER_ADEQUATE_L.female)} and ${glasses(WATER_ADEQUATE_L.male)} glasses of ${GLASS_ML} ml. The NHS suggests 6 to 8 cups or glasses of fluid a day, and more if you are in a hot environment or physically active for long periods. Water, lower-fat milk and lower-sugar drinks, including tea and coffee, all count, and food provides some fluid too.`,
+    formulaLines: [
+      `Baseline: ${WATER_ADEQUATE_L.female.toFixed(1)} L a day (women), ${WATER_ADEQUATE_L.male.toFixed(1)} L a day (men)  — EFSA`,
+      'Sweat lost (L) = weight before − weight after (kg) + fluid drunk during (L)',
+      'Training day = baseline + sweat lost',
+      `Glasses = litres × 1,000 ÷ ${GLASS_ML} ml`,
+    ],
+    method:
+      'The baseline covers an ordinary day. On training days, a simple weigh-in shows what you sweated out: weigh yourself before and after a session in the same clothes, and each kilogram you have lost is about a litre of fluid, because a litre of water weighs a kilogram. Add anything you drank during the session, since that was lost too. Replace it over the next few hours on top of your usual intake.',
+    example: (() => {
+      const sweat = sweatLossL(70, 69.4, 300);
+      const day = dailyWaterL('male', sweat);
+      return `A man weighs 70.0 kg before an hour of training and 69.4 kg after, and drank 300 ml during it. He sweated out about 0.6 + 0.3 = ${sweat} litres. His day's target becomes ${WATER_ADEQUATE_L.male.toFixed(1)} + ${sweat} = ${day} litres, about ${glasses(day)} glasses of ${GLASS_ML} ml.`;
+    })(),
+    table: {
+      caption: 'Daily water: baseline and training days, in litres and glasses',
+      headers: ['Day', 'Women', 'Men'],
+      rows: [0, 0.5, 1, 1.5].map((sweat) => [
+        sweat === 0 ? 'Ordinary day (baseline)' : `Training day, ${sweat} L sweated`,
+        `${dailyWaterL('female', sweat).toFixed(1)} L (${glasses(dailyWaterL('female', sweat))} glasses)`,
+        `${dailyWaterL('male', sweat).toFixed(1)} L (${glasses(dailyWaterL('male', sweat))} glasses)`,
+      ]),
+      note: `Glasses of ${GLASS_ML} ml. Baseline from EFSA (2010). Needs are higher in hot weather, in pregnancy and breastfeeding, and when ill.`,
+    },
+    coachNote:
+      'A common pattern on busy workdays is almost no water until evening, then a lot at once. Spread it instead: a glass when you wake up, one with each meal, and a bottle at your desk and in your gym bag. Your morning chai and coffee count. In an Indian summer or on long, sweaty sessions, do the before-and-after weigh-in once or twice to learn your own sweat loss rather than guessing. If a doctor has told you to limit fluids, for example for kidney or heart conditions, follow that advice over any calculator.',
+    faqs: [
+      {
+        question: 'How much water should I drink a day?',
+        answer: `EFSA considers ${WATER_ADEQUATE_L.female.toFixed(1)} litres a day adequate for women and ${WATER_ADEQUATE_L.male.toFixed(1)} litres for men. The NHS guide is 6 to 8 cups or glasses of fluid a day. You may need more in hot weather, when you are physically active for long periods, when pregnant or breastfeeding, or when ill.`,
+      },
+      {
+        question: 'Do tea and coffee count towards my water intake?',
+        answer:
+          'Yes. The NHS says water, lower-fat milk and lower-sugar drinks, including tea and coffee, all count as part of your daily intake. Water is still the best everyday choice, because it has no calories or sugar. Watch the sugar in chai and the calories in sweetened drinks.',
+      },
+      {
+        question: 'How much extra water should I drink when I work out?',
+        answer: `Replace what you sweat out. Weigh yourself before and after a session: each kilogram lost is about a litre of fluid, plus whatever you drank during it. If you drop 0.6 kg and drank 300 ml, you lost about ${sweatLossL(70, 69.4, 300)} litres, so add that to your day. The NHS advises drinking extra fluids after sweating from physical activity, and says water is the best way to replace lost fluids.`,
+      },
+      {
+        question: 'How many glasses of water is 2.5 litres?',
+        answer: `${WATER_ADEQUATE_L.male.toFixed(1)} litres is ${glasses(WATER_ADEQUATE_L.male)} glasses of ${GLASS_ML} ml, and ${WATER_ADEQUATE_L.female.toFixed(1)} litres is ${glasses(WATER_ADEQUATE_L.female)} glasses. Many steel tumblers and drinking glasses in Indian homes hold 200–300 ml, so check yours with a measuring jug once.`,
+      },
+      {
+        question: 'Does water from food count?',
+        answer:
+          'Yes, food provides some of your fluid. Fruits, vegetables, dal, curd and soups all contain water. That is why the guidance is a guide rather than an exact target, and why you do not need to force down water you are not thirsty for on a cool, quiet day.',
+      },
+      {
+        question: 'Does drinking more water help with weight loss?',
+        answer:
+          'Water has no calories, so swapping sugary drinks, packaged juices and sweet chai for water cuts calories without effort. Water itself does not burn fat. Fat loss still comes from a calorie deficit; use the calorie deficit calculator to set yours.',
+      },
+    ],
+    sources: [
+      'European Food Safety Authority (EFSA). EFSA sets European dietary reference values for nutrient intakes (water, fats, carbohydrates, dietary fibre), 26 March 2010',
+      'NHS. Water, drinks and hydration. Page last reviewed 17 May 2023',
+    ],
+    related: ['calorie-deficit-calculator', 'tdee-calculator', 'protein-calculator'],
   },
 ];
 

@@ -8,9 +8,9 @@ import { FITNESS_TOOLS, TOOLS_BASE } from '@/lib/fitnessTools';
 const WHATSAPP_CONSULT =
   'https://wa.me/917303484648?text=Hi%20Coach%20Himanshu!%20I%20want%20to%20start%20a%20free%20consultation.';
 
-const title = 'Free Fitness Calculators: BMI, TDEE, Protein & Macros';
+const title = 'Free Fitness Calculators: BMI, BMR, TDEE, 1RM & Water';
 const description =
-  'Free fitness calculators for Indians: BMI with Asian Indian cut-offs, TDEE, calorie deficit, protein, macros, ideal weight and body fat. No sign-up.';
+  'Free fitness calculators for Indians: BMI with Asian Indian cut-offs, BMR, TDEE, calorie deficit, protein, macros, ideal weight, body fat, one rep max and water intake. No sign-up.';
 
 export const metadata: Metadata = {
   title,
@@ -19,12 +19,15 @@ export const metadata: Metadata = {
     'fitness calculators',
     'free fitness calculator',
     'bmi calculator india',
+    'bmr calculator',
     'tdee calculator',
     'calorie deficit calculator',
     'protein calculator',
     'macro calculator',
     'ideal weight calculator',
     'body fat calculator',
+    'one rep max calculator',
+    'water intake calculator',
   ],
   openGraph: { title: `${title} | Coach Himanshu`, description, url: TOOLS_BASE, type: 'website', images: ['/opengraph-image'] },
   twitter: { card: 'summary_large_image', title: `${title} | Coach Himanshu`, description },
@@ -34,8 +37,9 @@ export const metadata: Metadata = {
 // The order someone starting out would actually use them in.
 const STEPS = [
   { step: 'Check where you are', slugs: ['bmi-calculator', 'body-fat-calculator', 'ideal-weight-calculator'] },
-  { step: 'Set your calories', slugs: ['tdee-calculator', 'calorie-deficit-calculator'] },
+  { step: 'Set your calories', slugs: ['bmr-calculator', 'tdee-calculator', 'calorie-deficit-calculator'] },
   { step: 'Set your protein and macros', slugs: ['protein-calculator', 'macro-calculator'] },
+  { step: 'Train and recover', slugs: ['one-rep-max-calculator', 'water-intake-calculator'] },
 ];
 
 export default function FitnessToolsHubPage() {
@@ -96,7 +100,7 @@ export default function FitnessToolsHubPage() {
           </h1>
           <p id="tools-intro" className="mt-4 max-w-3xl text-gray-300 md:text-lg leading-relaxed">
             {FITNESS_TOOLS.length} free calculators that answer the questions every fitness plan starts with: is my weight
-            healthy, how many calories should I eat, and how much protein do I need. Each one uses a published formula, shows
+            healthy, how many calories should I eat, how much protein and water do I need, and how strong am I. Each one uses a published formula or guideline, shows
             its working and sources, and reads your BMI against Asian Indian cut-offs as well as the WHO ones.
           </p>
         </div>

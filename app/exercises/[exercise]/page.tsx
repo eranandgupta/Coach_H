@@ -207,6 +207,13 @@ export default function ExercisePage({ params }: { params: { exercise: string } 
                 </tbody>
               </table>
             </div>
+            {e.equipment === 'barbell' && (
+              <p className="mt-3 text-sm text-gray-400">
+                Not sure what weight to load? Enter your best recent set in the{' '}
+                <Link href="/tools/one-rep-max-calculator" className="text-brand-blue hover:underline">one rep max calculator</Link> to
+                get your working weights for these rep ranges.
+              </p>
+            )}
           </div>
         </section>
       )}

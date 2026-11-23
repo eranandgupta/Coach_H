@@ -16,7 +16,16 @@ import {
   healthyWeightRange,
   macroTargets,
   navyBodyFat,
+  oneRepMax,
+  percentForReps,
+  plateRound,
   proteinRange,
+  dailyWaterL,
+  glasses,
+  sweatLossL,
+  ORM_MAX_REPS,
+  GLASS_ML,
+  WATER_ADEQUATE_L,
   tdee,
   type Sex,
   type ToolSlug,
@@ -36,9 +45,8 @@ const TONE: Record<string, string> = {
 };
 
 /** Which inputs each calculator asks for. */
-const FIELDS: Record<ToolSlug, { sex?: boolean; age?: boolean; weight?: boolean; activity?: boolean }> = {
+const FIELDS: Record<ToolSlug, { sex?: boolean; age?: boolean; weight?: boolean; activity?: boolean; noHeight?: boolean }> = {
   'bmi-calculator': { weight: true },
-  // Dashboard-only (no public /tools page yet): FITNESS_TOOLS has no entry for it.
   'bmr-calculator': { sex: true, age: true, weight: true },
   'tdee-calculator': { sex: true, age: true, weight: true, activity: true },
   'calorie-deficit-calculator': { sex: true, age: true, weight: true, activity: true },
@@ -46,7 +54,11 @@ const FIELDS: Record<ToolSlug, { sex?: boolean; age?: boolean; weight?: boolean;
   'macro-calculator': { sex: true, age: true, weight: true, activity: true },
   'ideal-weight-calculator': {},
   'body-fat-calculator': { sex: true, weight: true },
+  'one-rep-max-calculator': { noHeight: true },
+  'water-intake-calculator': { sex: true, noHeight: true },
 };
+
+const ORM_TABLE_REPS = [3, 5, 8, 10, 12];
 
 const num = (s: string) => {
   const n = parseFloat(s);
@@ -124,12 +136,17 @@ export default function FitnessToolWidget({ slug }: { slug: ToolSlug }) {
   const [neck, setNeck] = useState('38');
   const [waist, setWaist] = useState('85');
   const [hip, setHip] = useState('96');
+  const [lift, setLift] = useState('60');
+  const [reps, setReps] = useState('5');
+  const [before, setBefore] = useState('');
+  const [after, setAfter] = useState('');
+  const [drank, setDrank] = useState('');
 
   const heightCm = heightUnit === 'cm' ? num(cm) : feetInchesToCm(num(feet), num(inches));
   const w = num(weight);
   const a = num(age);
 
-  const heightOk = within(heightCm, 120, 230);
+  const heightOk = fields.noHeight || within(heightCm, 120, 230);
   const weightOk = !fields.weight || within(w, 30, 250);
   const ageOk = !fields.age || within(a, 18, 90);
   const ready = heightOk && weightOk && ageOk;
@@ -303,6 +320,70 @@ export default function FitnessToolWidget({ slug }: { slug: ToolSlug }) {
         );
       }
 
+      case 'one-rep-max-calculator': {
+        const kgLifted = num(lift);
+        const r = Math.round(num(reps));
+        if (!within(kgLifted, 1, 500) || !within(r, 1, 20)) {
+          return <p className="text-sm text-gray-400">Enter the weight you lifted (kg) and how many clean reps you did (1–20).</p>;
+        }
+        const m = oneRepMax(kgLifted, r);
+        return (
+          <>
+            <div className="text-xs text-gray-400">Estimated one rep max</div>
+            <div className="mt-1 text-5xl font-extrabold text-white">
+              {m.estimate} <span className="text-xl font-semibold text-gray-400">kg</span>
+            </div>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <Stat label="Epley" value={`${m.epley} kg`} sub="weight × (1 + reps ÷ 30)" />
+              <Stat label="Brzycki" value={`${m.brzycki} kg`} sub="weight × 36 ÷ (37 − reps)" />
+            </div>
+            {r > ORM_MAX_REPS && (
+              <p className={`mt-4 rounded-lg border px-3 py-2 text-sm ${TONE.watch}`}>
+                Estimates from more than {ORM_MAX_REPS} reps are less reliable. A heavier set of 3–{ORM_MAX_REPS} reps gives a better number.
+              </p>
+            )}
+            <div className="mt-4 grid grid-cols-5 gap-2">
+              {ORM_TABLE_REPS.map((n) => (
+                <div key={n} className="rounded-lg border border-white/10 bg-brand-navy p-2 text-center">
+                  <div className="text-[11px] text-gray-500">{n} reps</div>
+                  <div className="text-sm font-semibold text-white">{plateRound(m.estimate * percentForReps(n))} kg</div>
+                </div>
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-gray-500">Working weights for sets of 3–12, rounded to 2.5 kg.</p>
+          </>
+        );
+      }
+
+      case 'water-intake-calculator': {
+        const b = num(before);
+        const af = num(after);
+        const hasSession = within(b, 30, 250) && within(af, 30, 250) && af <= b + 0.5;
+        const sweat = hasSession ? sweatLossL(b, af, num(drank)) : 0;
+        const day = dailyWaterL(sex, sweat);
+        return (
+          <>
+            <div className="text-xs text-gray-400">{hasSession ? 'Your water target on a training day' : 'Your daily water baseline'}</div>
+            <div className="mt-1 text-5xl font-extrabold text-white">
+              {day.toFixed(1)} <span className="text-xl font-semibold text-gray-400">litres / day</span>
+            </div>
+            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+              <Stat label="In glasses" value={`${glasses(day)} glasses`} sub={`Of ${GLASS_ML} ml`} />
+              <Stat label="Baseline (EFSA)" value={`${WATER_ADEQUATE_L[sex].toFixed(1)} L`} sub={sex === 'male' ? 'Adult men' : 'Adult women'} />
+              <Stat
+                label="Sweated out in training"
+                value={hasSession ? `${sweat.toFixed(1)} L` : '—'}
+                sub={hasSession ? 'Drink this back over the next few hours' : 'Add a before/after weigh-in'}
+              />
+            </div>
+            <p className="mt-3 text-xs text-gray-500">
+              Tea, coffee and milk count. Drink more in hot weather, when pregnant or breastfeeding, or when ill. If a doctor has
+              limited your fluids, follow that.
+            </p>
+          </>
+        );
+      }
+
       case 'body-fat-calculator': {
         const pct = navyBodyFat(sex, heightCm, num(neck), num(waist), num(hip));
         if (pct === null) {
@@ -362,6 +443,7 @@ export default function FitnessToolWidget({ slug }: { slug: ToolSlug }) {
           </Field>
         )}
 
+        {!fields.noHeight && (
         <Field label="Height" htmlFor={heightUnit === 'cm' ? 'tool-height-cm' : 'tool-height-ft'}>
           <div className="flex gap-2">
             {heightUnit === 'cm' ? (
@@ -385,6 +467,7 @@ export default function FitnessToolWidget({ slug }: { slug: ToolSlug }) {
             </div>
           </div>
         </Field>
+        )}
 
         {fields.activity && (
           <Field label="Activity level" htmlFor="tool-activity">
@@ -437,6 +520,31 @@ export default function FitnessToolWidget({ slug }: { slug: ToolSlug }) {
               ))}
             </select>
           </Field>
+        )}
+
+        {slug === 'one-rep-max-calculator' && (
+          <>
+            <Field label="Weight lifted (kg)" htmlFor="tool-lift">
+              <input id="tool-lift" type="number" inputMode="decimal" min={1} max={500} step="0.5" value={lift} onChange={(e) => setLift(e.target.value)} className={inputCls} />
+            </Field>
+            <Field label="Reps done with good form" htmlFor="tool-reps">
+              <input id="tool-reps" type="number" inputMode="numeric" min={1} max={20} value={reps} onChange={(e) => setReps(e.target.value)} className={inputCls} />
+            </Field>
+          </>
+        )}
+
+        {slug === 'water-intake-calculator' && (
+          <>
+            <Field label="Weight before training (kg, optional)" htmlFor="tool-before">
+              <input id="tool-before" type="number" inputMode="decimal" min={30} max={250} step="0.1" value={before} onChange={(e) => setBefore(e.target.value)} placeholder="e.g. 70.0" className={inputCls} />
+            </Field>
+            <Field label="Weight after training (kg, optional)" htmlFor="tool-after">
+              <input id="tool-after" type="number" inputMode="decimal" min={30} max={250} step="0.1" value={after} onChange={(e) => setAfter(e.target.value)} placeholder="e.g. 69.4" className={inputCls} />
+            </Field>
+            <Field label="Drunk during training (ml, optional)" htmlFor="tool-drank">
+              <input id="tool-drank" type="number" inputMode="numeric" min={0} max={5000} step="50" value={drank} onChange={(e) => setDrank(e.target.value)} placeholder="e.g. 300" className={inputCls} />
+            </Field>
+          </>
         )}
 
         {slug === 'body-fat-calculator' && (
