@@ -7,6 +7,8 @@ export type TourStep = {
   target: string;
   title: string;
   body: string;
+  /** Runs as the step opens, e.g. to switch the tab the step is about. */
+  onShow?: () => void;
 };
 
 const GAP = 12;
@@ -22,7 +24,7 @@ function findVisible(target: string): HTMLElement | null {
 }
 
 /** Step-by-step guide: dims the page, highlights one section at a time and explains it. */
-export default function DashboardTour({ steps, onClose }: { steps: TourStep[]; onClose: () => void }) {
+export default function DashboardTour({ steps, onClose, label = 'Dashboard guide' }: { steps: TourStep[]; onClose: () => void; label?: string }) {
   // Fixed when the tour opens, so the step count can't shift underneath the client mid-tour.
   const [available] = useState(() => steps.filter((s) => findVisible(s.target)));
   const [index, setIndex] = useState(0);
@@ -39,6 +41,7 @@ export default function DashboardTour({ steps, onClose }: { steps: TourStep[]; o
 
   useLayoutEffect(() => {
     if (!step) return;
+    step.onShow?.();
     const el = findVisible(step.target);
     if (!el) return;
     const fixed = getComputedStyle(el).position === 'fixed' || !!el.closest('header');
@@ -114,7 +117,7 @@ export default function DashboardTour({ steps, onClose }: { steps: TourStep[]; o
   }
 
   return (
-    <div className="fixed inset-0 z-[70]" role="dialog" aria-modal="true" aria-label="Dashboard guide">
+    <div className="fixed inset-0 z-[70]" role="dialog" aria-modal="true" aria-label={label}>
       {/* Blocks clicks on the page behind. The highlight's shadow provides the dimming. */}
       <div className="absolute inset-0" />
       {rect && (
