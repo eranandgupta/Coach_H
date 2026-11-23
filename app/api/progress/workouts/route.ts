@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { requireActiveSubscription } from '@/lib/middleware';
 import { sendPushToUser } from '@/lib/push';
 import { fail, int, json, loadPRs, num, ownsRow, resolveTargetUser, serWorkout, str } from '@/lib/progress';
-import { dayToDate, detectNewPRs, exerciseKey, isDayKey, type NewPR } from '@/lib/progressCalc';
+import { dayToDate, detectNewPRs, exerciseKey, isDayKey, setKindOf, type NewPR } from '@/lib/progressCalc';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,14 +15,26 @@ function parseSets(input: unknown) {
   const sets = [];
   for (const raw of input.slice(0, MAX_SETS)) {
     const exercise = str(raw?.exercise, 120);
-    const reps = int(raw?.reps, 1000);
-    if (!exercise || !reps) continue; // blank rows are ignored, not an error
+    if (!exercise) continue;
+    const kind = setKindOf({ kind: typeof raw?.kind === 'string' ? raw.kind : null });
+    const reps = int(raw?.reps, 1000) ?? 0;
+    const durationSec = kind === 'weights' ? null : int(raw?.durationSec, 86400);
+    const distanceKm = kind === 'cardio' ? num(raw?.distanceKm, 500) : null;
+    // Blank rows are ignored, not an error.
+    if (kind === 'weights' && !reps) continue;
+    if (kind === 'cardio' && !durationSec && !distanceKm) continue;
+    if (kind === 'stretch' && !durationSec && !reps) continue;
     const key = exerciseKey(exercise);
     const setNumber = (perExercise.get(key) ?? 0) + 1;
     perExercise.set(key, setNumber);
-    sets.push({ exercise, exerciseKey: key, exerciseNote: str(raw?.exerciseNote, 500), setNumber, reps, weightKg: num(raw?.weightKg, 1000) ?? 0 });
+    sets.push({
+      exercise, exerciseKey: key, exerciseNote: str(raw?.exerciseNote, 500), setNumber, kind,
+      reps: kind === 'cardio' ? 0 : reps,
+      weightKg: kind === 'weights' ? num(raw?.weightKg, 1000) ?? 0 : 0,
+      durationSec, distanceKm,
+    });
   }
-  if (!sets.length) return { error: 'Add at least one set with an exercise name and reps' } as const;
+  if (!sets.length) return { error: 'Add at least one exercise: reps for weights, a time or distance for cardio, a hold time or reps for stretching' } as const;
   return { sets } as const;
 }
 
@@ -62,7 +74,7 @@ async function getHandler(request: NextRequest, context: any) {
   }
 }
 
-// POST /api/progress/workouts  { userId?, date, title?, durationMin?, notes?, sets: [{exercise, reps, weightKg, exerciseNote?}] }
+// POST /api/progress/workouts  { userId?, date, title?, durationMin?, notes?, sets: [{exercise, kind?, reps, weightKg, durationSec?, distanceKm?, exerciseNote?}] }
 async function postHandler(request: NextRequest, context: any) {
   try {
     const body = await request.json();

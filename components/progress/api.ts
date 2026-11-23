@@ -28,7 +28,7 @@ export async function progressApi<T = any>(path: string, opts: { method?: string
 }
 
 // Response shapes (mirror lib/progress.ts serialisers)
-export interface SetRow { id?: number; exercise: string; exerciseNote?: string | null; setNumber?: number; reps: number; weightKg: number }
+export interface SetRow { id?: number; exercise: string; exerciseNote?: string | null; setNumber?: number; kind?: string; reps: number; weightKg: number; durationSec?: number | null; distanceKm?: number | null }
 export interface WorkoutRow { id: number; date: string; title: string | null; durationMin: number | null; notes: string | null; sets: SetRow[] }
 export interface CardioRow { id: number; date: string; activity: string; distanceKm: number | null; durationSec: number | null; inclinePct: number | null; calories: number | null; notes: string | null }
 export interface FoodRow { id: number; date: string; mealType: string; foodName: string; foodSlug: string | null; quantity: string | null; calories: number | null; protein: number | null; carbs: number | null; fats: number | null }
@@ -39,4 +39,4 @@ export interface DayBundle {
   body: BodyRow | null; latestBody: BodyRow | null; targets: TargetsRow;
   planned: { title: string; exercises: { name: string; sets: number | null; reps: string | null; exerciseType: string }[] } | null;
 }
-export interface NewPR { exercise: string; kind: 'weight' | 'reps' | '1rm'; value: number; previous: number; detail: string }
+export type { NewPR } from '@/lib/progressCalc';

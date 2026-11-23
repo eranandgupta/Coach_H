@@ -60,7 +60,31 @@ export const weekdayOf = (key: string) => WEEKDAYS[dayToDate(key).getUTCDay()];
 // ---------------------------------------------------------------------------
 // Strength
 // ---------------------------------------------------------------------------
-export interface SetLike { exercise: string; reps: number; weightKg: number }
+export interface SetLike { exercise: string; reps: number; weightKg: number; kind?: string | null; durationSec?: number | null; distanceKm?: number | null }
+
+/** What one exercise in a logged workout is. Old rows have no kind and are weights. */
+export const SET_KINDS = [
+  { key: 'weights', label: 'Weights' },
+  { key: 'cardio', label: 'Cardio' },
+  { key: 'stretch', label: 'Stretching' },
+] as const;
+export type SetKind = (typeof SET_KINDS)[number]['key'];
+export const SET_KIND_KEYS: string[] = SET_KINDS.map((k) => k.key);
+export const setKindOf = (s: { kind?: string | null }): SetKind => (s.kind === 'cardio' || s.kind === 'stretch' ? s.kind : 'weights');
+/** Only weight sets feed volume, reps totals and personal records. */
+export const isWeightSet = (s: { kind?: string | null }) => setKindOf(s) === 'weights';
+
+// Weight units. Everything is stored in kg; lbs is a display/entry choice.
+export type WeightUnit = 'kg' | 'lbs';
+export const KG_PER_LB = 0.45359237;
+export const kgToUnit = (kg: number, unit: WeightUnit) => (unit === 'lbs' ? kg / KG_PER_LB : kg);
+export const unitToKg = (v: number, unit: WeightUnit) => (unit === 'lbs' ? v * KG_PER_LB : v);
+/** Number only, 1 decimal at most ("135", "61.2"). */
+export const weightNum = (kg: number, unit: WeightUnit) => {
+  const v = Math.round(kgToUnit(kg, unit) * 10) / 10;
+  return Number.isInteger(v) ? String(v) : v.toFixed(1);
+};
+export const fmtWeight = (kg: number, unit: WeightUnit) => `${weightNum(kg, unit)} ${unit}`;
 
 export const exerciseKey = (name: string) => name.toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 120);
 
@@ -71,16 +95,35 @@ export function estimate1RM(weightKg: number, reps: number): number {
   return weightKg * (1 + reps / 30);
 }
 
+/** Sets, reps and volume count weight sets only; cardio and stretching have their own totals. */
 export function workoutTotals(sets: SetLike[]) {
+  let count = 0;
   let reps = 0;
   let volume = 0;
+  let cardioSec = 0;
+  let cardioKm = 0;
+  let stretchSec = 0;
+  let stretchSets = 0;
   const exercises = new Set<string>();
   for (const s of sets) {
-    reps += s.reps;
-    volume += s.reps * s.weightKg;
     exercises.add(exerciseKey(s.exercise));
+    const kind = setKindOf(s);
+    if (kind === 'cardio') {
+      cardioSec += s.durationSec ?? 0;
+      cardioKm += s.distanceKm ?? 0;
+    } else if (kind === 'stretch') {
+      stretchSec += s.durationSec ?? 0;
+      stretchSets += 1;
+    } else {
+      count += 1;
+      reps += s.reps;
+      volume += s.reps * s.weightKg;
+    }
   }
-  return { sets: sets.length, reps, volume: Math.round(volume * 10) / 10, exercises: exercises.size };
+  return {
+    sets: count, reps, volume: Math.round(volume * 10) / 10, exercises: exercises.size,
+    cardioSec, cardioKm: Math.round(cardioKm * 100) / 100, stretchSec, stretchSets,
+  };
 }
 
 export interface ExercisePR {
@@ -101,7 +144,7 @@ export interface ExercisePR {
 export function computePRs(sets: (SetLike & { date: string; logId?: number })[]): ExercisePR[] {
   const map = new Map<string, ExercisePR & { _logs: Set<string> }>();
   // Oldest first, so ties keep the date the record was first reached.
-  const ordered = [...sets].sort((a, b) => a.date.localeCompare(b.date));
+  const ordered = sets.filter(isWeightSet).sort((a, b) => a.date.localeCompare(b.date));
   for (const s of ordered) {
     const key = exerciseKey(s.exercise);
     let pr = map.get(key);
@@ -130,7 +173,8 @@ export function computePRs(sets: (SetLike & { date: string; logId?: number })[])
     .sort((a, b) => a.exercise.localeCompare(b.exercise));
 }
 
-export interface NewPR { exercise: string; kind: 'weight' | 'reps' | '1rm'; value: number; previous: number; detail: string }
+/** `detail` is written in kg (push notifications); the diary re-formats from `reps`/`atWeight` for lbs users. */
+export interface NewPR { exercise: string; kind: 'weight' | 'reps' | '1rm'; value: number; previous: number; detail: string; reps?: number; atWeight?: number }
 
 /**
  * Records a new session beat. Only exercises the client has done before count — a first
@@ -144,10 +188,10 @@ export function detectNewPRs(previous: ExercisePR[], sessionSets: SetLike[]): Ne
     const p = prev.get(cur.exerciseKey);
     if (!p) continue;
     if (cur.maxWeight > p.maxWeight && cur.maxWeight > 0) {
-      out.push({ exercise: cur.exercise, kind: 'weight', value: cur.maxWeight, previous: p.maxWeight, detail: `${fmtKg(cur.maxWeight)} x ${cur.maxWeightReps}` });
+      out.push({ exercise: cur.exercise, kind: 'weight', value: cur.maxWeight, previous: p.maxWeight, reps: cur.maxWeightReps, detail: `${fmtKg(cur.maxWeight)} x ${cur.maxWeightReps}` });
     }
     if (cur.maxReps > p.maxReps) {
-      out.push({ exercise: cur.exercise, kind: 'reps', value: cur.maxReps, previous: p.maxReps, detail: `${cur.maxReps} reps${cur.maxRepsWeight ? ` @ ${fmtKg(cur.maxRepsWeight)}` : ''}` });
+      out.push({ exercise: cur.exercise, kind: 'reps', value: cur.maxReps, previous: p.maxReps, atWeight: cur.maxRepsWeight, detail: `${cur.maxReps} reps${cur.maxRepsWeight ? ` @ ${fmtKg(cur.maxRepsWeight)}` : ''}` });
     }
     if (cur.best1RM > p.best1RM && cur.maxWeight > 0 && !(cur.maxWeight > p.maxWeight)) {
       out.push({ exercise: cur.exercise, kind: '1rm', value: cur.best1RM, previous: p.best1RM, detail: `est. 1RM ${fmtKg(cur.best1RM)}` });
@@ -157,6 +201,14 @@ export function detectNewPRs(previous: ExercisePR[], sessionSets: SetLike[]): Ne
 }
 
 export const fmtKg = (n: number) => `${Number.isInteger(n) ? n : n.toFixed(1)} kg`;
+
+/** A new-PR line in the viewer's unit. */
+export function prDetail(p: NewPR, unit: WeightUnit): string {
+  if (p.kind === 'weight') return `${fmtWeight(p.value, unit)}${p.reps ? ` x ${p.reps}` : ''}`;
+  if (p.kind === 'reps') return `${p.value} reps${p.atWeight ? ` @ ${fmtWeight(p.atWeight, unit)}` : ''}`;
+  return `est. 1RM ${fmtWeight(p.value, unit)}`;
+}
+export const prPrevious = (p: NewPR, unit: WeightUnit) => (p.kind === 'reps' ? `${p.previous} reps` : fmtWeight(p.previous, unit));
 
 // ---------------------------------------------------------------------------
 // Cardio

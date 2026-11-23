@@ -1,7 +1,49 @@
 'use client';
 
+import { useCallback, useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Loader2, TrendingDown, TrendingUp, Minus, type LucideIcon } from 'lucide-react';
-import { addDays } from '@/lib/progressCalc';
+import { addDays, type WeightUnit } from '@/lib/progressCalc';
+
+// kg / lbs choice for lifting weights. Per device; every diary view listening updates together.
+const UNIT_KEY = 'ch_weight_unit';
+const UNIT_EVENT = 'ch-weight-unit';
+function readUnit(): WeightUnit {
+  try { return localStorage.getItem(UNIT_KEY) === 'lbs' ? 'lbs' : 'kg'; } catch { return 'kg'; }
+}
+export function useWeightUnit(): [WeightUnit, (u: WeightUnit) => void] {
+  const [unit, setUnitState] = useState<WeightUnit>('kg');
+  useEffect(() => {
+    setUnitState(readUnit());
+    const on = () => setUnitState(readUnit());
+    window.addEventListener(UNIT_EVENT, on);
+    window.addEventListener('storage', on);
+    return () => { window.removeEventListener(UNIT_EVENT, on); window.removeEventListener('storage', on); };
+  }, []);
+  const setUnit = useCallback((u: WeightUnit) => {
+    try { localStorage.setItem(UNIT_KEY, u); } catch { /* private mode: still switch for this view */ }
+    setUnitState(u);
+    window.dispatchEvent(new Event(UNIT_EVENT));
+  }, []);
+  return [unit, setUnit];
+}
+
+export function UnitToggle({ unit, onChange }: { unit: WeightUnit; onChange: (u: WeightUnit) => void }) {
+  return (
+    <div role="radiogroup" aria-label="Weight unit" className="inline-flex rounded-lg border border-white/10 bg-white/[0.03] p-0.5">
+      {(['kg', 'lbs'] as const).map((u) => (
+        <button
+          key={u}
+          role="radio"
+          aria-checked={unit === u}
+          onClick={() => onChange(u)}
+          className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${unit === u ? 'bg-brand-blue text-snow' : 'text-gray-400 hover:text-white'}`}
+        >
+          {u}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export const inputCls =
   'w-full bg-white/[0.04] border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-brand-blue/60 focus:bg-white/[0.06] transition-colors';

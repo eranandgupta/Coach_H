@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { NotebookPen, Dumbbell, UtensilsCrossed, Droplet, Scale, Trophy, ChevronRight, MessageSquareQuote, Loader2, Lock } from 'lucide-react';
 import { progressApi } from './api';
-import { Delta, TargetBar, fmtDate, fmtNum } from './ui';
-import { daysBetween, fmtKg } from '@/lib/progressCalc';
+import { Delta, TargetBar, fmtDate, fmtNum, useWeightUnit } from './ui';
+import { daysBetween, fmtWeight } from '@/lib/progressCalc';
 
 interface Props {
   /** Staff viewing a client's card. Omit on the client's own dashboard. */
@@ -21,6 +21,7 @@ interface Props {
  */
 export default function ProgressSnapshot({ clientId, onOpen, refreshKey = 0, locked = false }: Props) {
   const [data, setData] = useState<any>(null);
+  const [unit] = useWeightUnit();
   const [loading, setLoading] = useState(!locked);
   const [error, setError] = useState('');
 
@@ -121,7 +122,7 @@ export default function ProgressSnapshot({ clientId, onOpen, refreshKey = 0, loc
       {topPRs.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
           <span className="flex items-center gap-1 text-gray-400"><Trophy className="w-3.5 h-3.5 text-brand-gold" /> PRs</span>
-          {topPRs.map((p: any) => <span key={p.exerciseKey} className="text-gray-300"><span className="text-white font-semibold">{p.exercise}</span> {fmtKg(p.maxWeight)} x {p.maxWeightReps}</span>)}
+          {topPRs.map((p: any) => <span key={p.exerciseKey} className="text-gray-300"><span className="text-white font-semibold">{p.exercise}</span> {fmtWeight(p.maxWeight, unit)} x {p.maxWeightReps}</span>)}
         </div>
       )}
 

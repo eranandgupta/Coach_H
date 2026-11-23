@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 import { BarChart3, Dumbbell, Activity, UtensilsCrossed, Scale, Trophy, Gauge } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, LineChart, Line } from 'recharts';
 import { progressApi } from './api';
-import { BRAND_BLUE, Card, Delta, Empty, Spinner, Stat, chartBox, fmtDate, fmtNum } from './ui';
-import { MEASUREMENTS, fmtDuration, fmtPace } from '@/lib/progressCalc';
+import { BRAND_BLUE, Card, Delta, Empty, Spinner, Stat, chartBox, fmtDate, fmtNum, useWeightUnit } from './ui';
+import { MEASUREMENTS, fmtDuration, fmtPace, fmtWeight, kgToUnit } from '@/lib/progressCalc';
 
 type Period = 'day' | 'week' | 'month';
 const PERIODS: { key: Period; label: string }[] = [
@@ -16,6 +16,7 @@ const PERIODS: { key: Period; label: string }[] = [
 
 export default function ReportsTab({ date, userId, refreshKey }: { date: string; userId?: number | null; refreshKey: number }) {
   const [period, setPeriod] = useState<Period>('week');
+  const [unit] = useWeightUnit();
   const [report, setReport] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -76,7 +77,7 @@ export default function ReportsTab({ date, userId, refreshKey }: { date: string;
               <Stat label="Consistency" value={`${r.workout.consistencyPct}%`} sub={<span className="text-gray-500">{r.workout.activeDays} of {r.workout.plannedSessions} planned</span>} />
               <Stat label="Sessions" value={r.workout.sessions} sub={<Delta now={r.workout.sessions} before={r.previous.workoutSessions} digits={0} />} />
               <Stat label="Sets / reps" value={`${r.workout.totalSets} / ${fmtNum(r.workout.totalReps)}`} />
-              <Stat label="Volume" value={`${fmtNum(r.workout.totalVolume)} kg`} sub={<Delta now={r.workout.totalVolume} before={r.previous.workoutVolume} digits={0} unit=" kg" />} />
+              <Stat label="Volume" value={`${fmtNum(kgToUnit(r.workout.totalVolume, unit))} ${unit}`} sub={<Delta now={kgToUnit(r.workout.totalVolume, unit)} before={r.previous.workoutVolume == null ? null : kgToUnit(r.previous.workoutVolume, unit)} digits={0} unit={` ${unit}`} />} />
             </div>
             {r.workout.totalMinutes > 0 && <p className="text-xs text-gray-500 mt-2">{r.workout.totalMinutes} minutes trained</p>}
             {hasVolume && series.length > 1 && (
@@ -86,7 +87,7 @@ export default function ReportsTab({ date, userId, refreshKey }: { date: string;
                     <CartesianGrid vertical={false} />
                     <XAxis dataKey="label" tick={{ fill: 'currentColor', fontSize: 10 }} tickLine={false} axisLine={false} interval="preserveStartEnd" />
                     <YAxis tick={{ fill: 'currentColor', fontSize: 10 }} tickLine={false} axisLine={false} />
-                    <Tooltip formatter={(v: any) => [`${fmtNum(Number(v))} kg`, 'Volume']} labelClassName="text-ink" />
+                    <Tooltip formatter={(v: any) => [`${fmtNum(kgToUnit(Number(v), unit))} ${unit}`, 'Volume']} labelClassName="text-ink" />
                     <Bar dataKey="volume" fill={BRAND_BLUE} radius={[3, 3, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
@@ -116,8 +117,8 @@ export default function ReportsTab({ date, userId, refreshKey }: { date: string;
                           <td className="py-1.5 text-white font-medium">{e.exercise}</td>
                           <td className="py-1.5 text-gray-300">{e.sets}</td>
                           <td className="py-1.5 text-gray-300">{e.reps}</td>
-                          <td className="py-1.5 text-gray-300">{e.bestWeight ? `${e.bestWeight} kg` : '—'}</td>
-                          <td className="py-1.5 text-gray-300 text-right">{fmtNum(e.volume)} kg</td>
+                          <td className="py-1.5 text-gray-300">{e.bestWeight ? fmtWeight(e.bestWeight, unit) : '—'}</td>
+                          <td className="py-1.5 text-gray-300 text-right">{fmtNum(kgToUnit(e.volume, unit))} {unit}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -203,7 +204,7 @@ export default function ReportsTab({ date, userId, refreshKey }: { date: string;
                       <tr key={s.date} className={`border-t border-white/5 ${s.logged ? '' : 'opacity-40'}`}>
                         <td className="py-1.5 text-gray-300">{fmtDate(s.date, { weekday: 'short', day: 'numeric' })}</td>
                         <td className="py-1.5 text-gray-300">{s.sets || '—'}</td>
-                        <td className="py-1.5 text-gray-300">{s.volume ? fmtNum(s.volume) : '—'}</td>
+                        <td className="py-1.5 text-gray-300">{s.volume ? fmtNum(kgToUnit(s.volume, unit)) : '—'}</td>
                         <td className="py-1.5 text-gray-300">{s.km || '—'}</td>
                         <td className="py-1.5 text-gray-300">{s.calories || '—'}</td>
                         <td className="py-1.5 text-gray-300">{s.protein ? `${fmtNum(s.protein)}g` : '—'}</td>

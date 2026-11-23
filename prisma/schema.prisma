@@ -639,8 +639,11 @@ model WorkoutSetLog {
   exerciseKey  String     @db.VarChar(120) // lower-cased, single-spaced — groups "Bench Press" / "bench  press"
   exerciseNote String?    @db.Text
   setNumber    Int
-  reps         Int
-  weightKg     Decimal    @default(0) @db.Decimal(6, 2)
+  kind         String     @default("weights") @db.VarChar(16) // weights | cardio | stretch (lib/progressCalc.ts SET_KINDS)
+  reps         Int        // 0 on cardio rows, and on stretch holds logged by time only
+  weightKg     Decimal    @default(0) @db.Decimal(6, 2) // always kg; the diary converts for lbs users
+  durationSec  Int?       // cardio time, or a stretch hold
+  distanceKm   Decimal?   @db.Decimal(6, 2)
   workoutLog   WorkoutLog @relation(fields: [workoutLogId], references: [id], onDelete: Cascade)
 
   @@index([workoutLogId])

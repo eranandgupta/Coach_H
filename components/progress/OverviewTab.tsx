@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react';
 import { Dumbbell, UtensilsCrossed, Droplet, Scale, Activity, MessageSquareQuote, ChevronRight, Trophy } from 'lucide-react';
 import { progressApi, type DayBundle } from './api';
-import { Card, Stat, TargetBar, fmtDate, fmtNum } from './ui';
-import { foodTotals, fmtKg, workoutTotals, type ExercisePR } from '@/lib/progressCalc';
+import { Card, Stat, TargetBar, fmtDate, fmtNum, useWeightUnit } from './ui';
+import { foodTotals, fmtDuration, fmtWeight, kgToUnit, workoutTotals, type ExercisePR } from '@/lib/progressCalc';
 
 export type DiaryTab = 'overview' | 'workout' | 'cardio' | 'diet' | 'body' | 'reports' | 'coach';
 
@@ -51,6 +51,12 @@ function Jump({ icon: Icon, title, children, onClick }: { icon: any; title: stri
 
 export default function OverviewTab({ bundle, week, prs, feedback, onJump }: { bundle: DayBundle; week: any; prs: ExercisePR[]; feedback: FeedbackItem[]; onJump: (t: DiaryTab) => void }) {
   const wt = workoutTotals(bundle.workouts.flatMap((w) => w.sets));
+  const [unit] = useWeightUnit();
+  const workoutLine = [
+    wt.sets ? `${wt.sets} sets · ${fmtNum(wt.reps)} reps · ${fmtNum(kgToUnit(wt.volume, unit))} ${unit} volume` : '',
+    wt.cardioSec || wt.cardioKm ? `${wt.cardioSec ? `${fmtDuration(wt.cardioSec)} ` : ''}cardio` : '',
+    wt.stretchSets ? `${wt.stretchSets} stretch${wt.stretchSets === 1 ? '' : 'es'}` : '',
+  ].filter(Boolean).join(' · ');
   const planned = bundle.planned?.exercises ?? [];
   const loggedNames = new Set(bundle.workouts.flatMap((w) => w.sets.map((s) => s.exercise.toLowerCase().trim())));
   const plannedDone = planned.filter((e) => loggedNames.has(e.name.toLowerCase().trim())).length;
@@ -68,7 +74,7 @@ export default function OverviewTab({ bundle, week, prs, feedback, onJump }: { b
             <TargetBar label={`Planned exercises done`} value={plannedDone} target={planned.length} unit="" />
           ) : null}
           <p className="text-xs text-gray-400 mt-2">
-            {wt.sets ? `${wt.sets} sets · ${fmtNum(wt.reps)} reps · ${fmtNum(wt.volume)} kg volume` : 'Nothing logged yet'}
+            {workoutLine || 'Nothing logged yet'}
           </p>
         </Jump>
         <Jump icon={UtensilsCrossed} title="Diet" onClick={() => onJump('diet')}>
@@ -110,7 +116,7 @@ export default function OverviewTab({ bundle, week, prs, feedback, onJump }: { b
             {recentPRs.map((p) => (
               <li key={p.exerciseKey} className="text-sm flex justify-between gap-2">
                 <span className="text-gray-300 truncate">{p.exercise}</span>
-                <span className="text-white font-semibold flex-shrink-0">{fmtKg(p.maxWeight)} x {p.maxWeightReps}</span>
+                <span className="text-white font-semibold flex-shrink-0">{fmtWeight(p.maxWeight, unit)} x {p.maxWeightReps}</span>
               </li>
             ))}
           </ul>

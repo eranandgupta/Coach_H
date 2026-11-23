@@ -8,7 +8,7 @@ import { prisma } from './prisma';
 import type { AuthUser } from './middleware';
 import {
   addDays, computePRs, dateToDay, dayAdherent, dayKey, dayToDate, daysBetween, foodTotals, isDayKey,
-  paceMinPerKm, pct, round1, weekdayOf, workoutTotals, MEASUREMENTS, type ExercisePR, type Targets,
+  isWeightSet, paceMinPerKm, pct, round1, weekdayOf, workoutTotals, MEASUREMENTS, type ExercisePR, type Targets,
 } from './progressCalc';
 
 export const STAFF_ROLES = ['coach', 'admin', 'trainer'];
@@ -106,15 +106,17 @@ export async function latestBodyWeight(userId: number): Promise<number | null> {
 export async function loadPRs(userId: number, excludeLogId?: number): Promise<ExercisePR[]> {
   const sets = await prisma.workoutSetLog.findMany({
     where: { userId, ...(excludeLogId ? { workoutLogId: { not: excludeLogId } } : {}) },
-    select: { exercise: true, reps: true, weightKg: true, workoutLogId: true, workoutLog: { select: { date: true } } },
+    select: { exercise: true, kind: true, reps: true, weightKg: true, workoutLogId: true, workoutLog: { select: { date: true } } },
   });
-  return computePRs(sets.map((s) => ({ exercise: s.exercise, reps: s.reps, weightKg: Number(s.weightKg), date: dateToDay(s.workoutLog.date), logId: s.workoutLogId })));
+  return computePRs(sets.map((s) => ({ exercise: s.exercise, kind: s.kind, reps: s.reps, weightKg: Number(s.weightKg), date: dateToDay(s.workoutLog.date), logId: s.workoutLogId })));
 }
 
 // --- serialisers (Decimal -> number, Date -> YYYY-MM-DD) ----------------------
 export const serWorkout = (w: any) => ({
   id: w.id, date: dateToDay(w.date), title: w.title, durationMin: w.durationMin, notes: w.notes,
-  sets: (w.sets ?? []).map((s: any) => ({ id: s.id, exercise: s.exercise, exerciseNote: s.exerciseNote, setNumber: s.setNumber, reps: s.reps, weightKg: Number(s.weightKg) })),
+  sets: (w.sets ?? []).map((s: any) => ({ id: s.id, exercise: s.exercise, exerciseNote: s.exerciseNote, setNumber: s.setNumber,
+    kind: s.kind ?? 'weights', reps: s.reps, weightKg: Number(s.weightKg), durationSec: s.durationSec ?? null, distanceKm: dec(s.distanceKm),
+  })),
 });
 export const serCardio = (c: any) => ({
   id: c.id, date: dateToDay(c.date), activity: c.activity, distanceKm: dec(c.distanceKm), durationSec: c.durationSec,
@@ -166,7 +168,7 @@ function summarise(raw: Raw, from: string, to: string, targets: Targets) {
   const weeks = Math.max(1, days / 7);
   const plannedSessions = (targets.workoutsPerWeek ?? 4) * weeks;
   const byExercise = new Map<string, { exercise: string; sets: number; reps: number; volume: number; bestWeight: number }>();
-  for (const s of allSets) {
+  for (const s of allSets.filter(isWeightSet)) {
     const k = s.exercise.toLowerCase().replace(/\s+/g, ' ').trim();
     const e = byExercise.get(k) ?? { exercise: s.exercise, sets: 0, reps: 0, volume: 0, bestWeight: 0 };
     e.sets += 1; e.reps += s.reps; e.volume += s.reps * s.weightKg; e.bestWeight = Math.max(e.bestWeight, s.weightKg);
@@ -232,6 +234,7 @@ function summarise(raw: Raw, from: string, to: string, targets: Targets) {
     workout: {
       sessions: W.length, activeDays: workoutDays.size, plannedSessions: Math.round(plannedSessions),
       consistencyPct: workoutConsistency, totalSets: wt.sets, totalReps: wt.reps, totalVolume: wt.volume,
+      inWorkoutCardioSec: wt.cardioSec, inWorkoutCardioKm: wt.cardioKm, stretchSec: wt.stretchSec, stretchSets: wt.stretchSets,
       totalMinutes: W.reduce((a, w) => a + (w.durationMin ?? 0), 0),
       byExercise: Array.from(byExercise.values()).map((e) => ({ ...e, volume: round1(e.volume) })).sort((a, b) => b.volume - a.volume),
     },

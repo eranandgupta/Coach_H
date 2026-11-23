@@ -1,55 +1,140 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Dumbbell, Plus, Trash2, Pencil, Copy, Trophy, ListChecks, Loader2, X, Clock } from 'lucide-react';
 import { toast } from 'sonner';
-import { progressApi, type DayBundle, type NewPR, type WorkoutRow } from './api';
-import { Card, Empty, Field, Stat, btnGhost, btnPrimary, fmtDate, fmtNum, inputCls } from './ui';
-import { fmtKg, workoutTotals, type ExercisePR } from '@/lib/progressCalc';
+import { progressApi, type DayBundle, type NewPR, type SetRow, type WorkoutRow } from './api';
+import { Card, Empty, Field, Stat, UnitToggle, btnGhost, btnPrimary, fmtDate, fmtNum, inputCls, useWeightUnit } from './ui';
+import {
+  SET_KINDS, fmtDuration, fmtWeight, kgToUnit, parseDuration, prDetail, prPrevious, setKindOf, unitToKg, weightNum, workoutTotals,
+  type ExercisePR, type SetKind, type WeightUnit,
+} from '@/lib/progressCalc';
 
-interface SetDraft { reps: string; weightKg: string }
-interface ExerciseDraft { name: string; note: string; sets: SetDraft[] }
+/** One row in the editor. Which fields matter depends on the exercise's kind. */
+interface SetDraft { reps: string; weight: string; time: string; km: string }
+interface ExerciseDraft { name: string; note: string; kind: SetKind; sets: SetDraft[] }
 interface Draft { id?: number; title: string; durationMin: string; notes: string; exercises: ExerciseDraft[] }
 
-const blankExercise = (name = ''): ExerciseDraft => ({ name, note: '', sets: [{ reps: '', weightKg: '' }] });
+const blankSet = (): SetDraft => ({ reps: '', weight: '', time: '', km: '' });
+const blankExercise = (name = '', kind: SetKind = 'weights'): ExerciseDraft => ({ name, note: '', kind, sets: [blankSet()] });
 const blankDraft = (): Draft => ({ title: '', durationMin: '', notes: '', exercises: [blankExercise()] });
 
-function toDraft(w: WorkoutRow): Draft {
+const KIND_HINT: Record<SetKind, string> = {
+  weights: 'Sets x reps x weight',
+  cardio: 'Time and distance',
+  stretch: 'Hold time or reps',
+};
+const NAME_PLACEHOLDER: Record<SetKind, string> = {
+  weights: 'Exercise (e.g. Bench Press)',
+  cardio: 'Cardio (e.g. Treadmill, Cycling, Skipping)',
+  stretch: 'Stretch (e.g. Hamstring stretch)',
+};
+
+/** Stretch holds are typed in seconds ("30"), or mm:ss for long ones ("1:30"). */
+const parseHold = (t: string): number | null => {
+  const v = t.trim();
+  if (!v) return null;
+  if (v.includes(':')) return parseDuration(v);
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) && n > 0 ? n : null;
+};
+const fmtHold = (sec: number) => (sec < 60 ? `${sec}s` : fmtDuration(sec));
+
+const sameGroup = (a: { name: string; kind: string }, b: { exercise: string; kind?: string }) =>
+  a.name.toLowerCase() === b.exercise.toLowerCase() && a.kind === setKindOf(b);
+
+function toDraft(w: WorkoutRow, unit: WeightUnit): Draft {
   const groups: ExerciseDraft[] = [];
   for (const s of w.sets) {
     let g = groups[groups.length - 1];
-    if (!g || g.name.toLowerCase() !== s.exercise.toLowerCase()) {
-      g = { name: s.exercise, note: s.exerciseNote ?? '', sets: [] };
+    if (!g || !sameGroup(g, s)) {
+      g = { name: s.exercise, note: s.exerciseNote ?? '', kind: setKindOf(s), sets: [] };
       groups.push(g);
     }
-    g.sets.push({ reps: String(s.reps), weightKg: s.weightKg ? String(s.weightKg) : '' });
+    g.sets.push({
+      reps: s.reps ? String(s.reps) : '',
+      weight: s.weightKg ? weightNum(s.weightKg, unit) : '',
+      time: s.durationSec ? (g.kind === 'stretch' ? (s.durationSec < 60 ? String(s.durationSec) : fmtDuration(s.durationSec)) : fmtDuration(s.durationSec)) : '',
+      km: s.distanceKm ? String(s.distanceKm) : '',
+    });
   }
   return { id: w.id, title: w.title ?? '', durationMin: w.durationMin ? String(w.durationMin) : '', notes: w.notes ?? '', exercises: groups.length ? groups : [blankExercise()] };
 }
 
-function flatten(d: Draft) {
-  return d.exercises.flatMap((e) =>
-    e.sets.map((s) => ({ exercise: e.name.trim(), exerciseNote: e.note.trim() || null, reps: Number(s.reps) || 0, weightKg: Number(s.weightKg) || 0 }))
-  ).filter((s) => s.exercise && s.reps > 0);
+/** Editor -> API rows (weights in kg). Rows with nothing to save are dropped. */
+function flatten(d: Draft, unit: WeightUnit): SetRow[] {
+  const out: SetRow[] = [];
+  for (const e of d.exercises) {
+    const exercise = e.name.trim();
+    if (!exercise) continue;
+    for (const s of e.sets) {
+      const base = { exercise, exerciseNote: e.note.trim() || null, kind: e.kind };
+      if (e.kind === 'weights') {
+        const reps = Number(s.reps) || 0;
+        if (reps > 0) out.push({ ...base, reps, weightKg: Math.round(unitToKg(Number(s.weight) || 0, unit) * 100) / 100 });
+      } else if (e.kind === 'cardio') {
+        const durationSec = parseDuration(s.time);
+        const distanceKm = Number(s.km) || null;
+        if (durationSec || distanceKm) out.push({ ...base, reps: 0, weightKg: 0, durationSec, distanceKm });
+      } else {
+        const durationSec = parseHold(s.time);
+        const reps = Number(s.reps) || 0;
+        if (durationSec || reps) out.push({ ...base, reps, weightKg: 0, durationSec });
+      }
+    }
+  }
+  return out;
 }
 
 /** Group a saved session's sets by exercise for display. */
 function groupSets(w: WorkoutRow) {
-  const out: { name: string; note: string | null; sets: { reps: number; weightKg: number }[] }[] = [];
+  const out: { name: string; kind: SetKind; note: string | null; sets: SetRow[] }[] = [];
   for (const s of w.sets) {
     const last = out[out.length - 1];
-    if (last && last.name.toLowerCase() === s.exercise.toLowerCase()) last.sets.push(s);
-    else out.push({ name: s.exercise, note: s.exerciseNote ?? null, sets: [s] });
+    if (last && sameGroup(last, s)) last.sets.push(s);
+    else out.push({ name: s.exercise, kind: setKindOf(s), note: s.exerciseNote ?? null, sets: [s] });
   }
   return out;
+}
+
+function setLabel(s: SetRow, unit: WeightUnit): string {
+  const kind = setKindOf(s);
+  if (kind === 'cardio') return [s.durationSec ? fmtDuration(s.durationSec) : null, s.distanceKm ? `${s.distanceKm} km` : null].filter(Boolean).join(' · ');
+  if (kind === 'stretch') return [s.durationSec ? `${fmtHold(s.durationSec)} hold` : null, s.reps ? `${s.reps} reps` : null].filter(Boolean).join(' · ');
+  return s.weightKg ? `${s.reps} x ${fmtWeight(s.weightKg, unit)}` : `${s.reps} reps`;
+}
+
+/** "12 sets · 96 reps · 2,400 kg volume · 15:00 cardio (2 km) · 4 stretches" */
+function totalsLine(t: ReturnType<typeof workoutTotals>, unit: WeightUnit): string[] {
+  const parts: string[] = [];
+  if (t.sets) parts.push(`${t.sets} sets`, `${fmtNum(t.reps)} reps`, `${fmtNum(kgToUnit(t.volume, unit))} ${unit} volume`);
+  if (t.cardioSec || t.cardioKm) parts.push(`${t.cardioSec ? `${fmtDuration(t.cardioSec)} ` : ''}cardio${t.cardioKm ? ` (${t.cardioKm} km)` : ''}`);
+  if (t.stretchSets) parts.push(`${t.stretchSets} stretch${t.stretchSets === 1 ? '' : 'es'}${t.stretchSec ? ` (${fmtDuration(t.stretchSec)})` : ''}`);
+  return parts;
 }
 
 export default function WorkoutTab({ bundle, userId, onChanged, prs }: { bundle: DayBundle; userId?: number | null; onChanged: () => void; prs: ExercisePR[] }) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saving, setSaving] = useState(false);
   const [lastPRs, setLastPRs] = useState<NewPR[]>([]);
+  const [unit, setUnit] = useWeightUnit();
 
   useEffect(() => { setDraft(null); setLastPRs([]); }, [bundle.date]);
+
+  // Switching kg <-> lbs mid-entry converts what's already typed.
+  const prevUnit = useRef(unit);
+  useEffect(() => {
+    const from = prevUnit.current;
+    prevUnit.current = unit;
+    if (from === unit) return;
+    setDraft((d) => d && {
+      ...d,
+      exercises: d.exercises.map((e) => ({
+        ...e,
+        sets: e.sets.map((s) => (s.weight && Number(s.weight) ? { ...s, weight: weightNum(unitToKg(Number(s.weight), from), unit) } : s)),
+      })),
+    });
+  }, [unit]);
 
   const suggestions = useMemo(() => {
     const names = new Set<string>();
@@ -61,7 +146,7 @@ export default function WorkoutTab({ bundle, userId, onChanged, prs }: { bundle:
   const prByKey = useMemo(() => new Map(prs.map((p) => [p.exerciseKey, p])), [prs]);
   const dayTotals = workoutTotals(bundle.workouts.flatMap((w) => w.sets));
   const dayMinutes = bundle.workouts.reduce((a, w) => a + (w.durationMin ?? 0), 0);
-  const draftTotals = draft ? workoutTotals(flatten(draft)) : null;
+  const draftTotals = draft ? workoutTotals(flatten(draft, unit)) : null;
 
   const update = (fn: (d: Draft) => void) => setDraft((d) => { if (!d) return d; const c: Draft = JSON.parse(JSON.stringify(d)); fn(c); return c; });
 
@@ -70,15 +155,17 @@ export default function WorkoutTab({ bundle, userId, onChanged, prs }: { bundle:
     const exercises = bundle.planned.exercises.map((e) => {
       const reps = String(e.reps ?? '').match(/\d+/)?.[0] ?? '';
       const count = Math.max(1, Math.min(10, e.sets ?? 1));
-      return { name: e.name, note: '', sets: Array.from({ length: count }, () => ({ reps, weightKg: '' })) };
+      return { ...blankExercise(e.name), sets: Array.from({ length: count }, () => ({ ...blankSet(), reps })) };
     });
     setDraft({ ...blankDraft(), title: bundle.planned.title, exercises });
   };
 
   const save = async () => {
     if (!draft) return;
-    const sets = flatten(draft);
-    if (!sets.length) { toast.error('Add at least one set with an exercise name and reps'); return; }
+    const badTime = draft.exercises.some((e) => e.kind !== 'weights' && e.sets.some((s) => s.time.trim() && (e.kind === 'cardio' ? parseDuration(s.time) : parseHold(s.time)) == null));
+    if (badTime) { toast.error('Cardio time looks like 15 (minutes) or 15:30; stretch holds like 30 (seconds) or 1:30'); return; }
+    const sets = flatten(draft, unit);
+    if (!sets.length) { toast.error('Add at least one exercise: reps for weights, a time or distance for cardio, a hold or reps for stretching'); return; }
     setSaving(true);
     try {
       const payload = { id: draft.id, date: bundle.date, title: draft.title, durationMin: draft.durationMin, notes: draft.notes, sets };
@@ -86,7 +173,7 @@ export default function WorkoutTab({ bundle, userId, onChanged, prs }: { bundle:
       setDraft(null);
       setLastPRs(res.newPRs ?? []);
       if (res.newPRs?.length) {
-        toast.success(`New personal record${res.newPRs.length > 1 ? 's' : ''}`, { description: res.newPRs.map((p) => `${p.exercise}: ${p.detail}`).join(' · ') });
+        toast.success(`New personal record${res.newPRs.length > 1 ? 's' : ''}`, { description: res.newPRs.map((p) => `${p.exercise}: ${prDetail(p, unit)}`).join(' · ') });
       } else {
         toast.success('Workout saved');
       }
@@ -120,18 +207,23 @@ export default function WorkoutTab({ bundle, userId, onChanged, prs }: { bundle:
           <ul className="mt-2 space-y-1">
             {lastPRs.map((p, i) => (
               <li key={i} className="text-sm text-gray-200">
-                <span className="font-semibold">{p.exercise}</span> — {p.detail}
-                <span className="text-gray-500"> (was {p.kind === 'reps' ? `${p.previous} reps` : fmtKg(p.previous)})</span>
+                <span className="font-semibold">{p.exercise}</span> — {prDetail(p, unit)}
+                <span className="text-gray-500"> (was {prPrevious(p, unit)})</span>
               </li>
             ))}
           </ul>
         </div>
       )}
 
+      <div className="flex items-center justify-end gap-2">
+        <span className="text-xs text-gray-500">Weights in</span>
+        <UnitToggle unit={unit} onChange={setUnit} />
+      </div>
+
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         <Stat label="Sets" value={dayTotals.sets} />
         <Stat label="Reps" value={fmtNum(dayTotals.reps)} />
-        <Stat label="Volume" value={`${fmtNum(dayTotals.volume)} kg`} />
+        <Stat label="Volume" value={`${fmtNum(kgToUnit(dayTotals.volume, unit))} ${unit}`} />
         <Stat label="Duration" value={dayMinutes ? `${dayMinutes} min` : '—'} />
       </div>
 
@@ -165,43 +257,85 @@ export default function WorkoutTab({ bundle, userId, onChanged, prs }: { bundle:
 
           <div className="space-y-3">
             {draft.exercises.map((ex, ei) => {
-              const pr = prByKey.get(ex.name.toLowerCase().replace(/\s+/g, ' ').trim());
+              const pr = ex.kind === 'weights' ? prByKey.get(ex.name.toLowerCase().replace(/\s+/g, ' ').trim()) : undefined;
+              const cols = 'grid-cols-[2rem_1fr_1fr_2rem]';
               return (
                 <div key={ei} className="rounded-lg border border-white/[0.08] bg-white/[0.02] p-3">
+                  <div role="radiogroup" aria-label="Exercise type" className="flex flex-wrap items-center gap-1.5 mb-2">
+                    {SET_KINDS.map((k) => (
+                      <button
+                        key={k.key}
+                        role="radio"
+                        aria-checked={ex.kind === k.key}
+                        onClick={() => update((d) => { d.exercises[ei].kind = k.key; })}
+                        className={`px-2.5 py-1 rounded-md text-[11px] font-semibold border transition-colors ${ex.kind === k.key ? 'bg-brand-blue/15 border-brand-blue/40 text-brand-blue' : 'bg-white/[0.03] border-white/10 text-gray-400 hover:text-white'}`}
+                      >
+                        {k.label}
+                      </button>
+                    ))}
+                    <span className="text-[10px] text-gray-600 ml-1">{KIND_HINT[ex.kind]}</span>
+                  </div>
                   <div className="flex items-center gap-2 mb-2">
-                    <input list="progress-exercise-names" className={`${inputCls} font-semibold`} placeholder="Exercise (e.g. Bench Press)" value={ex.name} onChange={(e) => update((d) => { d.exercises[ei].name = e.target.value; })} />
+                    <input list="progress-exercise-names" className={`${inputCls} font-semibold`} placeholder={NAME_PLACEHOLDER[ex.kind]} value={ex.name} onChange={(e) => update((d) => { d.exercises[ei].name = e.target.value; })} />
                     {draft.exercises.length > 1 && (
                       <button onClick={() => update((d) => { d.exercises.splice(ei, 1); })} className="p-2 text-gray-500 hover:text-rose-400" aria-label="Remove exercise"><Trash2 className="w-4 h-4" /></button>
                     )}
                   </div>
-                  {pr && <p className="text-[11px] text-gray-500 mb-2">Your best: {fmtKg(pr.maxWeight)} x {pr.maxWeightReps} · most reps {pr.maxReps}</p>}
+                  {pr && <p className="text-[11px] text-gray-500 mb-2">Your best: {fmtWeight(pr.maxWeight, unit)} x {pr.maxWeightReps} · most reps {pr.maxReps}</p>}
                   <div className="space-y-1.5">
-                    <div className="grid grid-cols-[2rem_1fr_1fr_2rem] gap-2 text-[10px] uppercase tracking-wide text-gray-500 px-0.5">
-                      <span>Set</span><span>Reps</span><span>Weight (kg)</span><span />
+                    <div className={`grid ${cols} gap-2 text-[10px] uppercase tracking-wide text-gray-500 px-0.5`}>
+                      {ex.kind === 'weights' && <><span>Set</span><span>Reps</span><span>Weight ({unit})</span><span /></>}
+                      {ex.kind === 'cardio' && <><span>#</span><span>Time (min or mm:ss)</span><span>Distance (km)</span><span /></>}
+                      {ex.kind === 'stretch' && <><span>Set</span><span>Hold (sec)</span><span>Reps (optional)</span><span /></>}
                     </div>
                     {ex.sets.map((s, si) => (
-                      <div key={si} className="grid grid-cols-[2rem_1fr_1fr_2rem] gap-2 items-center">
+                      <div key={si} className={`grid ${cols} gap-2 items-center`}>
                         <span className="text-xs font-bold text-gray-400 text-center">{si + 1}</span>
-                        <input className={inputCls} inputMode="numeric" placeholder="10" value={s.reps} onChange={(e) => update((d) => { d.exercises[ei].sets[si].reps = e.target.value.replace(/[^\d]/g, ''); })} />
-                        <input className={inputCls} inputMode="decimal" placeholder="0" value={s.weightKg} onChange={(e) => update((d) => { d.exercises[ei].sets[si].weightKg = e.target.value.replace(/[^\d.]/g, ''); })} />
-                        <button onClick={() => update((d) => { d.exercises[ei].sets.splice(si, 1); if (!d.exercises[ei].sets.length) d.exercises[ei].sets.push({ reps: '', weightKg: '' }); })} className="p-1.5 text-gray-600 hover:text-rose-400" aria-label="Remove set"><X className="w-3.5 h-3.5" /></button>
+                        {ex.kind === 'weights' && (
+                          <>
+                            <input className={inputCls} inputMode="numeric" placeholder="10" aria-label="Reps" value={s.reps} onChange={(e) => update((d) => { d.exercises[ei].sets[si].reps = e.target.value.replace(/[^\d]/g, ''); })} />
+                            <input className={inputCls} inputMode="decimal" placeholder="0" aria-label={`Weight in ${unit}`} value={s.weight} onChange={(e) => update((d) => { d.exercises[ei].sets[si].weight = e.target.value.replace(/[^\d.]/g, ''); })} />
+                          </>
+                        )}
+                        {ex.kind === 'cardio' && (
+                          <>
+                            <input className={inputCls} placeholder="15:00" aria-label="Time" value={s.time} onChange={(e) => update((d) => { d.exercises[ei].sets[si].time = e.target.value.replace(/[^\d:]/g, ''); })} />
+                            <input className={inputCls} inputMode="decimal" placeholder="2" aria-label="Distance in km" value={s.km} onChange={(e) => update((d) => { d.exercises[ei].sets[si].km = e.target.value.replace(/[^\d.]/g, ''); })} />
+                          </>
+                        )}
+                        {ex.kind === 'stretch' && (
+                          <>
+                            <input className={inputCls} placeholder="30" aria-label="Hold in seconds" value={s.time} onChange={(e) => update((d) => { d.exercises[ei].sets[si].time = e.target.value.replace(/[^\d:]/g, ''); })} />
+                            <input className={inputCls} inputMode="numeric" placeholder="—" aria-label="Reps" value={s.reps} onChange={(e) => update((d) => { d.exercises[ei].sets[si].reps = e.target.value.replace(/[^\d]/g, ''); })} />
+                          </>
+                        )}
+                        <button onClick={() => update((d) => { d.exercises[ei].sets.splice(si, 1); if (!d.exercises[ei].sets.length) d.exercises[ei].sets.push(blankSet()); })} className="p-1.5 text-gray-600 hover:text-rose-400" aria-label="Remove set"><X className="w-3.5 h-3.5" /></button>
                       </div>
                     ))}
                   </div>
                   <div className="flex items-center gap-2 mt-2">
-                    <button onClick={() => update((d) => { const last = d.exercises[ei].sets[d.exercises[ei].sets.length - 1]; d.exercises[ei].sets.push({ ...last }); })} className={btnGhost}><Plus className="w-3.5 h-3.5" /> Add set</button>
-                    <input className={`${inputCls} text-xs`} placeholder="Exercise notes (form, tempo...)" value={ex.note} onChange={(e) => update((d) => { d.exercises[ei].note = e.target.value; })} />
+                    <button onClick={() => update((d) => { const last = d.exercises[ei].sets[d.exercises[ei].sets.length - 1]; d.exercises[ei].sets.push({ ...last }); })} className={btnGhost}>
+                      <Plus className="w-3.5 h-3.5" /> {ex.kind === 'cardio' ? 'Add round' : 'Add set'}
+                    </button>
+                    <input className={`${inputCls} text-xs`} placeholder={ex.kind === 'cardio' ? 'Notes (speed, incline, intervals...)' : ex.kind === 'stretch' ? 'Notes (each side, how it felt...)' : 'Exercise notes (form, tempo...)'} value={ex.note} onChange={(e) => update((d) => { d.exercises[ei].note = e.target.value; })} />
                   </div>
                 </div>
               );
             })}
           </div>
 
-          <button onClick={() => update((d) => { d.exercises.push(blankExercise()); })} className={`${btnGhost} mt-3 w-full`}><Plus className="w-3.5 h-3.5" /> Add exercise</button>
+          <div className="grid grid-cols-3 gap-2 mt-3">
+            {SET_KINDS.map((k) => (
+              <button key={k.key} onClick={() => update((d) => { d.exercises.push(blankExercise('', k.key)); })} className={btnGhost}>
+                <Plus className="w-3.5 h-3.5" /> {k.label}
+              </button>
+            ))}
+          </div>
 
           {draftTotals && (
             <p className="text-xs text-gray-400 mt-3">
-              {draftTotals.exercises} exercise{draftTotals.exercises === 1 ? '' : 's'} · {draftTotals.sets} sets · {fmtNum(draftTotals.reps)} reps · <span className="text-white font-semibold">{fmtNum(draftTotals.volume)} kg volume</span>
+              {draftTotals.exercises} exercise{draftTotals.exercises === 1 ? '' : 's'}
+              {totalsLine(draftTotals, unit).map((p) => ` · ${p}`).join('')}
             </p>
           )}
 
@@ -223,19 +357,22 @@ export default function WorkoutTab({ bundle, userId, onChanged, prs }: { bundle:
           return (
             <Card key={w.id} title={w.title || 'Workout'} icon={Dumbbell} action={
               <div className="flex gap-1">
-                <button onClick={() => setDraft(toDraft(w))} className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/5" aria-label="Edit"><Pencil className="w-3.5 h-3.5" /></button>
+                <button onClick={() => setDraft(toDraft(w, unit))} className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/5" aria-label="Edit"><Pencil className="w-3.5 h-3.5" /></button>
                 <button onClick={() => remove(w.id)} className="p-1.5 rounded-lg text-gray-400 hover:text-rose-400 hover:bg-white/5" aria-label="Delete"><Trash2 className="w-3.5 h-3.5" /></button>
               </div>
             }>
               <p className="text-xs text-gray-500 mb-3 flex flex-wrap gap-x-3">
-                <span>{t.sets} sets</span><span>{fmtNum(t.reps)} reps</span><span>{fmtNum(t.volume)} kg volume</span>
+                {totalsLine(t, unit).map((p) => <span key={p}>{p}</span>)}
                 {w.durationMin ? <span className="inline-flex items-center gap-1"><Clock className="w-3 h-3" />{w.durationMin} min</span> : null}
               </p>
               <div className="space-y-2">
                 {groupSets(w).map((g, i) => (
                   <div key={i} className="text-sm">
-                    <p className="text-white font-semibold">{g.name}</p>
-                    <p className="text-gray-400 text-xs mt-0.5">{g.sets.map((s) => (s.weightKg ? `${s.reps} x ${s.weightKg}kg` : `${s.reps} reps`)).join('  ·  ')}</p>
+                    <p className="text-white font-semibold">
+                      {g.name}
+                      {g.kind !== 'weights' && <span className="ml-2 align-middle text-[10px] font-semibold uppercase tracking-wide text-brand-blue">{g.kind === 'cardio' ? 'Cardio' : 'Stretching'}</span>}
+                    </p>
+                    <p className="text-gray-400 text-xs mt-0.5">{g.sets.map((s) => setLabel(s, unit)).join('  ·  ')}</p>
                     {g.note && <p className="text-gray-500 text-xs italic mt-0.5">{g.note}</p>}
                   </div>
                 ))}
@@ -246,10 +383,10 @@ export default function WorkoutTab({ bundle, userId, onChanged, prs }: { bundle:
         })
       )}
 
-      {/* Personal records */}
+      {/* Personal records (weight sets only) */}
       <Card title="Personal records" icon={Trophy}>
         {prs.length === 0 ? (
-          <p className="text-sm text-gray-500">Records appear here once you log the same exercise twice.</p>
+          <p className="text-sm text-gray-500">Records appear here once you log the same weights exercise twice.</p>
         ) : (
           <div className="overflow-x-auto -mx-1">
             <table className="w-full text-xs min-w-[420px]">
@@ -266,9 +403,9 @@ export default function WorkoutTab({ bundle, userId, onChanged, prs }: { bundle:
                 {prs.map((p) => (
                   <tr key={p.exerciseKey} className="border-t border-white/5">
                     <td className="py-1.5 px-1 text-white font-medium">{p.exercise}</td>
-                    <td className="py-1.5 px-1 text-gray-300">{p.maxWeight ? `${fmtKg(p.maxWeight)} x ${p.maxWeightReps}` : '—'}<span className="block text-[10px] text-gray-600">{fmtDate(p.maxWeightDate)}</span></td>
-                    <td className="py-1.5 px-1 text-gray-300">{p.maxReps}{p.maxRepsWeight ? ` @ ${p.maxRepsWeight}kg` : ''}<span className="block text-[10px] text-gray-600">{fmtDate(p.maxRepsDate)}</span></td>
-                    <td className="py-1.5 px-1 text-gray-300">{p.best1RM ? fmtKg(p.best1RM) : '—'}</td>
+                    <td className="py-1.5 px-1 text-gray-300">{p.maxWeight ? `${fmtWeight(p.maxWeight, unit)} x ${p.maxWeightReps}` : '—'}<span className="block text-[10px] text-gray-600">{fmtDate(p.maxWeightDate)}</span></td>
+                    <td className="py-1.5 px-1 text-gray-300">{p.maxReps}{p.maxRepsWeight ? ` @ ${fmtWeight(p.maxRepsWeight, unit)}` : ''}<span className="block text-[10px] text-gray-600">{fmtDate(p.maxRepsDate)}</span></td>
+                    <td className="py-1.5 px-1 text-gray-300">{p.best1RM ? fmtWeight(p.best1RM, unit) : '—'}</td>
                     <td className="py-1.5 px-1 text-gray-400 text-right">{p.sessions}</td>
                   </tr>
                 ))}
