@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
-import { Menu, X, ShoppingCart, User, LayoutDashboard } from 'lucide-react';
+import { Menu, X, User, LayoutDashboard } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import LoginModal from './LoginModal';
 import GetAppModal from './GetAppModal';
@@ -98,13 +98,6 @@ export default function Navbar() {
                 <User size={22} />
               </button>
             )}
-            <Link
-              href="/cart"
-              className="text-gray-400 hover:text-white transition-colors"
-              aria-label="Shopping Cart"
-            >
-              <ShoppingCart size={22} />
-            </Link>
           </div>
 
           <div className="lg:hidden flex items-center gap-3">

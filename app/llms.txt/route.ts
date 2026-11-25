@@ -7,6 +7,8 @@ import { FOOD_COUNT_LABEL } from '@/lib/foodPages';
 import { COUNTRIES } from '@/lib/countries';
 import { GLOBAL_CITIES, globalCityUrl, plainName } from '@/lib/globalCities';
 import { LOWEST_ELITE_PRICE, formatINR } from '@/lib/pricing';
+import { NY_AUDIENCES, NY_BASE, YEAR as NY_YEAR, checkpoints as nyCheckpoints } from '@/lib/newYearFitness';
+import { ABROAD_COUNTRIES, bare } from '@/lib/newYearAbroad';
 import { EXERCISE_KEYS, MUSCLE_PAGES, MUSCLE_SLUG, muscleTitle } from '@/lib/exerciseGuides';
 
 // Dynamic /llms.txt — the short AI-discovery summary. Pricing and the blog
@@ -127,6 +129,8 @@ Coach Himanshu's premium service is live, real-time, one-on-one online personal 
 - [Blog](https://coachhimanshu.com/blog): ${blogLabel}
 - [Plans & Pricing](https://coachhimanshu.com/plans): All plans with a comparison matrix
 - [Personal Trainer Cost in India](https://coachhimanshu.com/personal-trainer-cost-india): In-person vs online coaching vs live 1:1, every plan priced per month and per session, couple savings
+- [New Year Fitness Plan ${NY_YEAR}](https://coachhimanshu.com/new-year-fitness-plan): Free 12-week resolution plan with a goal-date calculator (0.5–1 kg/week, about ${nyCheckpoints()[2].range} from 1 January to 31 March), Indian diet charts, research on why resolutions succeed (Norcross 2002; Oscarsson 2020), and pages for ${NY_AUDIENCES.map((a) => `[${a.name.toLowerCase()}](${NY_BASE}/${a.slug})`).join(', ')}
+- New Year plans for Indians abroad: ${ABROAD_COUNTRIES.map((c) => `[${bare(c)}](${NY_BASE}/in/${c.slug})`).join(', ')}. Each has what January is like there, live-session times on local time and coaching prices in the local currency.
 - [Wedding Fitness Plan](https://coachhimanshu.com/wedding-fitness-plan): Week-by-week wedding countdown (realistic 0.5–1 kg/week fat loss, final 2 weeks at maintenance) with an Indian diet, for the [bride](https://coachhimanshu.com/wedding-fitness-plan/bride), [groom](https://coachhimanshu.com/wedding-fitness-plan/groom) and [couple](https://coachhimanshu.com/wedding-fitness-plan/couple), including NRIs flying home for the wedding
 - [Online Personal Trainer](https://coachhimanshu.com/online-personal-trainer): Live 1-on-1 personal training with real-time form correction, from ${formatINR(LOWEST_ELITE_PRICE)}
 - [Assessment](https://coachhimanshu.com/assessment): Free fitness assessment

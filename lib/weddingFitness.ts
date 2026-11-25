@@ -131,6 +131,12 @@ export function planPicks(who: WeddingWho, weeks: number): PlanPick[] {
       },
     ];
   }
+  return individualPlanPicks(weeks);
+}
+
+/** Personalised + live 1:1 picks for one person with `weeks` to go (also used by the New Year pages). */
+export function individualPlanPicks(weeks: number): PlanPick[] {
+  const short = weeks <= 5;
   const coaching =
     weeks <= 5
       ? plan('Kickstart Plan')

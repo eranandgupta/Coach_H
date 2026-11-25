@@ -153,6 +153,7 @@ export default function WorkoutPlansHub() {
           </div>
           <div className="mt-6 flex flex-wrap gap-2 text-sm">
             <Link href="/diet-plans" className="rounded-full border border-white/15 px-4 py-2 text-gray-200 hover:bg-white/5">Indian diet plans</Link>
+            <Link href="/new-year-fitness-plan" className="rounded-full border border-white/15 px-4 py-2 text-gray-200 hover:bg-white/5">New Year 12-week plan</Link>
             <Link href="/tools" className="rounded-full border border-white/15 px-4 py-2 text-gray-200 hover:bg-white/5">Fitness calculators</Link>
             <Link href="/online-personal-trainer" className="rounded-full border border-white/15 px-4 py-2 text-gray-200 hover:bg-white/5">Live 1-on-1 training</Link>
           </div>

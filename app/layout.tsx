@@ -4,6 +4,7 @@ import { Inter } from 'next/font/google';
 import { CartProvider } from '@/contexts/CartContext';
 import PWAInstallPrompt from '@/components/PWAInstallPrompt';
 import WhatsAppButton from '@/components/WhatsAppButton';
+import WhatsAppClickTracker from '@/components/WhatsAppClickTracker';
 import { AppDialogHost } from '@/components/AppDialogs';
 import ThemeProvider from '@/components/theme/ThemeProvider';
 import Script from 'next/script';
@@ -261,6 +262,7 @@ export default function RootLayout({
             {children}
             <PWAInstallPrompt />
             <WhatsAppButton />
+            <WhatsAppClickTracker />
           </CartProvider>
         </ThemeProvider>
 

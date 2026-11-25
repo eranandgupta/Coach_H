@@ -11,6 +11,8 @@ import { getAllPairSlugs } from '@/lib/foodCompare';
 import { getAllToolSlugs } from '@/lib/fitnessTools';
 import { DIET_PLANS } from '@/lib/dietPlans';
 import { WORKOUT_PLANS } from '@/lib/workoutPlans';
+import { NY_AUDIENCES } from '@/lib/newYearFitness';
+import { ABROAD_COUNTRIES } from '@/lib/newYearAbroad';
 import { EXERCISE_KEYS, MUSCLE_PAGES, MUSCLE_SLUG, exerciseSlug } from '@/lib/exerciseGuides';
 import { WEDDING_AUDIENCES } from '@/lib/weddingFitness';
 
@@ -114,6 +116,25 @@ function getCorePages(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly',
       priority: 0.9,
     },
+    // New Year resolution season (hub + audience pages incl. restart).
+    {
+      url: `${baseUrl}/new-year-fitness-plan`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.9,
+    },
+    ...NY_AUDIENCES.map((a) => ({
+      url: `${baseUrl}/new-year-fitness-plan/${a.slug}`,
+      lastModified: now,
+      changeFrequency: 'weekly' as const,
+      priority: 0.85,
+    })),
+    ...ABROAD_COUNTRIES.map((c) => ({
+      url: `${baseUrl}/new-year-fitness-plan/in/${c.slug}`,
+      lastModified: now,
+      changeFrequency: 'weekly' as const,
+      priority: 0.8,
+    })),
     // Wedding-season landing pages (hub + bride / groom / couple).
     {
       url: `${baseUrl}/wedding-fitness-plan`,
