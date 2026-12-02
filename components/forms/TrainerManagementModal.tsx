@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { X, Mail, Lock, Loader2, Settings, Check, Plus, User, Phone, ArrowLeft, RefreshCw } from 'lucide-react';
+import { X, Mail, Lock, Loader2, Settings, Check, Plus, User, Phone, ArrowLeft, RefreshCw, Trash2 } from 'lucide-react';
 import {
   TRAINER_PERMISSIONS,
   ALL_TRAINER_PERMISSIONS,
@@ -96,6 +96,8 @@ export default function TrainerManagementModal({ isOpen, onClose }: TrainerManag
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
 
   useEffect(() => {
     if (isOpen) {
@@ -134,6 +136,8 @@ export default function TrainerManagementModal({ isOpen, onClose }: TrainerManag
     setMode('list');
     setSelectedTrainer(null);
     setError('');
+    setConfirmingDelete(false);
+    setDeletePassword('');
   };
 
   const startCreate = () => {
@@ -155,6 +159,8 @@ export default function TrainerManagementModal({ isOpen, onClose }: TrainerManag
     setEmail(trainer.email);
     setPassword('');
     setPermissions({ ...trainer.trainerPermissions });
+    setConfirmingDelete(false);
+    setDeletePassword('');
     clearMessages();
   };
 
@@ -225,6 +231,32 @@ export default function TrainerManagementModal({ isOpen, onClose }: TrainerManag
       setSelectedTrainer(data.trainer);
       setPassword('');
       setSuccess('Trainer updated');
+    } catch {
+      setError('An error occurred. Please try again.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!selectedTrainer) return;
+    clearMessages();
+    if (!deletePassword) return setError('Enter your password to confirm');
+
+    setSaving(true);
+    try {
+      const res = await fetch(`/api/trainer-clients/trainers?id=${selectedTrainer.id}`, {
+        method: 'DELETE',
+        headers: authHeaders(),
+        body: JSON.stringify({ password: deletePassword }),
+      });
+      const data = await res.json();
+      if (!res.ok) return setError(data.error || 'Failed to delete trainer');
+
+      const removed = selectedTrainer;
+      setTrainers((prev) => prev.filter((t) => t.id !== removed.id));
+      showList();
+      setSuccess(`Trainer ${removed.name || removed.email} deleted. Their plans and templates now belong to you.`);
     } catch {
       setError('An error occurred. Please try again.');
     } finally {
@@ -439,6 +471,62 @@ export default function TrainerManagementModal({ isOpen, onClose }: TrainerManag
                   {saving && <Loader2 className="w-4 h-4 animate-spin" />}
                   {mode === 'create' ? 'Create Trainer' : 'Save Changes'}
                 </button>
+
+                {mode === 'edit' && (
+                  <div className="pt-2">
+                    {!confirmingDelete ? (
+                      <button
+                        type="button"
+                        onClick={() => { setConfirmingDelete(true); clearMessages(); }}
+                        className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-red-500/30 text-red-400 hover:bg-red-500/10 transition-all text-sm font-semibold"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                        Delete Trainer
+                      </button>
+                    ) : (
+                      <div className="space-y-3 rounded-xl border border-red-500/30 bg-red-500/5 p-4">
+                        <p className="text-sm text-gray-300">
+                          This permanently removes {selectedTrainer?.name || 'this trainer'}&apos;s login, their client
+                          assignments and their chats with clients. Workout and diet plans, templates and blog posts they
+                          made will move to your account.
+                        </p>
+                        <label htmlFor="trainer-delete-password" className={labelClass}>
+                          <Lock className="w-4 h-4 inline mr-2" />
+                          Your password
+                        </label>
+                        <input
+                          id="trainer-delete-password"
+                          type="password"
+                          value={deletePassword}
+                          onChange={(e) => { setDeletePassword(e.target.value); clearMessages(); }}
+                          onKeyDown={(e) => { if (e.key === 'Enter') handleDelete(); }}
+                          className={inputClass}
+                          placeholder="Enter your password to confirm"
+                          autoFocus
+                        />
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => { setConfirmingDelete(false); setDeletePassword(''); clearMessages(); }}
+                            disabled={saving}
+                            className="flex-1 py-2.5 rounded-xl border border-white/10 text-gray-300 hover:bg-white/10 transition-all text-sm"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleDelete}
+                            disabled={saving}
+                            className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-red-600 text-white hover:bg-red-500 transition-all text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            {saving && <Loader2 className="w-4 h-4 animate-spin" />}
+                            Delete permanently
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </div>

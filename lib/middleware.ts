@@ -140,7 +140,9 @@ export function requireCoachOrAdmin(handler: Function) {
 export async function trainerPermissionError(user: AuthUser, permission: TrainerPermission): Promise<Response | null> {
   if (user.role !== 'trainer') return null;
   const row = await prisma.user.findUnique({ where: { id: user.userId }, select: { trainerPermissions: true } });
-  if (resolveTrainerPermissions(row?.trainerPermissions)[permission]) return null;
+  // A deleted trainer's login token is still signed; never treat a missing account as full access.
+  if (!row) return Response.json({ error: 'This account no longer exists. Please login.' }, { status: 401 });
+  if (resolveTrainerPermissions(row.trainerPermissions)[permission]) return null;
   return Response.json(
     { error: `Your trainer account doesn't have access to ${trainerPermissionLabel(permission).toLowerCase()}. Ask the coach to turn it on.` },
     { status: 403 }
@@ -168,6 +170,10 @@ export function requireCoachOrTrainer(handler: Function, permission?: TrainerPer
     if (permission) {
       const denied = await trainerPermissionError(user, permission);
       if (denied) return denied;
+    } else if (user.role === 'trainer') {
+      // Shut out a trainer whose account the coach has deleted.
+      const exists = await prisma.user.findUnique({ where: { id: user.userId }, select: { id: true } });
+      if (!exists) return Response.json({ error: 'This account no longer exists. Please login.' }, { status: 401 });
     }
 
     return handler(request, { ...context, user });

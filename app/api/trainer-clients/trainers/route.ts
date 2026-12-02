@@ -143,6 +143,54 @@ async function putHandler(request: NextRequest, context: any) {
   }
 }
 
+// DELETE - Remove a trainer account. Requires the coach's own password.
+// Plans, templates and blog posts the trainer wrote are handed to the coach
+// doing the delete, so clients keep everything. The trainer's client
+// assignments and their chat threads with clients are removed.
+async function deleteHandler(request: NextRequest, context: any) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const id = parseInt(searchParams.get('id') || '');
+    const body = await request.json().catch(() => ({}));
+    const password = String(body.password || '');
+
+    if (!id) {
+      return NextResponse.json({ error: 'Trainer ID is required' }, { status: 400 });
+    }
+    if (!password) {
+      return NextResponse.json({ error: 'Enter your password to confirm' }, { status: 400 });
+    }
+
+    const actor = await prisma.user.findUnique({ where: { id: context.user.userId } });
+    if (!actor || !(await bcrypt.compare(password, actor.password))) {
+      return NextResponse.json({ error: 'Incorrect password' }, { status: 401 });
+    }
+
+    const trainer = await prisma.user.findUnique({ where: { id } });
+    if (!trainer || trainer.role !== 'trainer') {
+      return NextResponse.json({ error: 'Trainer not found' }, { status: 404 });
+    }
+
+    const newOwner = actor.id;
+    await prisma.$transaction([
+      prisma.workoutPlan.updateMany({ where: { coachId: id }, data: { coachId: newOwner } }),
+      prisma.dietPlan.updateMany({ where: { coachId: id }, data: { coachId: newOwner } }),
+      prisma.workoutTemplate.updateMany({ where: { createdById: id }, data: { createdById: newOwner } }),
+      prisma.dietTemplate.updateMany({ where: { createdById: id }, data: { createdById: newOwner } }),
+      prisma.blogPost.updateMany({ where: { authorId: id }, data: { authorId: newOwner } }),
+      prisma.conversation.deleteMany({ where: { trainerId: id } }),
+      prisma.user.delete({ where: { id } }),
+    ]);
+
+    console.log(`Trainer ${id} deleted by user ${actor.id}`);
+    return NextResponse.json({ message: 'Trainer deleted' }, { status: 200 });
+  } catch (error) {
+    console.error('Delete trainer error:', error);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  }
+}
+
 export const GET = requireCoachOrAdmin(getHandler);
 export const POST = requireCoachOrAdmin(postHandler);
 export const PUT = requireCoachOrAdmin(putHandler);
+export const DELETE = requireCoachOrAdmin(deleteHandler);
