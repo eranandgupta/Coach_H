@@ -26,6 +26,7 @@ const GOAL_TOOL: Record<string, string> = {
   thyroid: 'tdee-calculator',
   'high-blood-pressure': 'bmi-calculator',
   'fatty-liver': 'bmi-calculator',
+  diabetes: 'calorie-deficit-calculator',
   'back-pain': 'bmi-calculator',
   'knee-pain': 'bmi-calculator',
   postpartum: 'tdee-calculator',

@@ -46,7 +46,7 @@ export async function sendContactFormEmail(data: {
           <h2 style="color: #1e3a8a; margin-top: 0; font-size: 18px; border-bottom: 2px solid #3b82f6; padding-bottom: 10px;">Contact Details</h2>
 
           <p style="margin: 10px 0;"><strong style="color: #1e3a8a;">Name:</strong> ${data.name}</p>
-          <p style="margin: 10px 0;"><strong style="color: #1e3a8a;">Email:</strong> <a href="mailto:${data.email}" style="color: #3b82f6;">${data.email}</a></p>
+          ${data.email ? `<p style="margin: 10px 0;"><strong style="color: #1e3a8a;">Email:</strong> <a href="mailto:${data.email}" style="color: #3b82f6;">${data.email}</a></p>` : ''}
           ${data.phone ? `<p style="margin: 10px 0;"><strong style="color: #1e3a8a;">Phone:</strong> ${data.phone}</p>` : ''}
           <p style="margin: 10px 0;"><strong style="color: #1e3a8a;">Subject:</strong> ${data.subject}</p>
         </div>
@@ -74,7 +74,7 @@ export async function sendContactFormEmail(data: {
   const mailOptions = {
     from: `"Coach Himanshu Website" <${process.env.SMTP_USER || 'info@coachhimanshu.com'}>`,
     to: 'info@coachhimanshu.com',
-    replyTo: data.email,
+    replyTo: data.email || undefined,
     subject: `New Contact Form: ${data.subject}`,
     html: htmlContent,
   };

@@ -13,8 +13,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true });
     }
 
-    // Validate required fields
-    if (!name || !email || !subject || !message) {
+    // Validate required fields. Email is optional when a phone/WhatsApp number is given:
+    // most enquirers would rather be contacted on WhatsApp, and a required email loses leads.
+    if (!name || (!email && !phone) || !subject || !message) {
       return NextResponse.json(
         { error: 'Missing required fields' },
         { status: 400 }
@@ -23,7 +24,7 @@ export async function POST(request: NextRequest) {
 
     // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
+    if (email && !emailRegex.test(email)) {
       return NextResponse.json(
         { error: 'Invalid email format' },
         { status: 400 }
@@ -34,7 +35,7 @@ export async function POST(request: NextRequest) {
     const contactSubmission = await prisma.contactSubmission.create({
       data: {
         name,
-        email,
+        email: email || '',
         phone: phone || null,
         subject,
         message,

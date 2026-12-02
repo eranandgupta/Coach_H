@@ -11,7 +11,7 @@ import { LOWEST_ELITE_PRICE, formatINR, planPriceLabel } from '@/lib/pricing';
 import type { PTGoal } from '@/lib/ptGoals';
 
 const FROM = `From ${formatINR(LOWEST_ELITE_PRICE)}.`;
-export const CONDITIONS_REVIEWED = '2026-11-03';
+export const CONDITIONS_REVIEWED = '2026-12-02';
 
 const WHO_PCOS = 'https://www.who.int/news-room/fact-sheets/detail/polycystic-ovary-syndrome';
 const ATA_WEIGHT = 'https://www.thyroid.org/thyroid-and-weight/';
@@ -21,6 +21,9 @@ const WHO_BACK = 'https://www.who.int/news-room/fact-sheets/detail/low-back-pain
 const NHS_BACK = 'https://www.nhs.uk/conditions/back-pain/';
 const NHS_OA = 'https://www.nhs.uk/conditions/osteoarthritis/treatment/';
 const WHO_OA = 'https://www.who.int/news-room/fact-sheets/detail/osteoarthritis';
+const WHO_DIABETES = 'https://www.who.int/news-room/fact-sheets/detail/diabetes';
+const NHS_T2D = 'https://www.nhs.uk/conditions/type-2-diabetes/what-is-type-2-diabetes/';
+const NHS_T2D_TREAT = 'https://www.nhs.uk/conditions/type-2-diabetes/food-and-keeping-active/';
 const NHS_POSTNATAL = 'https://www.nhs.uk/conditions/baby/support-and-services/your-post-pregnancy-body/';
 
 const REHAB_NOTE = `If you don't need live sessions, the Rehabilitation Plan (${planPriceLabel('Rehabilitation Plan')}) gives you a customised programme with video tutorials and two one-on-one consultations a month.`;
@@ -105,6 +108,51 @@ export const PT_CONDITIONS: PTGoal[] = [
       doctorNote: 'Please get your thyroid levels and medicine reviewed by your doctor, and ask whether you are ready to start training. Your coach does not interpret test results or change medicine.',
       guides: [{ title: 'Thyroid and Weight Loss: Complete Guide for Indian Women', href: '/blog/thyroid-and-weight-loss-complete-guide-for-indian-women' }],
       ctaHeading: 'Train Around Your Thyroid Care — Live 1-on-1',
+    },
+  },
+  {
+    slug: 'diabetes',
+    name: 'Type 2 Diabetes',
+    sentenceName: 'type 2 diabetes',
+    metaTitle: 'Online Personal Trainer for Type 2 Diabetes — Live 1-on-1',
+    metaDescription: `Live 1-on-1 training and an Indian diet plan for type 2 diabetes and prediabetes, coached alongside your doctor's care by a NASM-certified coach. ${FROM}`,
+    heroLead: 'Train With Type 2 Diabetes',
+    heroTail: 'with a Live 1-on-1 Coach',
+    intro:
+      "The WHO says diabetes can be treated with diet, physical activity and medication, and recommends at least 150 minutes of moderate exercise a week to prevent or delay type 2 diabetes. The NHS says lifestyle changes can help lower blood sugar for people with type 2 diabetes or prediabetes. Live 1-on-1 coaching helps you build that routine, with Indian meals and training planned around you, while your doctor manages your treatment.",
+    approachHeading: 'How Coach Himanshu Coaches Clients With Type 2 Diabetes',
+    approach: [
+      { title: 'Your doctor stays in charge', text: 'You share your diagnosis, medicines and any limits your doctor has set. Your coach never changes medicine or interprets test results.' },
+      { title: 'Work up to 150 minutes a week', text: 'Walking and strength sessions build gradually towards the 150 minutes of moderate activity a week that the WHO recommends.' },
+      { title: 'Indian food, not a ban list', text: 'Roti, rice, dal and sabzi stay on the plate, with portions, protein and fibre set for your goal. No sugar-free gimmicks or crash diets.' },
+      { title: 'Strength training, coached live', text: 'You learn the main movements with your form corrected in real time, starting at your level and progressing only when you are ready.' },
+    ],
+    timeline:
+      'How your blood sugar responds depends on your treatment, your starting point and your consistency, so no honest coach can promise a number or a date. Keep reviewing your readings with your doctor. Coaching focuses on what you can control: regular sessions, daily movement and your food.',
+    focusChips: ['Works alongside treatment', 'Indian diet plan', '150 minutes a week', 'Strength training', 'Weight loss if needed', 'Prediabetes too'],
+    faqs: [
+      { question: 'Can a personal trainer help with type 2 diabetes?', answer: 'A trainer can help with the lifestyle side. The WHO says diabetes can be treated with diet, physical activity and medication. A trainer does not diagnose or treat diabetes, so your doctor stays in charge of tests and medicines.' },
+      { question: 'How much exercise is recommended for type 2 diabetes?', answer: 'The WHO recommends at least 150 minutes of moderate exercise each week to prevent or delay type 2 diabetes. The NHS suggests at least 2.5 hours a week of walking or another activity that leaves you out of breath.' },
+      { question: 'Can type 2 diabetes go into remission?', answer: 'The NHS says it may be possible to stop type 2 diabetes (remission) by losing weight and improving your diet. It does not happen for everyone, so be careful with any programme that promises to reverse or cure diabetes.' },
+      { question: 'Is it safe to exercise if I take insulin or diabetes medicine?', answer: 'Ask your doctor first. The NHS notes that too much insulin can make blood glucose go too low. Tell your coach about your medicines and any hypos, and keep your doctor\'s advice on testing and snacks around training.' },
+      { question: 'I have prediabetes. Is this for me?', answer: 'Yes. The NHS says lifestyle changes can help lower blood sugar for people told they may get type 2 diabetes in future, and the WHO says lifestyle changes are the best way to prevent or delay it.' },
+    ],
+    health: {
+      aboutType: 'MedicalCondition',
+      aboutName: 'Type 2 diabetes',
+      evidence: [
+        { text: 'The number of people living with diabetes rose from 200 million in 1990 to 830 million in 2022.', source: 'WHO', url: WHO_DIABETES },
+        { text: 'Stay physically active with at least 150 minutes of moderate exercise each week to prevent or delay type 2 diabetes.', source: 'WHO', url: WHO_DIABETES },
+        { text: 'Diabetes can be treated with diet, physical activity and medication.', source: 'WHO', url: WHO_DIABETES },
+        { text: 'It may be possible to prevent type 2 diabetes or stop it (remission) by losing weight and improving your diet.', source: 'NHS', url: NHS_T2D },
+        { text: 'Lifestyle changes can help lower blood glucose for people with type 2 diabetes or prediabetes, and possibly avoid having to take medicine.', source: 'NHS', url: NHS_T2D_TREAT },
+      ],
+      doctorNote: 'Please ask your doctor whether you are ready to start training, especially if you take insulin or other medicines that can cause hypos. Your coach does not interpret test results or change medicine.',
+      guides: [
+        { title: 'Diabetes and Exercise: Safe Workout Plan for Type 2 Diabetics', href: '/blog/diabetes-and-exercise-safe-workout-plan-for-type-2-diabetics' },
+        { title: 'Diabetes: More Than Just High Sugar', href: '/blog/diabetes-more-than-just-high-sugar' },
+      ],
+      ctaHeading: 'Train Around Your Diabetes Care — Live 1-on-1',
     },
   },
   {

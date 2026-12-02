@@ -99,8 +99,8 @@ export default function ConsultationForm({ source, dialCode = '+91', placeName, 
           <input id="cf-name" required maxLength={80} autoComplete="name" value={form.name} onChange={set('name')} className={inputCls} placeholder="Your name" />
         </div>
         <div>
-          <label htmlFor="cf-email" className="mb-1.5 block text-xs font-medium text-gray-400">Email</label>
-          <input id="cf-email" type="email" required maxLength={120} autoComplete="email" value={form.email} onChange={set('email')} className={inputCls} placeholder="you@example.com" />
+          <label htmlFor="cf-email" className="mb-1.5 block text-xs font-medium text-gray-400">Email (optional)</label>
+          <input id="cf-email" type="email" maxLength={120} autoComplete="email" value={form.email} onChange={set('email')} className={inputCls} placeholder="you@example.com" />
         </div>
         <div>
           <label htmlFor="cf-phone" className="mb-1.5 block text-xs font-medium text-gray-400">WhatsApp number (with country code)</label>

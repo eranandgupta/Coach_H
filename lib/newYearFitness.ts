@@ -227,7 +227,7 @@ export const NY_AUDIENCES: NyAudience[] = [
     workoutPlans: ['beginner-gym-workout-plan', 'dumbbell-workout-plan-at-home'],
     dietKcal: [1500, 1800],
     coachingGoal: 'beginners',
-    related: [{ href: '/fitness-coaching-for/seniors', label: 'Coaching for 50+' }, { href: '/online-personal-trainer/for/knee-pain', label: 'Training with knee pain' }, { href: '/online-personal-trainer/for/back-pain', label: 'Training with back pain' }, { href: '/online-personal-trainer/for/high-blood-pressure', label: 'Training with high blood pressure' }],
+    related: [{ href: '/fitness-coaching-for/seniors', label: 'Coaching for 50+' }, { href: '/online-personal-trainer/for/knee-pain', label: 'Training with knee pain' }, { href: '/online-personal-trainer/for/back-pain', label: 'Training with back pain' }, { href: '/online-personal-trainer/for/high-blood-pressure', label: 'Training with high blood pressure' }, { href: '/online-personal-trainer/for/diabetes', label: 'Training with type 2 diabetes' }],
     keywords: ['fitness after 40', 'new year fitness plan after 40', 'workout plan for over 40', 'start gym after 40', 'weight loss after 40 indian'],
     faqs: [
       { question: 'Is it too late to start working out at 40 or 50?', answer: 'No. Strength and fitness improve at any age with steady training. Start with lighter weights and fewer sets, and build up over the first month.' },
