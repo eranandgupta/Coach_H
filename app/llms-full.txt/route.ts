@@ -8,6 +8,7 @@ import { WORKOUT_PLANS, WORKOUT_PLANS_BASE, ex as wpEx, sessionRange as wpSessio
 import { COACHING_ROWS, COST_FAQS, COST_GUIDE_URL, LIVE_ROWS, PRICES_UPDATED_LABEL } from '@/lib/pricingGuide';
 import { WEDDING_AUDIENCES, WEDDING_HUB_FAQS, WEDDING_HUB_URL, weddingTimeline } from '@/lib/weddingFitness';
 import { BOX, BOX_GRAMS, DIWALI_FAQS, DIWALI_URL, SNACKS, SWAPS, SWEETS, WALK_KG } from '@/lib/diwaliGuide';
+import * as Party from '@/lib/partyGuide';
 import { COUNTRIES, getCountryBySlug, approxStart } from '@/lib/countries';
 import { GLOBAL_CITIES, globalCityUrl, plainName, timeGap, lowestPerSession } from '@/lib/globalCities';
 import { COMPARE_BASE, FOOD_PAIRS, answerSentence, bottomLine, getPairBySlug, pairTitle } from '@/lib/foodCompare';
@@ -77,6 +78,29 @@ export async function GET() {
     ...SWAPS.map((s) => `- ${s.from.name} (${s.from.kcal} kcal) → ${s.to.name} (${s.to.kcal} kcal), saves ${s.savesPct}%`),
     '',
     ...DIWALI_FAQS.map((f) => `**${f.question}**\n${f.answer}`),
+  ].join('\n');
+
+  // Party-season guide — the same computed figures /christmas-new-year-party-calories shows.
+  const partyRow = (r: Party.PartyRow) => `- ${r.name}, ${r.serving}: ${r.kcal} kcal, ${r.sugar} g sugar, ~${r.walkMin} min brisk walk`;
+  const party = [
+    `Source page: ${Party.PARTY_URL}. Spirits at 40% alcohol; pure alcohol has about ${Party.ALCOHOL_KCAL_PER_G} kcal per gram.`,
+    '',
+    'Drinks:',
+    ...Party.DRINKS.map(partyRow),
+    ...Party.MIXES.map((m) => `- ${m.name} (large peg + ${Party.MIXER_ML} ml mixer): ${m.kcal} kcal, ${m.sugar} g sugar`),
+    '',
+    'Christmas cakes and desserts:',
+    ...Party.DESSERTS.map(partyRow),
+    '',
+    'Party starters:',
+    ...Party.STARTERS.map((r) => `- ${r.name}, ${r.serving}: ${r.kcal} kcal, ${r.protein} g protein`),
+    '',
+    `A typical party night: ${Party.PARTY_NIGHT.items.map((i) => `${i.label} (${i.kcal} kcal)`).join(', ')} = ${Party.PARTY_NIGHT.total} kcal, ${Party.PARTY_NIGHT.drinksPct}% from drinks.`,
+    '',
+    'Lighter swaps:',
+    ...Party.SWAPS.map((s) => `- ${s.from.name} (${s.from.kcal} kcal) → ${s.to.name} (${s.to.kcal} kcal), saves ${s.savesPct}%`),
+    '',
+    ...Party.PARTY_FAQS.map((f) => `**${f.question}**\n${f.answer}`),
   ].join('\n');
 
   // Diet plans — the same computed totals and meals each /diet-plans page shows.
@@ -240,6 +264,11 @@ ${newYear}
 Online wedding countdown coaching for brides, grooms and couples, in India and abroad.
 
 ${wedding}
+
+## Christmas & New Year Party Calories
+Per-serving calories for party drinks, Christmas desserts and starters, from the same food database.
+
+${party}
 
 ## Diwali Sweets & Snacks Calories
 Per-serving calories for festive Indian sweets and snacks, from the same Indian food database.

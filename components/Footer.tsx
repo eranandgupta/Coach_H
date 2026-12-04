@@ -27,6 +27,7 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
       { href: '/tools', label: 'Fitness Calculators' },
       { href: '/calorie-calculator', label: 'Calorie Calculator' },
       { href: '/calories', label: 'Food Calorie Chart' },
+      { href: '/christmas-new-year-party-calories', label: 'Party Food & Drink Calories' },
       { href: '/diwali-sweets-calories', label: 'Diwali Sweets Calories' },
       { href: '/diet-plans', label: 'Indian Diet Plans' },
       { href: '/workout-plans', label: 'Free Workout Plans' },

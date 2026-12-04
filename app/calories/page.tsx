@@ -116,8 +116,15 @@ export default function CaloriesIndexPage() {
             </Link>
           </div>
 
-          {/* Seasonal guide */}
-          <Link href="/diwali-sweets-calories" className="mt-8 flex items-center justify-between gap-3 rounded-xl border border-amber-400/25 bg-amber-500/[0.05] p-4 hover:border-amber-400/50">
+          {/* Seasonal guides */}
+          <Link href="/christmas-new-year-party-calories" className="mt-8 flex items-center justify-between gap-3 rounded-xl border border-emerald-400/25 bg-emerald-500/[0.05] p-4 hover:border-emerald-400/50">
+            <span>
+              <span className="block font-semibold text-white">Christmas &amp; New Year party calories</span>
+              <span className="block text-xs text-gray-400">Plum cake, pegs, beer, wine, mixers and starters, with lighter swaps</span>
+            </span>
+            <span className="text-emerald-300" aria-hidden>→</span>
+          </Link>
+          <Link href="/diwali-sweets-calories" className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-amber-400/25 bg-amber-500/[0.05] p-4 hover:border-amber-400/50">
             <span>
               <span className="block font-semibold text-white">Diwali sweets &amp; snacks: calories per piece</span>
               <span className="block text-xs text-gray-400">Kaju katli, gulab jamun, laddoo, namkeen and more, with lighter swaps</span>

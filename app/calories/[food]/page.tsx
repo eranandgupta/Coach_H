@@ -25,6 +25,7 @@ import {
 } from '@/lib/foodPages';
 import { listsForFood } from '@/lib/foodLists';
 import { isDiwaliFood } from '@/lib/diwaliGuide';
+import { isPartyFood } from '@/lib/partyGuide';
 import { pairTitle, pairsForFood } from '@/lib/foodCompare';
 import SessionsCta from '@/components/SessionsCta';
 
@@ -171,6 +172,13 @@ export default function FoodCaloriesPage({ params }: { params: { food: string } 
                   <Link href={`/calories/lists/${l.slug}`} className="text-brand-blue hover:underline">{l.name}</Link>
                 </span>
               ))}
+            </p>
+          )}
+
+          {isPartyFood(food.slug) && (
+            <p className="mt-2 text-sm text-gray-400">
+              Party season guide:{' '}
+              <Link href="/christmas-new-year-party-calories" className="text-brand-blue hover:underline">Calories in Christmas &amp; New Year party food and drinks</Link>
             </p>
           )}
 

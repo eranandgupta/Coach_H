@@ -113,6 +113,16 @@ export default function NewYearHub() {
         <div className="mx-auto max-w-4xl px-4">
           <h2 className="mb-6 text-2xl md:text-3xl font-bold text-white">How Much Can You Lose by When?</h2>
           <CheckpointTable />
+          <Link
+            href="/christmas-new-year-party-calories"
+            className="mt-6 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4 hover:border-brand-blue/40"
+          >
+            <span>
+              <span className="block font-semibold text-white">Parties before 1 January?</span>
+              <span className="block text-xs text-gray-400">Calories in plum cake, pegs, beer and party starters, with lighter swaps</span>
+            </span>
+            <span className="text-brand-blue" aria-hidden>→</span>
+          </Link>
         </div>
       </section>
 
