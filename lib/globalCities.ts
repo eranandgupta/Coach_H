@@ -8,6 +8,7 @@
 // Indian neighbourhoods and a lifestyle/climate hook, no statistics.
 
 import { COUNTRIES, getCountryBySlug, localPrice, type CountryData } from '@/lib/countries';
+import { perSessionAt } from '@/lib/pricing';
 import { getElitePlans } from '@/lib/personalTraining';
 import { PLAN_GROUPS } from '@/lib/plans';
 
@@ -333,7 +334,7 @@ export function localPlanRows(country: CountryData): LocalPlanRow[] {
       durationLabel: p.durationLabel,
       inr: p.priceLabel,
       local: localPrice(p.price, country),
-      perSession: sessions ? localPrice(p.price / sessions, country) : undefined,
+      perSession: sessions ? localPrice(perSessionAt(p.price, sessions), country) : undefined,
     });
   }
   return rows;
@@ -342,7 +343,7 @@ export function localPlanRows(country: CountryData): LocalPlanRow[] {
 /** Cheapest live 1:1 price per session, in local currency (from the largest package). */
 export function lowestPerSession(country: CountryData): string {
   const per = getElitePlans()
-    .map((p) => p.price / Number(p.specs.liveSessions?.match(/\d+/)?.[0] ?? Infinity))
+    .map((p) => perSessionAt(p.price, Number(p.specs.liveSessions?.match(/\d+/)?.[0] ?? Infinity)))
     .filter((x) => Number.isFinite(x));
   return localPrice(Math.min(...per), country);
 }

@@ -4,7 +4,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import AnnouncementBar from '@/components/AnnouncementBar';
 import Link from 'next/link';
-import { LOWEST_PLAN_PRICE, formatINR, planPrice, planPriceLabel } from '@/lib/pricing';
+import { LOWEST_PLAN_PRICE, formatINR, perSessionPrice, planPrice, planPriceLabel } from '@/lib/pricing';
 
 export default function KnowledgePage() {
   return (
@@ -304,25 +304,25 @@ export default function KnowledgePage() {
                       <td className="py-3 px-4">Elite 1:1 Coaching</td>
                       <td className="py-3 px-4">1 Month (12 sessions)</td>
                       <td className="py-3 px-4 font-medium">{planPriceLabel('Elite 1:1 - 1 Month (12 Sessions)')}</td>
-                      <td className="py-3 px-4">{formatINR(planPrice('Elite 1:1 - 1 Month (12 Sessions)') / 12)}/session</td>
+                      <td className="py-3 px-4">{formatINR(perSessionPrice('Elite 1:1 - 1 Month (12 Sessions)')!)}/session</td>
                     </tr>
                     <tr className="border-b border-white/[0.05]">
                       <td className="py-3 px-4">Elite 1:1 Coaching</td>
                       <td className="py-3 px-4">1 Month (24 sessions)</td>
                       <td className="py-3 px-4 font-medium">{planPriceLabel('Elite 1:1 - 1 Month (24 Sessions)')}</td>
-                      <td className="py-3 px-4">{formatINR(planPrice('Elite 1:1 - 1 Month (24 Sessions)') / 24)}/session</td>
+                      <td className="py-3 px-4">{formatINR(perSessionPrice('Elite 1:1 - 1 Month (24 Sessions)')!)}/session</td>
                     </tr>
                     <tr className="border-b border-white/[0.05]">
                       <td className="py-3 px-4">Elite 1:1 Coaching</td>
                       <td className="py-3 px-4">3 Months (36 sessions)</td>
                       <td className="py-3 px-4 font-medium">{planPriceLabel('Elite 1:1 - 3 Months (36 Sessions)')}</td>
-                      <td className="py-3 px-4">{formatINR(planPrice('Elite 1:1 - 3 Months (36 Sessions)') / 36)}/session</td>
+                      <td className="py-3 px-4">{formatINR(perSessionPrice('Elite 1:1 - 3 Months (36 Sessions)')!)}/session</td>
                     </tr>
                     <tr className="border-b border-white/[0.05]">
                       <td className="py-3 px-4">Elite 1:1 Coaching</td>
                       <td className="py-3 px-4">3 Months (72 sessions)</td>
                       <td className="py-3 px-4 font-medium">{planPriceLabel('Elite 1:1 - 3 Months (72 Sessions)')}</td>
-                      <td className="py-3 px-4">{formatINR(planPrice('Elite 1:1 - 3 Months (72 Sessions)') / 72)}/session, most popular</td>
+                      <td className="py-3 px-4">{formatINR(perSessionPrice('Elite 1:1 - 3 Months (72 Sessions)')!)}/session, most popular</td>
                     </tr>
                     <tr className="border-b border-white/[0.05]">
                       <td className="py-3 px-4">Elite 1:1 Couple</td>

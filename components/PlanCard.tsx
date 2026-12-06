@@ -250,7 +250,7 @@ export default function PlanCard({
                   <div className="flex items-center gap-2 mb-0.5">
                     <span className="text-gray-500 text-base line-through">{price}</span>
                     <span className="px-1.5 py-0.5 bg-green-500/15 text-green-400 text-[10px] font-bold rounded-full border border-green-500/25 animate-pulse">
-                      {salePercent}% OFF
+                      {Math.round(salePercent)}% OFF
                     </span>
                   </div>
                   <div className="flex items-baseline gap-1.5 mb-1">

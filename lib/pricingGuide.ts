@@ -5,6 +5,7 @@
 // in-person metro range, which matches the one already used across the 1:1 cluster.
 
 import { PLAN_GROUPS, type PlanItem } from '@/lib/plans';
+import { perSessionAt } from '@/lib/pricing';
 
 export const COST_GUIDE_URL = 'https://coachhimanshu.com/personal-trainer-cost-india';
 // Date the current price list took effect — shown on the page and used as dateModified.
@@ -45,7 +46,7 @@ function toRow(p: PlanItem): CostRow {
     durationLabel: p.durationLabel,
     perMonth: p.price / m,
     sessions: s,
-    perSession: s ? p.price / s : null,
+    perSession: s ? perSessionAt(p.price, s) : null,
     // ~4.33 weeks per month
     sessionsPerWeek: s ? Math.round(s / (m * 4.33)) : null,
     popular: p.popular,

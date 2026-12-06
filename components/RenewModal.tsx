@@ -241,7 +241,7 @@ export default function RenewModal({ isOpen, onClose, user, onRenewed }: RenewMo
                             {off > 0 && (
                               <span className="flex items-center gap-1.5 text-[11px]">
                                 <span className="text-gray-500 line-through">{formatINR(fullPriceOf(p))}</span>
-                                <span className="font-semibold text-green-400">{off}% OFF</span>
+                                <span className="font-semibold text-green-400">{Math.round(off)}% OFF</span>
                               </span>
                             )}
                             <span className="text-brand-gold font-bold">{formatINR(priceOf(p))}</span>

@@ -51,6 +51,7 @@ import {
   LOWEST_ELITE_PRICE,
   formatINR,
   getActiveSale,
+  perSessionPrice,
   planPrice,
   planPriceLabel,
   saleBonusDaysFor,
@@ -1021,7 +1022,7 @@ export default function Home() {
       duration: 'Month',
       price: planPriceLabel('Elite 1:1 - 1 Month (12 Sessions)'),
       priceValue: planPrice('Elite 1:1 - 1 Month (12 Sessions)'),
-      description: '12 Sessions · Just ₹750/session',
+      description: `12 Sessions · Just ${formatINR(perSessionPrice('Elite 1:1 - 1 Month (12 Sessions)')!)}/session`,
       features: [
         'Live 1:1 personal training',
         'Personalised diet plan',
@@ -1044,7 +1045,7 @@ export default function Home() {
       duration: 'Month',
       price: planPriceLabel('Elite 1:1 - 1 Month (24 Sessions)'),
       priceValue: planPrice('Elite 1:1 - 1 Month (24 Sessions)'),
-      description: '24 Sessions · Just ₹625/session',
+      description: `24 Sessions · Just ${formatINR(perSessionPrice('Elite 1:1 - 1 Month (24 Sessions)')!)}/session`,
       features: [
         'Live 1:1 personal training',
         'Personalised diet plan',
@@ -1067,7 +1068,7 @@ export default function Home() {
       duration: '3 Months',
       price: planPriceLabel('Elite 1:1 - 3 Months (36 Sessions)'),
       priceValue: planPrice('Elite 1:1 - 3 Months (36 Sessions)'),
-      description: '36 Sessions · Just ₹611/session',
+      description: `36 Sessions · Just ${formatINR(perSessionPrice('Elite 1:1 - 3 Months (36 Sessions)')!)}/session`,
       features: [
         'Live 1:1 personal training',
         'Personalised diet plan',
@@ -1092,7 +1093,7 @@ export default function Home() {
       duration: '3 Months',
       price: planPriceLabel('Elite 1:1 - 3 Months (72 Sessions)'),
       priceValue: planPrice('Elite 1:1 - 3 Months (72 Sessions)'),
-      description: '72 Sessions · Just ₹486/session',
+      description: `72 Sessions · Just ${formatINR(perSessionPrice('Elite 1:1 - 3 Months (72 Sessions)')!)}/session`,
       features: [
         'Live 1:1 personal training',
         'Personalised diet plan',
@@ -1806,6 +1807,7 @@ export default function Home() {
           yoga: { bg: 'bg-purple-500', bgLight: 'bg-violet-500', border: 'border-purple-500/20', text: 'text-purple-300', textAccent: 'text-purple-400', gradientBg: 'linear-gradient(135deg, rgba(139,92,246,0.12) 0%, rgba(168,85,247,0.08) 100%)', badgeBg: 'linear-gradient(135deg, #8b5cf6, #7c3aed)', tagBg: 'rgba(139,92,246,0.08)', tagText: 'text-purple-300', tagBorder: 'border-purple-500/20', dotActive: 'bg-gradient-to-r from-purple-500 to-violet-400', timerBg: 'rgba(139,92,246,0.08)', ctaBg: 'linear-gradient(135deg, #8b5cf6, #7c3aed)', ctaShadow: 'hover:shadow-purple-500/20' },
           festive: { bg: 'bg-amber-500', bgLight: 'bg-orange-500', border: 'border-amber-400/25', text: 'text-amber-200', textAccent: 'text-amber-300', gradientBg: 'linear-gradient(135deg, rgba(245,158,11,0.14) 0%, rgba(234,88,12,0.08) 100%)', badgeBg: 'linear-gradient(135deg, #f59e0b, #ea580c)', tagBg: 'rgba(245,158,11,0.08)', tagText: 'text-amber-200', tagBorder: 'border-amber-400/25', dotActive: 'bg-gradient-to-r from-amber-400 to-orange-500', timerBg: 'rgba(245,158,11,0.08)', ctaBg: 'linear-gradient(135deg, #f59e0b, #ea580c)', ctaShadow: 'hover:shadow-amber-500/20' },
           independence: { bg: 'bg-orange-500', bgLight: 'bg-green-600', border: 'border-orange-400/25', text: 'text-orange-200', textAccent: 'text-orange-300', gradientBg: 'linear-gradient(135deg, rgba(255,153,51,0.14) 0%, rgba(19,136,8,0.10) 100%)', badgeBg: 'linear-gradient(135deg, #FF9933, #138808)', tagBg: 'rgba(255,153,51,0.08)', tagText: 'text-orange-200', tagBorder: 'border-orange-400/25', dotActive: 'bg-gradient-to-r from-orange-400 via-white to-green-500', timerBg: 'rgba(255,153,51,0.08)', ctaBg: 'linear-gradient(135deg, #FF9933, #138808)', ctaShadow: 'hover:shadow-orange-500/20' },
+          elite: { bg: 'bg-brand-gold', bgLight: 'bg-brand-gold', border: 'border-brand-gold/25', text: 'text-gray-200', textAccent: 'text-brand-gold', gradientBg: 'linear-gradient(135deg, rgba(201,166,70,0.12) 0%, rgba(201,166,70,0.06) 100%)', badgeBg: 'linear-gradient(135deg, #C9A646, #a8862f)', tagBg: 'rgba(201,166,70,0.08)', tagText: 'text-gray-200', tagBorder: 'border-brand-gold/20', dotActive: 'bg-brand-gold', timerBg: 'rgba(201,166,70,0.08)', ctaBg: 'linear-gradient(135deg, #C9A646, #a8862f)', ctaShadow: 'hover:shadow-brand-gold/20' },
         };
         const tc = themeColors[activeSale.theme] || themeColors.yoga;
         const themeIcon = activeSale.theme === 'festive' ? <Diya size={22} /> : activeSale.theme === 'environment' ? <Leaf size={14} className={`${tc.textAccent} animate-pulse`} /> : activeSale.theme === 'health' ? <HeartPulse size={14} className={`${tc.textAccent} animate-pulse`} /> : activeSale.theme === 'independence' ? <Sparkles size={14} className={`${tc.textAccent} animate-pulse`} /> : <Flame size={14} className={`${tc.textAccent} animate-pulse`} />;
@@ -1827,7 +1829,7 @@ export default function Home() {
                 style={{ background: tc.gradientBg }}
               >
                 {themeIcon}
-                <span className={`${tc.text} text-xs font-bold tracking-wider uppercase`}>Limited Time Offer</span>
+                <span className={`${tc.text} text-xs font-bold tracking-wider uppercase`}>{activeSale.alwaysOn ? 'Special Offer' : 'Limited Time Offer'}</span>
                 {themeIcon}
               </div>
             </div>
@@ -1866,7 +1868,7 @@ export default function Home() {
                       )}
                       {!('healthDays' in activeSale) && (
                         <div className="flex flex-wrap justify-center gap-2 md:gap-3">
-                          {['Gym Workout Plans', 'Home Workout Plans', 'Rehabilitation Programs', '1:1 Elite Training', 'Diet & Nutrition', 'Beginner Friendly'].map((h, i) => (
+                          {(activeSale.highlights ?? ['Gym Workout Plans', 'Home Workout Plans', 'Rehabilitation Programs', '1:1 Elite Training', 'Diet & Nutrition', 'Beginner Friendly']).map((h, i) => (
                             <span key={i} className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs md:text-sm font-medium ${tc.tagText} border ${tc.tagBorder}`} style={{ background: tc.tagBg }}>
                               <Check size={14} strokeWidth={2.5} className="shrink-0" aria-hidden /> {h}
                             </span>
@@ -1897,7 +1899,7 @@ export default function Home() {
                       <AzaadiSpinWheel />
                     ) : (
                       <div className="h-full flex flex-col justify-center">
-                        <h3 className="text-xl md:text-3xl font-extrabold text-white text-center mb-6 inline-flex items-center justify-center gap-2.5 w-full"><Tag className="w-6 h-6 md:w-7 md:h-7 text-brand-gold" aria-hidden /> DISCOUNTS ON ALL PLANS</h3>
+                        <h3 className="text-xl md:text-3xl font-extrabold text-white text-center mb-6 inline-flex items-center justify-center gap-2.5 w-full"><Tag className="w-6 h-6 md:w-7 md:h-7 text-brand-gold" aria-hidden /> {activeSale.offersHeading ?? 'DISCOUNTS ON ALL PLANS'}</h3>
                         <div className="grid grid-cols-3 md:grid-cols-3 gap-3 md:gap-4 max-w-3xl mx-auto">
                           {activeSale.offers.map((offer, i) => (
                             <div key={i} className="relative rounded-2xl border border-white/[0.08] p-3 md:p-4 text-center transition-all duration-300 hover:border-brand-gold/30 hover:scale-[1.02]" style={{ background: 'linear-gradient(180deg, rgb(var(--c-navy-light) / 0.6) 0%, rgb(var(--c-navy) / 0.9) 100%)' }}>
@@ -1954,12 +1956,14 @@ export default function Home() {
               </div>
 
               {/* Timer badge */}
+              {activeSale.endDate && (
               <div className="flex justify-center mt-4">
                 <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border ${tc.border}`} style={{ background: tc.timerBg }}>
                   <Clock size={14} className={tc.textAccent} />
                   <span className={`${tc.text} text-xs font-medium`}>Sale ends {activeSale.endDate}</span>
                 </div>
               </div>
+              )}
 
               {/* Row of diyas under the Diwali sale */}
               {activeSale.theme === 'festive' && (

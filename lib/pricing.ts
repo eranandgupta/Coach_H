@@ -31,18 +31,33 @@ export const PLAN_PRICES = {
   'Couple Home Workout Plan': { price: 4999, durationDays: 90 },
   'Couple Rehabilitation Plan': { price: 6999, durationDays: 90 },
   // Elite live 1:1
-  'Elite 1:1 - 1 Month (12 Sessions)': { price: 8999, durationDays: 30 },
-  'Elite 1:1 - 1 Month (24 Sessions)': { price: 14999, durationDays: 30 },
-  'Elite 1:1 - 3 Months (36 Sessions)': { price: 21999, durationDays: 90 },
-  'Elite 1:1 - 3 Months (72 Sessions)': { price: 34999, durationDays: 90 },
+  'Elite 1:1 - 1 Month (12 Sessions)': { price: 11999, durationDays: 30 },
+  'Elite 1:1 - 1 Month (24 Sessions)': { price: 19999, durationDays: 30 },
+  'Elite 1:1 - 3 Months (36 Sessions)': { price: 28999, durationDays: 90 },
+  'Elite 1:1 - 3 Months (72 Sessions)': { price: 44999, durationDays: 90 },
   // Elite live 1:1 couple
-  'Elite 1:1 Couple - 1 Month (12 Sessions)': { price: 14999, durationDays: 30 },
-  'Elite 1:1 Couple - 1 Month (24 Sessions)': { price: 22999, durationDays: 30 },
-  'Elite 1:1 Couple - 3 Months (36 Sessions)': { price: 32999, durationDays: 90 },
-  'Elite 1:1 Couple - 3 Months (72 Sessions)': { price: 51999, durationDays: 90 },
+  'Elite 1:1 Couple - 1 Month (12 Sessions)': { price: 19999, durationDays: 30 },
+  'Elite 1:1 Couple - 1 Month (24 Sessions)': { price: 29999, durationDays: 30 },
+  'Elite 1:1 Couple - 3 Months (36 Sessions)': { price: 41999, durationDays: 90 },
+  'Elite 1:1 Couple - 3 Months (72 Sessions)': { price: 64999, durationDays: 90 },
 } as const satisfies Record<string, { price: number; durationDays: number }>;
 
 export type PlanName = keyof typeof PLAN_PRICES;
+
+/**
+ * Published per-session price (INR) of each live 1:1 package, at the regular price.
+ * These are the owner's published figures; keep them in step with PLAN_PRICES above.
+ */
+export const PER_SESSION_PRICES: Partial<Record<PlanName, number>> = {
+  'Elite 1:1 - 1 Month (12 Sessions)': 1000,
+  'Elite 1:1 - 1 Month (24 Sessions)': 833,
+  'Elite 1:1 - 3 Months (36 Sessions)': 805,
+  'Elite 1:1 - 3 Months (72 Sessions)': 625,
+  'Elite 1:1 Couple - 1 Month (12 Sessions)': 1667,
+  'Elite 1:1 Couple - 1 Month (24 Sessions)': 1250,
+  'Elite 1:1 Couple - 3 Months (36 Sessions)': 1167,
+  'Elite 1:1 Couple - 3 Months (72 Sessions)': 903,
+};
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SALES / OFFERS
@@ -64,20 +79,35 @@ export interface PlanTable {
   coupleMonths?: Partial<Record<1 | 3 | 6 | 12, number>>;
 }
 
-export type SaleTheme = 'environment' | 'yoga' | 'health' | 'independence' | 'festive';
+export type SaleTheme = 'environment' | 'yoga' | 'health' | 'independence' | 'festive' | 'elite';
 
 export interface SaleDefinition {
   theme: SaleTheme;
   /** Inclusive date ranges. month is 1–12 (human). A range may not cross a month end; use two ranges. */
   windows: { month: number; from: number; to: number }[];
+  /**
+   * Runs every day until switched off (windows ignored). Dated sales listed before it in
+   * SALES still win on their own dates.
+   */
+  alwaysOn?: boolean;
   title: string;
   subtitle: string;
-  endDate: string;
+  /** Shown as "Sale ends …". Omit for an always-on offer. */
+  endDate?: string;
   description: string;
   /** Chips shown on the sale banner. */
   offers: { label: string; off: string }[];
+  /** Heading above the offer chips (default "DISCOUNTS ON ALL PLANS"). */
+  offersHeading?: string;
+  /** Tags under the banner description (default: every plan type). */
+  highlights?: string[];
   /** Automatic strikethrough discount. Omit for coupon-only sales. */
   discounts?: PlanTable;
+  /**
+   * Exact sale price (INR) per plan. Overrides `discounts` for the plans listed; shown as a
+   * strikethrough of the PLAN_PRICES price, and accepted by checkout.
+   */
+  salePrices?: Partial<Record<PlanName, number>>;
   /** Free days added to the plan at payment (evaluated in IST on the server). */
   bonusDays?: PlanTable;
   /** Coupon-only (spin wheel) sale: no automatic discount. */
@@ -105,6 +135,18 @@ const JUNE_JULY_OFFERS = [
 
 const JUNE_DESCRIPTION =
   'Start your fitness journey this June with exclusive discounts on all plans. Transform yourself physically and mentally — the best time to begin is now.';
+
+/** Standing live 1:1 offer prices (see the 'elite' sale below). */
+const ELITE_OFFER_PRICES = {
+  'Elite 1:1 - 1 Month (12 Sessions)': 9999,
+  'Elite 1:1 - 1 Month (24 Sessions)': 16999,
+  'Elite 1:1 - 3 Months (36 Sessions)': 24999,
+  'Elite 1:1 - 3 Months (72 Sessions)': 37999,
+  'Elite 1:1 Couple - 1 Month (12 Sessions)': 16999,
+  'Elite 1:1 Couple - 1 Month (24 Sessions)': 24999,
+  'Elite 1:1 Couple - 3 Months (36 Sessions)': 34999,
+  'Elite 1:1 Couple - 3 Months (72 Sessions)': 54999,
+} satisfies Partial<Record<PlanName, number>>;
 
 export const SALES: SaleDefinition[] = [
   {
@@ -184,6 +226,24 @@ export const SALES: SaleDefinition[] = [
       coupleMonths: { 3: 20 },
     },
   },
+  // Standing live 1:1 offer (from 7 Dec 2026, no end date). Keep it LAST so a dated sale
+  // above takes over on its own dates. Remove this entry to switch the offer off.
+  {
+    theme: 'elite',
+    windows: [],
+    alwaysOn: true,
+    title: 'LIVE 1:1 TRAINING OFFER',
+    subtitle: 'Special prices on every live 1-on-1 package',
+    description:
+      'Train live, one-on-one with Coach Himanshu: real-time form correction, a personalised diet plan and 60-minute sessions, for individuals and couples.',
+    offersHeading: 'LIVE 1:1 OFFER PRICES',
+    highlights: ['Live 1:1 Video Sessions', 'Couple Training', 'Real-time Form Correction', 'Personalised Diet Plan', '60 Min Sessions', 'Beginner Friendly'],
+    salePrices: ELITE_OFFER_PRICES,
+    offers: Object.entries(ELITE_OFFER_PRICES).map(([name, price]) => ({
+      label: `${name.includes('Couple') ? 'Couple · ' : ''}${name.match(/(\d+) Sessions/)![1]} Sessions`,
+      off: formatINR(price),
+    })),
+  },
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -198,6 +258,27 @@ export function getPlanPrice(name: string): number | undefined {
 /** Price for a known plan name (compile-time checked). */
 export function planPrice(name: PlanName): number {
   return PLAN_PRICES[name].price;
+}
+
+/** Published per-session price of a live 1:1 package (regular price), or undefined. */
+export function perSessionPrice(name: string): number | undefined {
+  const published = (PER_SESSION_PRICES as Record<string, number>)[name];
+  if (published != null) return published;
+  const sessions = Number(name.match(/(\d+)\s*Sessions?/i)?.[1]);
+  const price = getPlanPrice(name);
+  return sessions && price ? Math.round(price / sessions) : undefined;
+}
+
+/**
+ * Per-session price for a live 1:1 package given its price and session count (for catalogue
+ * rows that carry a display name rather than the DB name): the published figure when the
+ * package is in PER_SESSION_PRICES, else price ÷ sessions.
+ */
+export function perSessionAt(price: number, sessions: number): number {
+  const hit = Object.entries(PER_SESSION_PRICES).find(
+    ([n]) => getPlanPrice(n) === price && n.includes(`(${sessions} Sessions)`)
+  );
+  return hit?.[1] ?? price / sessions;
 }
 
 /** ₹1,499 style label. */
@@ -226,6 +307,7 @@ export const LOWEST_ELITE_PRICE = Math.min(
 );
 
 function inWindow(sale: SaleDefinition, month0: number, day: number): boolean {
+  if (sale.alwaysOn) return true;
   return sale.windows.some((w) => w.month - 1 === month0 && day >= w.from && day <= w.to);
 }
 
@@ -262,14 +344,31 @@ function lookup(table: PlanTable | undefined, planName: string, durationDays?: n
 /** Automatic % off a plan gets in a given sale. */
 export function salePercentFor(sale: SaleDefinition | null, planName: string, durationDays?: number): number {
   if (!sale || sale.couponOnly) return 0;
+  const fixed = fixedSalePercent(sale, planName);
+  if (fixed != null) return fixed;
   return lookup(sale.discounts, planName, durationDays);
+}
+
+/**
+ * A fixed sale price expressed as the exact (unrounded) % off the plan price, so that
+ * applyPercent(price, %) gives back the sale price to the rupee everywhere (cards, renew
+ * modal, checkout floor). Round it only for display ("17% OFF").
+ */
+function fixedSalePercent(sale: SaleDefinition, planName: string): number | undefined {
+  const fixed = (sale.salePrices as Record<string, number> | undefined)?.[planName];
+  const price = getPlanPrice(planName);
+  if (fixed == null || !price || fixed >= price) return undefined;
+  return (1 - fixed / price) * 100;
 }
 
 /** Biggest automatic % in a sale — the "up to X% off" figure. */
 export function maxSalePercent(sale: SaleDefinition | null): number {
-  if (!sale || sale.couponOnly || !sale.discounts) return 0;
-  const { eliteSessions = {}, months = {}, coupleMonths = {} } = sale.discounts;
-  return Math.max(0, ...Object.values(eliteSessions), ...Object.values(months), ...Object.values(coupleMonths));
+  if (!sale || sale.couponOnly) return 0;
+  const { eliteSessions = {}, months = {}, coupleMonths = {} } = sale.discounts ?? {};
+  const fixed = Object.keys(sale.salePrices ?? {}).map((n) => fixedSalePercent(sale, n) ?? 0);
+  return Math.round(
+    Math.max(0, ...Object.values(eliteSessions), ...Object.values(months), ...Object.values(coupleMonths), ...fixed)
+  );
 }
 
 /** Free bonus days a plan gets in a given sale. */
