@@ -10,6 +10,12 @@ import { TERMS_VERSION } from '@/lib/legal';
 
 export const dynamic = 'force-dynamic';
 
+/** Public origin of the site: SITE_URL when configured, else the request's own origin. */
+function siteOrigin(request: NextRequest): string {
+  const configured = process.env.SITE_URL?.trim().replace(/\/+$/, '');
+  return configured || request.nextUrl.origin;
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
@@ -108,8 +114,10 @@ export async function POST(request: NextRequest) {
         customer_phone: cashfreePhone(phone),
       },
       // Used only when the popup can't open (e.g. Instagram's in-app browser). Cashfree needs https.
-      order_meta: request.nextUrl.origin.startsWith('https://')
-        ? { return_url: `${request.nextUrl.origin}/payment/return?order_id={order_id}` }
+      // Behind a reverse proxy (self-hosted `next start`) nextUrl.origin can be the internal
+      // http://localhost:PORT, so SITE_URL, when set, gives the public origin instead.
+      order_meta: siteOrigin(request).startsWith('https://')
+        ? { return_url: `${siteOrigin(request)}/payment/return?order_id={order_id}` }
         : undefined,
       order_note: String(planName || plan.name).slice(0, 200).padEnd(3, ' '),
       order_tags: orderTags,
