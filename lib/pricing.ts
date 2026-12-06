@@ -226,12 +226,13 @@ export const SALES: SaleDefinition[] = [
       coupleMonths: { 3: 20 },
     },
   },
-  // Standing live 1:1 offer (from 7 Dec 2026, no end date). Keep it LAST so a dated sale
-  // above takes over on its own dates. Remove this entry to switch the offer off.
+  // Standing live 1:1 offer. Keep it LAST so a dated sale above takes over on its own dates.
+  // PAUSED on 7 Dec 2026 by the owner: the sale goes live on 22 Dec 2026. Set alwaysOn back
+  // to true on that day to switch it on (prices above are unchanged).
   {
     theme: 'elite',
     windows: [],
-    alwaysOn: true,
+    alwaysOn: false,
     title: 'LIVE 1:1 TRAINING OFFER',
     subtitle: 'Special prices on every live 1-on-1 package',
     description:
