@@ -1578,7 +1578,7 @@ export default function Home() {
             <motion.div variants={itemVariants} className="flex items-center gap-2.5 mb-6">
               <div className="flex -space-x-2">
                 {[...Array(4)].map((_, i) => (
-                  <div key={i} className="w-7 h-7 rounded-full border-2 border-brand-navy/80 bg-gradient-to-br from-brand-blue/50 to-brand-gold/50 flex items-center justify-center text-[10px] text-white/80 font-bold">
+                  <div key={i} className="w-7 h-7 rounded-full border-2 border-brand-navy/80 bg-gradient-to-br from-brand-blue/50 to-brand-gold/50 flex items-center justify-center text-[11px] text-white/80 font-bold">
                     {['R','P','A','S'][i]}
                   </div>
                 ))}
@@ -1626,7 +1626,7 @@ export default function Home() {
                 <div key={index} className="flex flex-col items-center justify-center py-4 px-2">
                   <stat.icon size={16} className="text-brand-blue/70 mb-1.5" />
                   <div className="text-base font-bold text-white leading-none">{stat.value}</div>
-                  <div className="text-gray-500 text-[10px] mt-1 font-medium">{stat.label}</div>
+                  <div className="text-gray-500 text-[11px] mt-1 font-medium">{stat.label}</div>
                 </div>
               ))}
             </div>
@@ -1710,7 +1710,7 @@ export default function Home() {
                 >
                   <div className="flex -space-x-2">
                     {[...Array(4)].map((_, i) => (
-                      <div key={i} className="w-7 h-7 rounded-full border-2 border-brand-navy/80 bg-gradient-to-br from-brand-blue/40 to-blue-400/40 flex items-center justify-center text-[9px] text-white/70 font-medium">
+                      <div key={i} className="w-7 h-7 rounded-full border-2 border-brand-navy/80 bg-gradient-to-br from-brand-blue/40 to-blue-400/40 flex items-center justify-center text-[10px] text-white/70 font-medium">
                         {['R','P','A','S'][i]}
                       </div>
                     ))}
@@ -1746,7 +1746,7 @@ export default function Home() {
                           <div className="rounded-2xl border border-white/[0.1] px-5 py-4" style={{ background: 'linear-gradient(135deg, rgb(var(--c-navy) / 0.7) 0%, rgb(var(--c-navy) / 0.5) 100%)' }}>
                             <div className="flex items-center justify-between">
                               <div>
-                                <p className="text-white/50 text-[10px] font-medium tracking-wider uppercase mb-1">Certified Coach</p>
+                                <p className="text-white/50 text-[11px] font-medium tracking-wider uppercase mb-1">Certified Coach</p>
                                 <p className="text-white font-bold text-lg leading-tight">Coach Himanshu</p>
                                 <p className="text-blue-300/70 text-xs mt-0.5">6+ Professional Diplomas</p>
                               </div>
@@ -1760,7 +1760,7 @@ export default function Home() {
                           <div className="rounded-xl border border-white/[0.1] px-3 py-2" style={{ background: 'linear-gradient(135deg, rgb(var(--c-navy) / 0.6) 0%, rgb(var(--c-navy) / 0.4) 100%)' }}>
                             <div className="flex items-center gap-1.5">
                               <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-                              <span className="text-white/80 text-[10px] font-semibold tracking-wide uppercase">Live</span>
+                              <span className="text-white/80 text-[11px] font-semibold tracking-wide uppercase">Live</span>
                             </div>
                           </div>
                         </div>
@@ -1903,7 +1903,7 @@ export default function Home() {
                         <div className="grid grid-cols-3 md:grid-cols-3 gap-3 md:gap-4 max-w-3xl mx-auto">
                           {activeSale.offers.map((offer, i) => (
                             <div key={i} className="relative rounded-2xl border border-white/[0.08] p-3 md:p-4 text-center transition-all duration-300 hover:border-brand-gold/30 hover:scale-[1.02]" style={{ background: 'linear-gradient(180deg, rgb(var(--c-navy-light) / 0.6) 0%, rgb(var(--c-navy) / 0.9) 100%)' }}>
-                              <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold text-white" style={{ background: tc.badgeBg }}>{offer.off}</span>
+                              <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 inline-block px-2 py-0.5 rounded-full text-[11px] font-bold text-white" style={{ background: tc.badgeBg }}>{offer.off}</span>
                               <p className="text-gray-400 text-xs font-medium mt-2">{offer.label}</p>
                             </div>
                           ))}

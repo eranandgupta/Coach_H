@@ -73,7 +73,7 @@ export default function MessageBubble({
       <div className={`max-w-[75%] ${isSender ? 'items-end' : 'items-start'}`}>
         {/* Sender name label (for read-only view) */}
         {senderName && (
-          <p className={`text-[10px] font-semibold mb-0.5 px-1 ${isSender ? 'text-brand-blue/70 text-right' : 'text-amber-400/70 text-left'}`}>
+          <p className={`text-[11px] font-semibold mb-0.5 px-1 ${isSender ? 'text-brand-blue/70 text-right' : 'text-amber-400/70 text-left'}`}>
             {senderName}
           </p>
         )}
@@ -112,7 +112,7 @@ export default function MessageBubble({
             isSender ? 'justify-end' : 'justify-start'
           }`}
         >
-          <span className="text-[10px] text-white/30">{time}</span>
+          <span className="text-[11px] text-white/30">{time}</span>
           {status === 'sending' && <Clock size={12} className="text-white/30" aria-label="Sending" />}
           {isSender && !status && (
             isRead ? (

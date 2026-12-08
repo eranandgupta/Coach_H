@@ -288,7 +288,7 @@ export default function ChatView({ conversationId, participant, userId, onBack, 
         }}
       >
         {onBack && (
-          <button onClick={onBack} className="text-white/60 hover:text-white transition-colors p-1.5 rounded-lg hover:bg-white/[0.06]">
+          <button onClick={onBack} aria-label="Back" className="hit text-white/60 hover:text-white transition-colors p-1.5 rounded-lg hover:bg-white/[0.06]">
             <ArrowLeft size={20} />
           </button>
         )}
@@ -305,9 +305,9 @@ export default function ChatView({ conversationId, participant, userId, onBack, 
         <div className="flex-1">
           <p className="text-white font-semibold text-sm">{participant.name || 'Unknown'}</p>
           {readOnly && trainerName ? (
-            <p className="text-amber-400/70 text-[10px] font-medium">Trainer: {trainerName} (View Only)</p>
+            <p className="text-amber-400/70 text-[11px] font-medium">Trainer: {trainerName} (View Only)</p>
           ) : (
-            <p className={`text-[10px] font-medium ${presence.online ? 'text-emerald-400/70' : 'text-white/40'}`}>{presence.text}</p>
+            <p className={`text-[11px] font-medium ${presence.online ? 'text-emerald-400/70' : 'text-white/40'}`}>{presence.text}</p>
           )}
         </div>
         {showWhatsApp && (
@@ -344,7 +344,7 @@ export default function ChatView({ conversationId, participant, userId, onBack, 
             <div key={group.date}>
               {/* Date separator */}
               <div className="flex items-center justify-center my-4">
-                <span className="text-[10px] text-white/30 bg-white/[0.05] rounded-full px-3 py-1">
+                <span className="text-[11px] text-white/30 bg-white/[0.05] rounded-full px-3 py-1">
                   {group.date}
                 </span>
               </div>

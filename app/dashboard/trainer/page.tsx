@@ -438,7 +438,7 @@ export default function TrainerDashboard() {
                         <div className="mt-4 rounded-xl bg-white/[0.03] border border-white/[0.06] p-3">
                           <div className="flex items-start justify-between gap-2">
                             <p className="text-sm font-medium text-white leading-snug line-clamp-2">{sub.plan.name}</p>
-                            <span className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide ring-1 ${pillCls}`}>
+                            <span className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wide ring-1 ${pillCls}`}>
                               <span className="w-1 h-1 rounded-full bg-current" />
                               {ds}
                             </span>
@@ -694,7 +694,7 @@ export default function TrainerDashboard() {
             <div>
               <h2 className="text-white font-bold text-sm tracking-wide">Messages</h2>
               {unreadChatCount > 0 && (
-                <p className="text-brand-blue text-[10px] font-medium">{unreadChatCount} unread</p>
+                <p className="text-brand-blue text-[11px] font-medium">{unreadChatCount} unread</p>
               )}
             </div>
           </div>

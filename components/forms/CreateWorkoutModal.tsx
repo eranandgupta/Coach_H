@@ -801,7 +801,7 @@ export default function CreateWorkoutModal({ isOpen, onClose, onSuccess, workout
                                       >
                                         <Play className="w-3.5 h-3.5 text-green-400 flex-shrink-0" fill="currentColor" />
                                         <span className="text-gray-200 text-xs truncate flex-1">{match.title}</span>
-                                        <span className="text-green-400 text-[10px] font-medium flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">Attach</span>
+                                        <span className="text-green-400 text-[11px] font-medium flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">Attach</span>
                                       </button>
                                     ))}
                                   </div>

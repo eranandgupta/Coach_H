@@ -348,7 +348,7 @@ export default function HabitTracker({ isOpen, onClose }: HabitTrackerProps) {
                               <div className="flex flex-col items-center gap-0.5">
                                 <Icon className="w-3.5 h-3.5 text-brand-blue" />
                                 <span className="text-[11px]">{label}</span>
-                                <span className="text-[9px] text-gray-400 font-normal uppercase">{unit}</span>
+                                <span className="text-[10px] text-gray-400 font-normal uppercase">{unit}</span>
                               </div>
                             </th>
                           ))}
@@ -479,7 +479,7 @@ function Field({ icon, label, hint, children }: { icon: React.ReactNode; label: 
       <div className="flex items-center gap-1.5 mb-1.5">
         {icon}
         <span className="text-xs font-semibold text-white">{label}</span>
-        <span className="text-[10px] text-gray-500 uppercase">{hint}</span>
+        <span className="text-[11px] text-gray-500 uppercase">{hint}</span>
       </div>
       {children}
     </div>

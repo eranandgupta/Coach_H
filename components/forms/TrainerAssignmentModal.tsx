@@ -238,7 +238,7 @@ export default function TrainerAssignmentModal({ isOpen, onClose, onSuccess }: T
                             <div>
                               <p className="text-sm text-white font-medium">{client.name || 'Client'}</p>
                               {client.subscriptions?.[0] && (
-                                <p className="text-[10px] text-green-400/70">{client.subscriptions[0].plan.name}</p>
+                                <p className="text-[11px] text-green-400/70">{client.subscriptions[0].plan.name}</p>
                               )}
                             </div>
                           </div>
@@ -279,7 +279,7 @@ export default function TrainerAssignmentModal({ isOpen, onClose, onSuccess }: T
                             <div>
                               <p className="text-sm text-white font-medium">{client.name || 'Client'}</p>
                               {client.subscriptions?.[0] && (
-                                <p className="text-[10px] text-gray-500">{client.subscriptions[0].plan.name}</p>
+                                <p className="text-[11px] text-gray-500">{client.subscriptions[0].plan.name}</p>
                               )}
                             </div>
                           </div>

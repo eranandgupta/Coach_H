@@ -273,7 +273,7 @@ export default function WorkoutTab({ bundle, userId, onChanged, prs }: { bundle:
                         {k.label}
                       </button>
                     ))}
-                    <span className="text-[10px] text-gray-600 ml-1">{KIND_HINT[ex.kind]}</span>
+                    <span className="text-[11px] text-gray-500 ml-1">{KIND_HINT[ex.kind]}</span>
                   </div>
                   <div className="flex items-center gap-2 mb-2">
                     <input list="progress-exercise-names" className={`${inputCls} font-semibold`} placeholder={NAME_PLACEHOLDER[ex.kind]} value={ex.name} onChange={(e) => update((d) => { d.exercises[ei].name = e.target.value; })} />
@@ -283,7 +283,7 @@ export default function WorkoutTab({ bundle, userId, onChanged, prs }: { bundle:
                   </div>
                   {pr && <p className="text-[11px] text-gray-500 mb-2">Your best: {fmtWeight(pr.maxWeight, unit)} x {pr.maxWeightReps} · most reps {pr.maxReps}</p>}
                   <div className="space-y-1.5">
-                    <div className={`grid ${cols} gap-2 text-[10px] uppercase tracking-wide text-gray-500 px-0.5`}>
+                    <div className={`grid ${cols} gap-2 text-[11px] uppercase tracking-wide text-gray-500 px-0.5`}>
                       {ex.kind === 'weights' && <><span>Set</span><span>Reps</span><span>Weight ({unit})</span><span /></>}
                       {ex.kind === 'cardio' && <><span>#</span><span>Time (min or mm:ss)</span><span>Distance (km)</span><span /></>}
                       {ex.kind === 'stretch' && <><span>Set</span><span>Hold (sec)</span><span>Reps (optional)</span><span /></>}
@@ -370,7 +370,7 @@ export default function WorkoutTab({ bundle, userId, onChanged, prs }: { bundle:
                   <div key={i} className="text-sm">
                     <p className="text-white font-semibold">
                       {g.name}
-                      {g.kind !== 'weights' && <span className="ml-2 align-middle text-[10px] font-semibold uppercase tracking-wide text-brand-blue">{g.kind === 'cardio' ? 'Cardio' : 'Stretching'}</span>}
+                      {g.kind !== 'weights' && <span className="ml-2 align-middle text-[11px] font-semibold uppercase tracking-wide text-brand-blue">{g.kind === 'cardio' ? 'Cardio' : 'Stretching'}</span>}
                     </p>
                     <p className="text-gray-400 text-xs mt-0.5">{g.sets.map((s) => setLabel(s, unit)).join('  ·  ')}</p>
                     {g.note && <p className="text-gray-500 text-xs italic mt-0.5">{g.note}</p>}
@@ -403,8 +403,8 @@ export default function WorkoutTab({ bundle, userId, onChanged, prs }: { bundle:
                 {prs.map((p) => (
                   <tr key={p.exerciseKey} className="border-t border-white/5">
                     <td className="py-1.5 px-1 text-white font-medium">{p.exercise}</td>
-                    <td className="py-1.5 px-1 text-gray-300">{p.maxWeight ? `${fmtWeight(p.maxWeight, unit)} x ${p.maxWeightReps}` : '—'}<span className="block text-[10px] text-gray-600">{fmtDate(p.maxWeightDate)}</span></td>
-                    <td className="py-1.5 px-1 text-gray-300">{p.maxReps}{p.maxRepsWeight ? ` @ ${fmtWeight(p.maxRepsWeight, unit)}` : ''}<span className="block text-[10px] text-gray-600">{fmtDate(p.maxRepsDate)}</span></td>
+                    <td className="py-1.5 px-1 text-gray-300">{p.maxWeight ? `${fmtWeight(p.maxWeight, unit)} x ${p.maxWeightReps}` : '—'}<span className="block text-[11px] text-gray-500">{fmtDate(p.maxWeightDate)}</span></td>
+                    <td className="py-1.5 px-1 text-gray-300">{p.maxReps}{p.maxRepsWeight ? ` @ ${fmtWeight(p.maxRepsWeight, unit)}` : ''}<span className="block text-[11px] text-gray-500">{fmtDate(p.maxRepsDate)}</span></td>
                     <td className="py-1.5 px-1 text-gray-300">{p.best1RM ? fmtWeight(p.best1RM, unit) : '—'}</td>
                     <td className="py-1.5 px-1 text-gray-400 text-right">{p.sessions}</td>
                   </tr>

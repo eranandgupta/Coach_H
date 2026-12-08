@@ -84,7 +84,7 @@ export default function HomeCalculators() {
                 setSlug(t.slug);
                 setNear(true);
               }}
-              className={`rounded-full px-3.5 py-1.5 text-xs md:text-sm font-semibold border transition-colors ${
+              className={`rounded-full px-4 min-h-[40px] text-[13px] md:min-h-0 md:px-3.5 md:py-1.5 md:text-sm font-semibold border transition-colors ${
                 slug === t.slug ? 'bg-brand-blue text-white border-brand-blue' : 'border-white/10 text-gray-300 hover:bg-white/5'
               }`}
             >

@@ -93,7 +93,7 @@ export default function ProgressWatchList({ onOpenClient }: { onOpenClient: (id:
                 </div>
                 <span className={`text-[11px] font-semibold w-24 text-right flex-shrink-0 ${r.daysSinceLog == null ? 'text-gray-500' : r.daysSinceLog >= STALE_DAYS ? 'text-rose-400' : r.daysSinceLog === 0 ? 'text-emerald-400' : 'text-gray-400'}`}>
                   {r.daysSinceLog == null ? 'Never logged' : r.daysSinceLog === 0 ? 'Today' : r.daysSinceLog === 1 ? 'Yesterday' : `${r.daysSinceLog}d ago`}
-                  {r.lastLogDate && r.daysSinceLog! > 1 && <span className="block text-[10px] text-gray-600 font-normal">{fmtDate(r.lastLogDate)}</span>}
+                  {r.lastLogDate && r.daysSinceLog! > 1 && <span className="block text-[11px] text-gray-500 font-normal">{fmtDate(r.lastLogDate)}</span>}
                 </span>
                 <ChevronRight className="w-4 h-4 text-gray-600 flex-shrink-0" />
               </button>

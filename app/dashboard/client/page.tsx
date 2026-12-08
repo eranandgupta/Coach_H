@@ -1091,10 +1091,10 @@ export default function ClientDashboard() {
                         <p className="text-gray-400 text-xs">{exercise.day}</p>
                       </div>
                       {exercise.exerciseType === 'superset' && (
-                        <span className="px-1.5 py-0.5 bg-orange-500/20 text-orange-300 rounded text-[10px] font-semibold">SS</span>
+                        <span className="px-1.5 py-0.5 bg-orange-500/20 text-orange-300 rounded text-[11px] font-semibold">SS</span>
                       )}
                       {exercise.exerciseType === 'dropset' && (
-                        <span className="px-1.5 py-0.5 bg-red-500/20 text-red-300 rounded text-[10px] font-semibold">DS</span>
+                        <span className="px-1.5 py-0.5 bg-red-500/20 text-red-300 rounded text-[11px] font-semibold">DS</span>
                       )}
                     </div>
                     <div className="shrink-0 text-gray-300 text-sm">
@@ -1193,14 +1193,14 @@ export default function ClientDashboard() {
                 <div className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
                   <User className="w-4 h-4 text-gray-400 flex-shrink-0" />
                   <div className="min-w-0">
-                    <p className="text-[10px] uppercase tracking-wider text-gray-500 mb-0.5">Name</p>
+                    <p className="text-[11px] uppercase tracking-wider text-gray-500 mb-0.5">Name</p>
                     <p className="text-white text-sm font-medium truncate">{user?.name || 'N/A'}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
                   <Mail className="w-4 h-4 text-gray-400 flex-shrink-0" />
                   <div className="min-w-0">
-                    <p className="text-[10px] uppercase tracking-wider text-gray-500 mb-0.5">Email</p>
+                    <p className="text-[11px] uppercase tracking-wider text-gray-500 mb-0.5">Email</p>
                     <p className="text-white text-sm font-medium truncate">{user?.email || 'N/A'}</p>
                   </div>
                 </div>
@@ -1208,7 +1208,7 @@ export default function ClientDashboard() {
                   <div className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
                     <Phone className="w-4 h-4 text-gray-400 flex-shrink-0" />
                     <div className="min-w-0">
-                      <p className="text-[10px] uppercase tracking-wider text-gray-500 mb-0.5">Phone</p>
+                      <p className="text-[11px] uppercase tracking-wider text-gray-500 mb-0.5">Phone</p>
                       <p className="text-white text-sm font-medium">{user.phone}</p>
                     </div>
                   </div>
@@ -1216,7 +1216,7 @@ export default function ClientDashboard() {
                 <div className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
                   <Crown className="w-4 h-4 text-yellow-400 flex-shrink-0" />
                   <div className="min-w-0">
-                    <p className="text-[10px] uppercase tracking-wider text-gray-500 mb-0.5">Plan</p>
+                    <p className="text-[11px] uppercase tracking-wider text-gray-500 mb-0.5">Plan</p>
                     <p className="text-white text-sm font-medium truncate">{planName || 'No active plan'}</p>
                   </div>
                 </div>

@@ -1028,3 +1028,31 @@ html.light .hdr-group { background: #fff; border-color: rgba(23, 95, 255, 0.10);
 html.light .hdr-btn:hover { background: rgba(23, 95, 255, 0.06); color: #0b1226; }
 html.light .hdr-btn.is-danger:hover { color: #e11d48; background: rgba(244, 63, 94, 0.08); }
 html.light .hdr-badge { box-shadow: 0 0 0 2px #fff; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   Touch devices: no zoom-on-focus.
+   iOS Safari zooms the whole page when a focused field's text is under
+   16px, and the page then stays zoomed/shifted. Many inputs inherit 14px
+   from a text-sm parent (preflight sets font-size: 100%), so fix it once
+   here for phones/tablets. Inputs that already ask for a larger size keep it.
+   ══════════════════════════════════════════════════════════════════════ */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"]):not([class~="text-lg"], [class~="text-xl"], [class~="text-2xl"], [class~="text-3xl"], [class~="text-4xl"], [class~="text-5xl"]),
+  textarea:not([class~="text-lg"], [class~="text-xl"], [class~="text-2xl"]),
+  select:not([class~="text-lg"], [class~="text-xl"], [class~="text-2xl"]) {
+    font-size: 16px;
+  }
+}
+
+/* Small icon buttons keep their look but get a 44px touch area (Apple HIG).
+   Usage: add `hit` to a compact icon button. */
+.hit { position: relative; }
+.hit::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}

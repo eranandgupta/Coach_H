@@ -1,11 +1,16 @@
 'use client';
 
 import { MessageCircle } from 'lucide-react';
+import { usePathname } from 'next/navigation';
 
 export default function WhatsAppButton() {
+  const pathname = usePathname();
   const phoneNumber = '917303484648';
   const message = 'Hi Coach Himanshu! I would like to enquire about your fitness coaching programs.';
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+
+  // Keep the pre-assessment form clear on phones: the floating button covered inputs.
+  if (pathname === '/assessment') return null;
 
   return (
     <a

@@ -51,7 +51,7 @@ export default function PushPrompt() {
           {loading ? 'Turning on...' : 'Turn on'}
         </button>
       </div>
-      <button onClick={dismiss} aria-label="Not now" className="shrink-0 p-1 text-gray-500 hover:text-white transition-colors">
+      <button onClick={dismiss} aria-label="Not now" className="hit shrink-0 p-1 text-gray-500 hover:text-white transition-colors">
         <X className="w-4 h-4" aria-hidden />
       </button>
     </div>

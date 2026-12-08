@@ -143,7 +143,7 @@ export default function MobileBottomNav({ role, activeTab, onTabChange, onAction
                     </span>
                     <span className={`text-[11px] font-medium leading-tight text-center ${m.danger ? 'text-rose-400' : 'text-gray-300'}`}>{m.label}</span>
                     {!!m.badge && m.badge > 0 && (
-                      <span className="absolute top-2 right-2 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-[9px] font-bold text-snow flex items-center justify-center">{m.badge > 9 ? '9+' : m.badge}</span>
+                      <span className="absolute top-2 right-2 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-[10px] font-bold text-snow flex items-center justify-center">{m.badge > 9 ? '9+' : m.badge}</span>
                     )}
                     {m.isNew && (
                       <span className="absolute top-2 right-2 bg-amber-400 text-ink text-[8px] font-extrabold leading-none px-1 py-0.5 rounded-full">NEW</span>
@@ -183,12 +183,12 @@ export default function MobileBottomNav({ role, activeTab, onTabChange, onAction
                   )}
                   {allBadges[item.id] > 0 && (
                     <div className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 bg-red-500 rounded-full flex items-center justify-center px-1">
-                      <span className="text-[9px] font-bold text-white">{allBadges[item.id] > 9 ? '9+' : allBadges[item.id]}</span>
+                      <span className="text-[10px] font-bold text-white">{allBadges[item.id] > 9 ? '9+' : allBadges[item.id]}</span>
                     </div>
                   )}
                 </div>
                 <span
-                  className={`mt-1 text-[10px] font-medium tracking-wide ${
+                  className={`mt-1 text-[11px] font-medium tracking-wide ${
                     isActive ? 'text-blue-400' : ''
                   }`}
                 >

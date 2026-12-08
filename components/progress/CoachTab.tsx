@@ -67,7 +67,7 @@ export default function CoachTab({ userId, targets, feedback, onChanged }: { use
 
   return (
     <div className="space-y-4">
-      <Card title="Daily targets" icon={Target} action={<span className="text-[10px] uppercase tracking-wide text-gray-500">{targets.source === 'coach' ? 'Custom' : targets.source === 'diet-plan' ? 'From diet plan' : 'Not set'}</span>}>
+      <Card title="Daily targets" icon={Target} action={<span className="text-[11px] uppercase tracking-wide text-gray-500">{targets.source === 'coach' ? 'Custom' : targets.source === 'diet-plan' ? 'From diet plan' : 'Not set'}</span>}>
         <p className="text-xs text-gray-500 -mt-1 mb-3">Diet adherence and progress bars are measured against these. Leave a field blank to use the active diet plan.</p>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {TARGET_FIELDS.map((f) => (

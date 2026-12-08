@@ -112,10 +112,10 @@ export default function HabitSummaryView({ userId }: { userId: number }) {
                   <th className="py-2 px-2 text-left font-bold w-10">Day</th>
                   {COLUMNS.map(({ label, Icon }) => (
                     <th key={label} className="py-2 px-2 font-bold text-center">
-                      <div className="flex flex-col items-center gap-0.5"><Icon className="w-3 h-3 text-brand-blue" /><span className="text-[10px]">{label}</span></div>
+                      <div className="flex flex-col items-center gap-0.5"><Icon className="w-3 h-3 text-brand-blue" /><span className="text-[11px]">{label}</span></div>
                     </th>
                   ))}
-                  <th className="py-2 px-2 font-bold text-center text-[10px]">Notes</th>
+                  <th className="py-2 px-2 font-bold text-center text-[11px]">Notes</th>
                 </tr>
               </thead>
               <tbody>
@@ -147,7 +147,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="bg-white/[0.03] border border-white/[0.06] rounded-lg p-2.5 text-center">
       <p className="text-white font-bold text-base leading-tight">{value}</p>
-      <p className="text-gray-500 text-[10px] mt-0.5">{label}</p>
+      <p className="text-gray-500 text-[11px] mt-0.5">{label}</p>
     </div>
   );
 }

@@ -104,7 +104,7 @@ export default function Navbar() {
           <ThemeToggle size="sm" />
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className="p-2 rounded-xl border border-white/[0.08] text-white/80 hover:text-white transition-all"
+            className="hit p-2.5 rounded-xl border border-white/[0.08] text-white/80 hover:text-white transition-all"
             style={{ background: 'linear-gradient(135deg, rgb(var(--c-white) / 0.04) 0%, rgb(var(--c-white) / 0.01) 100%)' }}
             aria-label="Toggle menu"
           >

@@ -95,7 +95,7 @@ function CountryCodeSelector({ value, onChange, borderColor = 'brand-blue' }: { 
         onClick={() => { setOpen(!open); setSearch(''); }}
         className={`flex items-center gap-1.5 px-2.5 py-3 bg-brand-navy/50 border border-white/10 rounded-l-lg hover:border-white/20 transition-all h-full focus:outline-none focus:border-${borderColor}`}
       >
-        <span className="inline-flex items-center justify-center min-w-[26px] h-[18px] px-1 rounded bg-white/[0.08] text-[10px] font-bold tracking-wide text-gray-300">{selected.short}</span>
+        <span className="inline-flex items-center justify-center min-w-[26px] h-[18px] px-1 rounded bg-white/[0.08] text-[11px] font-bold tracking-wide text-gray-300">{selected.short}</span>
         <span className="text-gray-300 text-sm">{selected.code}</span>
         <ChevronDown className={`w-3 h-3 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
@@ -130,7 +130,7 @@ function CountryCodeSelector({ value, onChange, borderColor = 'brand-blue' }: { 
                   onClick={() => { onChange(country.code, country.short); setOpen(false); }}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 hover:bg-white/10 transition-colors text-left ${selected.short === country.short ? 'bg-brand-blue/15' : ''}`}
                 >
-                  <span className="inline-flex items-center justify-center min-w-[26px] h-[18px] px-1 rounded bg-white/[0.08] text-[10px] font-bold tracking-wide text-gray-300">{country.short}</span>
+                  <span className="inline-flex items-center justify-center min-w-[26px] h-[18px] px-1 rounded bg-white/[0.08] text-[11px] font-bold tracking-wide text-gray-300">{country.short}</span>
                   <span className="text-white text-sm flex-1">{country.name}</span>
                   <span className="text-gray-400 text-xs">{country.code}</span>
                 </button>

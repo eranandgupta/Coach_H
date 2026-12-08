@@ -90,7 +90,7 @@ export default function LiveSessionWidget({ planName }: LiveSessionWidgetProps) 
               {sessionLink && (
                 <div className="ml-auto flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-green-500/10 border border-green-500/20">
                   <div className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-                  <span className="text-green-400 text-[10px] font-semibold uppercase">Ready</span>
+                  <span className="text-green-400 text-[11px] font-semibold uppercase">Ready</span>
                 </div>
               )}
             </div>
@@ -111,7 +111,7 @@ export default function LiveSessionWidget({ planName }: LiveSessionWidgetProps) 
                   Join Live Session
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
-                <p className="text-gray-600 text-[10px] text-center">
+                <p className="text-gray-500 text-[11px] text-center">
                   Link updated {new Date(sessionLink.updatedAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
                 </p>
               </div>

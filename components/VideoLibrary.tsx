@@ -708,11 +708,11 @@ export default function VideoLibrary({ isOpen, onClose, userEmail, userPlan, use
                                       )}
                                     </div>
                                   </div>
-                                  <div className="absolute bottom-1 right-1 px-1 py-0.5 bg-black/80 rounded text-[9px] text-gray-300 font-medium">
+                                  <div className="absolute bottom-1 right-1 px-1 py-0.5 bg-black/80 rounded text-[10px] text-gray-300 font-medium">
                                     #{index + 1}
                                   </div>
                                   {selectedVideo.id === video.id && (
-                                    <div className="absolute top-1 left-1 px-1.5 py-0.5 bg-brand-blue rounded text-[9px] text-white font-medium">
+                                    <div className="absolute top-1 left-1 px-1.5 py-0.5 bg-brand-blue rounded text-[10px] text-white font-medium">
                                       Playing
                                     </div>
                                   )}
@@ -779,7 +779,7 @@ export default function VideoLibrary({ isOpen, onClose, userEmail, userPlan, use
                                       )}
                                     </div>
                                   </div>
-                                  <div className="absolute bottom-1 right-1 px-1.5 py-0.5 bg-black/80 rounded text-[10px] text-gray-300 font-medium">
+                                  <div className="absolute bottom-1 right-1 px-1.5 py-0.5 bg-black/80 rounded text-[11px] text-gray-300 font-medium">
                                     #{index + 1}
                                   </div>
                                 </div>

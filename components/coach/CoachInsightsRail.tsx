@@ -157,7 +157,7 @@ export default function CoachInsightsRail({
                     <p className="text-[11px] text-gray-500 truncate">{sub.plan?.name}</p>
                   </div>
                   <span
-                    className={`shrink-0 px-1.5 py-0.5 rounded-md text-[10px] font-bold tabular-nums ${
+                    className={`shrink-0 px-1.5 py-0.5 rounded-md text-[11px] font-bold tabular-nums ${
                       daysLeft <= 1 ? 'bg-rose-500/10 text-rose-400' : daysLeft <= 3 ? 'bg-amber-500/10 text-amber-400' : 'bg-white/[0.06] text-gray-400'
                     } ${hasActions ? 'group-hover:hidden' : ''}`}
                   >
@@ -223,12 +223,12 @@ export default function CoachInsightsRail({
                     <p className="text-sm text-white font-medium truncate flex items-center gap-1.5">
                       <span className="truncate">{name || 'New client'}</span>
                       {age < 2 * DAY && (
-                        <span className="shrink-0 px-1 rounded text-[9px] font-bold uppercase tracking-wide bg-emerald-500/10 text-emerald-400">New</span>
+                        <span className="shrink-0 px-1 rounded text-[10px] font-bold uppercase tracking-wide bg-emerald-500/10 text-emerald-400">New</span>
                       )}
                     </p>
                     <p className="text-[11px] text-gray-500 truncate">{detail}</p>
                   </div>
-                  <span className="shrink-0 text-[10px] text-gray-500 tabular-nums">{timeAgo(age)}</span>
+                  <span className="shrink-0 text-[11px] text-gray-500 tabular-nums">{timeAgo(age)}</span>
                 </div>
               </li>
             ))}

@@ -121,7 +121,7 @@ export default function DietTab({ bundle, userId, onChanged }: { bundle: DayBund
   return (
     <div className="space-y-4">
       <Card title="Today vs target" icon={Target} action={
-        <span className="text-[10px] uppercase tracking-wide text-gray-500">
+        <span className="text-[11px] uppercase tracking-wide text-gray-500">
           {t.source === 'coach' ? 'Set by your coach' : t.source === 'diet-plan' ? 'From your diet plan' : 'No target set yet'}
         </span>
       }>
@@ -149,7 +149,7 @@ export default function DietTab({ bundle, userId, onChanged }: { bundle: DayBund
             </button>
           </div>
         </div>
-        <p className="text-[10px] text-gray-600 mt-2">Shared with your Habit Tracker.</p>
+        <p className="text-[11px] text-gray-500 mt-2">Shared with your Habit Tracker.</p>
       </Card>
 
       {draft ? (

@@ -63,7 +63,7 @@ export default function CalculatorsHub({ slug, onSlugChange, onBack, footnote }:
             role="tab"
             aria-selected={slug === t.slug}
             onClick={() => onSlugChange(t.slug)}
-            className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold border transition-colors ${
+            className={`shrink-0 rounded-full px-4 min-h-[40px] text-[13px] font-semibold border transition-colors sm:min-h-0 sm:py-1.5 sm:text-xs ${
               slug === t.slug ? 'bg-brand-blue text-white border-brand-blue' : 'border-white/10 text-gray-300 hover:bg-white/5'
             }`}
           >

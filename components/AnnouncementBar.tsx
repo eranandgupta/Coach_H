@@ -137,7 +137,7 @@ export default function AnnouncementBar() {
             {messages.map((message, index) => (
               <div key={index} className="inline-flex items-center gap-1.5 mx-4 md:mx-8">
                 {message.icon}
-                <p className="text-[10px] md:text-xs font-semibold">
+                <p className="text-[11px] md:text-xs font-semibold">
                   {message.text}
                 </p>
               </div>
@@ -146,7 +146,7 @@ export default function AnnouncementBar() {
             {messages.map((message, index) => (
               <div key={`dup-${index}`} className="inline-flex items-center gap-1.5 mx-4 md:mx-8">
                 {message.icon}
-                <p className="text-[10px] md:text-xs font-semibold">
+                <p className="text-[11px] md:text-xs font-semibold">
                   {message.text}
                 </p>
               </div>

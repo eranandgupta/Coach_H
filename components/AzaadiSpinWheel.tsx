@@ -249,7 +249,7 @@ export default function AzaadiSpinWheel() {
               </>
             )}
           </button>
-          <p className="text-[10px] text-gray-500 text-center leading-snug">
+          <p className="text-[11px] text-gray-500 text-center leading-snug">
             Use your spin coupon <span className="text-gray-400">or</span> a sale discount — not both.
           </p>
         </div>

@@ -78,7 +78,7 @@ export default function ConversationList({
       <div className="px-4 pt-3 pb-2 flex-shrink-0">
         {onBack && (
           <div className="flex items-center gap-3 mb-3 lg:hidden">
-            <button onClick={onBack} className="text-white/60 hover:text-white transition-colors p-1 -ml-1">
+            <button onClick={onBack} aria-label="Back" className="hit text-white/60 hover:text-white transition-colors p-1 -ml-1">
               <ArrowLeft size={22} />
             </button>
             <h2 className="text-white font-bold text-xl">Messages</h2>
@@ -144,7 +144,7 @@ export default function ConversationList({
                   )}
                   {hasUnread && (
                     <div className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-brand-blue rounded-full flex items-center justify-center border-2 border-brand-navy">
-                      <span className="text-[9px] font-bold text-white">
+                      <span className="text-[10px] font-bold text-white">
                         {conv.unreadCount > 9 ? '9+' : conv.unreadCount}
                       </span>
                     </div>
@@ -160,18 +160,18 @@ export default function ConversationList({
                         {conv.participant.name || 'Unknown'}
                       </p>
                       {(conv.participantRole === 'coach' || conv.participantRole === 'trainer') && (
-                        <span className="flex-shrink-0 px-1.5 py-0.5 text-[9px] font-semibold bg-white/[0.06] text-white/50 border border-white/[0.08] rounded-full">
+                        <span className="flex-shrink-0 px-1.5 py-0.5 text-[10px] font-semibold bg-white/[0.06] text-white/50 border border-white/[0.08] rounded-full">
                           {conv.participantRole === 'coach' ? 'Coach' : 'Trainer'}
                         </span>
                       )}
                       {conv.isTrainerConversation && conv.trainer && (
-                        <span className="flex-shrink-0 px-1.5 py-0.5 text-[9px] font-semibold bg-amber-500/20 text-amber-400 border border-amber-500/30 rounded-full">
+                        <span className="flex-shrink-0 px-1.5 py-0.5 text-[10px] font-semibold bg-amber-500/20 text-amber-400 border border-amber-500/30 rounded-full">
                           via {conv.trainer.name?.split(' ')[0] || 'Trainer'}
                         </span>
                       )}
                     </div>
                     {conv.lastMessage && (
-                      <span className="text-[10px] text-white/30 flex-shrink-0 ml-2">
+                      <span className="text-[11px] text-white/30 flex-shrink-0 ml-2">
                         {timeAgo(conv.lastMessage.createdAt)}
                       </span>
                     )}
@@ -189,7 +189,7 @@ export default function ConversationList({
         {filteredAvailable.length > 0 && (
           <div>
             <div className="px-4 py-2 border-b border-white/[0.04]">
-              <p className="text-[10px] uppercase tracking-wider text-white/30 font-semibold">Your Clients</p>
+              <p className="text-[11px] uppercase tracking-wider text-white/30 font-semibold">Your Clients</p>
             </div>
             {filteredAvailable.map((client) => {
               const initials = (client.name || '?').charAt(0).toUpperCase();

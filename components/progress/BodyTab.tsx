@@ -82,7 +82,7 @@ export default function BodyTab({ bundle, userId, onChanged }: { bundle: DayBund
 
   return (
     <div className="space-y-4">
-      <Card title={`Check-in · ${fmtDate(bundle.date, { weekday: 'short', day: 'numeric', month: 'short' })}`} icon={Scale} action={bundle.body && <button onClick={remove} className="p-1.5 rounded-lg text-gray-500 hover:text-rose-400" aria-label="Delete check-in"><Trash2 className="w-3.5 h-3.5" /></button>}>
+      <Card title={`Check-in · ${fmtDate(bundle.date, { weekday: 'short', day: 'numeric', month: 'short' })}`} icon={Scale} action={bundle.body && <button onClick={remove} className="hit p-1.5 rounded-lg text-gray-500 hover:text-rose-400" aria-label="Delete check-in"><Trash2 className="w-3.5 h-3.5" /></button>}>
         <div className="grid grid-cols-2 gap-2 mb-2">
           <Field label="Body weight (kg)"><input className={inputCls} inputMode="decimal" placeholder={bundle.latestBody?.weightKg ? String(bundle.latestBody.weightKg) : '72.5'} value={form.weightKg} onChange={(e) => set('weightKg', e.target.value.replace(/[^\d.]/g, ''))} /></Field>
           <Field label="Body fat (%)"><input className={inputCls} inputMode="decimal" placeholder="18" value={form.bodyFatPct} onChange={(e) => set('bodyFatPct', e.target.value.replace(/[^\d.]/g, ''))} /></Field>

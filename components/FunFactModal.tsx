@@ -183,13 +183,13 @@ export default function FunFactModal({ isOpen, onClose }: FunFactModalProps) {
             {/* Currently Active Fact */}
             {activeFact && (
               <div>
-                <p className="text-[10px] uppercase tracking-wider text-green-400 font-semibold mb-2 flex items-center gap-1.5">
+                <p className="text-[11px] uppercase tracking-wider text-green-400 font-semibold mb-2 flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
                   Currently Live
                 </p>
                 <div className="p-4 rounded-xl border border-green-500/20" style={{ background: 'linear-gradient(135deg, rgba(34,197,94,0.08) 0%, rgba(34,197,94,0.02) 100%)' }}>
                   <p className="text-white text-sm leading-relaxed">{activeFact.content}</p>
-                  <p className="text-gray-500 text-[10px] mt-2">
+                  <p className="text-gray-500 text-[11px] mt-2">
                     Published {activeFact.publishedAt ? new Date(activeFact.publishedAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : ''}
                   </p>
                 </div>
@@ -198,7 +198,7 @@ export default function FunFactModal({ isOpen, onClose }: FunFactModalProps) {
 
             {/* Add New Fact */}
             <div>
-              <p className="text-[10px] uppercase tracking-wider text-gray-400 font-semibold mb-2 flex items-center gap-1.5">
+              <p className="text-[11px] uppercase tracking-wider text-gray-400 font-semibold mb-2 flex items-center gap-1.5">
                 <Plus className="w-3 h-3" />
                 Add to Queue
               </p>
@@ -222,7 +222,7 @@ export default function FunFactModal({ isOpen, onClose }: FunFactModalProps) {
 
             {/* Queue */}
             <div>
-              <p className="text-[10px] uppercase tracking-wider text-gray-400 font-semibold mb-2 flex items-center gap-1.5">
+              <p className="text-[11px] uppercase tracking-wider text-gray-400 font-semibold mb-2 flex items-center gap-1.5">
                 <Zap className="w-3 h-3" />
                 Queue ({queue.length} {queue.length === 1 ? 'fact' : 'facts'} pending)
               </p>
@@ -252,7 +252,7 @@ export default function FunFactModal({ isOpen, onClose }: FunFactModalProps) {
                         >
                           <ArrowUp className="w-3 h-3 text-gray-400" />
                         </button>
-                        <span className="text-[10px] font-bold text-gray-500 w-5 text-center">{index + 1}</span>
+                        <span className="text-[11px] font-bold text-gray-500 w-5 text-center">{index + 1}</span>
                         <button
                           onClick={() => handleMoveDown(index)}
                           disabled={index === queue.length - 1}
@@ -317,14 +317,14 @@ export default function FunFactModal({ isOpen, onClose }: FunFactModalProps) {
             {/* Past Published Facts */}
             {publishedFacts.length > 1 && (
               <div>
-                <p className="text-[10px] uppercase tracking-wider text-gray-400 font-semibold mb-2">
+                <p className="text-[11px] uppercase tracking-wider text-gray-400 font-semibold mb-2">
                   Recently Published
                 </p>
                 <div className="space-y-1.5">
                   {publishedFacts.slice(1).map((fact) => (
                     <div key={fact.id} className="flex items-center justify-between px-3 py-2 rounded-lg bg-white/[0.02] border border-white/[0.04]">
                       <p className="text-gray-400 text-xs truncate flex-1 mr-3">{fact.content}</p>
-                      <span className="text-gray-600 text-[10px] flex-shrink-0">
+                      <span className="text-gray-500 text-[11px] flex-shrink-0">
                         {fact.publishedAt ? new Date(fact.publishedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : ''}
                       </span>
                     </div>

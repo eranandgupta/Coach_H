@@ -142,7 +142,7 @@ export default function CheckInPrompt({ userId, enabled, tourSeenKey, refreshKey
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="text-sm font-semibold text-white">{c.title}</h3>
-                      <span className="rounded-full border border-white/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-gray-400">{c.cadence}</span>
+                      <span className="rounded-full border border-white/10 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-gray-400">{c.cadence}</span>
                     </div>
                     <p className="mt-1 text-xs leading-relaxed text-gray-400">{c.body}</p>
                     <button

@@ -148,7 +148,7 @@ export default function LiveSessionModal({ isOpen, onClose }: LiveSessionModalPr
           <div className="overflow-y-auto flex-1 p-5 space-y-5">
             {/* Active 1:1 Client Links */}
             <div>
-              <p className="text-[10px] uppercase tracking-wider text-gray-400 font-semibold mb-3 flex items-center gap-1.5">
+              <p className="text-[11px] uppercase tracking-wider text-gray-400 font-semibold mb-3 flex items-center gap-1.5">
                 <Crown className="w-3 h-3" />
                 Active 1:1 Client Links
               </p>
@@ -174,13 +174,13 @@ export default function LiveSessionModal({ isOpen, onClose }: LiveSessionModalPr
                             </div>
                             <div>
                               <span className="text-amber-400 text-sm font-semibold">{client.name}</span>
-                              <p className="text-gray-500 text-[10px]">{client.subscriptions?.[0]?.plan?.name}</p>
+                              <p className="text-gray-500 text-[11px]">{client.subscriptions?.[0]?.plan?.name}</p>
                             </div>
                           </div>
                           {activeLink && (
                             <div className="flex items-center gap-1.5">
                               <div className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-                              <span className="text-green-400 text-[10px] font-medium">Live</span>
+                              <span className="text-green-400 text-[11px] font-medium">Live</span>
                             </div>
                           )}
                         </div>
@@ -197,7 +197,7 @@ export default function LiveSessionModal({ isOpen, onClose }: LiveSessionModalPr
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
                             </div>
-                            <p className="text-gray-600 text-[10px] mt-1.5">
+                            <p className="text-gray-500 text-[11px] mt-1.5">
                               Updated {new Date(activeLink.updatedAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
                             </p>
                           </div>
@@ -214,7 +214,7 @@ export default function LiveSessionModal({ isOpen, onClose }: LiveSessionModalPr
             {/* Set 1:1 Client Link */}
             {eliteClients.length > 0 && (
               <div>
-                <p className="text-[10px] uppercase tracking-wider text-gray-400 font-semibold mb-3 flex items-center gap-1.5">
+                <p className="text-[11px] uppercase tracking-wider text-gray-400 font-semibold mb-3 flex items-center gap-1.5">
                   <Link2 className="w-3 h-3" />
                   Set Client Session Link
                 </p>
@@ -254,7 +254,7 @@ export default function LiveSessionModal({ isOpen, onClose }: LiveSessionModalPr
                 >
                   {clientLoading ? 'Saving...' : 'Set Client Link'}
                 </button>
-                <p className="text-gray-600 text-[10px] mt-2 text-center">
+                <p className="text-gray-500 text-[11px] mt-2 text-center">
                   This link is private — only this client will see it
                 </p>
               </div>

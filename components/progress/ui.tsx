@@ -151,7 +151,7 @@ export function Field({ label, children, hint }: { label: string; children: Reac
     <label className="block min-w-0">
       <span className="block text-[11px] font-medium text-gray-400 mb-1">{label}</span>
       {children}
-      {hint && <span className="block text-[10px] text-gray-600 mt-0.5">{hint}</span>}
+      {hint && <span className="block text-[11px] text-gray-500 mt-0.5">{hint}</span>}
     </label>
   );
 }
