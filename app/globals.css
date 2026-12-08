@@ -1056,3 +1056,26 @@ html.light .hdr-badge { box-shadow: 0 0 0 2px #fff; }
   height: max(100%, 44px);
   transform: translate(-50%, -50%);
 }
+
+/* ── Pre-assessment form: iPhone Safari hardening ─────────────────────── */
+.pa-root {
+  min-height: 100vh;
+  min-height: 100dvh; /* iOS: 100vh runs under the toolbar and adds dead scroll */
+}
+/* Smooth scroll fights iOS's own scroll-to-focused-field and makes the page lurch. */
+html:has(.pa-root) { scroll-behavior: auto; }
+/* While the keyboard is up, iOS keeps the layout viewport full-height, so the
+   sticky Continue bar floats mid-screen over fields as you scroll. While a
+   text field has focus the bar stops sticking and sits in its normal place at
+   the end of the form (same space, so nothing shifts); it re-pins when the
+   keyboard closes. Not hidden: a hidden bar would let taps fall through. */
+@media (pointer: coarse) and (max-width: 639px) {
+  .pa-root:has(input:not([type="date"]):focus, textarea:focus) .pa-actions {
+    position: static;
+  }
+}
+/* iOS Safari shows an empty date input as a blank box: show our own hint there only. */
+.ios-date-placeholder { display: none; }
+@supports (-webkit-touch-callout: none) {
+  .ios-date-placeholder { display: block; }
+}

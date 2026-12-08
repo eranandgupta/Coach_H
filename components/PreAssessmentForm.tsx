@@ -417,7 +417,7 @@ export default function PreAssessmentForm({ userId, initialData, isEditMode = fa
   const isLastStep = currentStepIndex === steps.length - 1;
 
   return (
-    <div ref={rootRef} className="min-h-screen bg-brand-navy px-4 pt-5 sm:pt-10 scroll-mt-0">
+    <div ref={rootRef} className="pa-root bg-brand-navy px-4 pt-5 sm:pt-10">
       <div className="mx-auto max-w-3xl">
         {/* Header */}
         <div className="mb-5 sm:mb-8 sm:text-center">
@@ -521,6 +521,12 @@ export default function PreAssessmentForm({ userId, initialData, isEditMode = fa
               <div className="grid grid-cols-2 gap-3 sm:gap-4">
                 <div className="col-span-2 sm:col-span-1">
                   <Field label="Date of Birth" required>
+                    <div className="relative">
+                    {!formData.dateOfBirth && (
+                      <span aria-hidden className="ios-date-placeholder pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-base text-gray-500">
+                        Select date
+                      </span>
+                    )}
                     <input
                       type="date"
                       value={formData.dateOfBirth}
@@ -529,6 +535,7 @@ export default function PreAssessmentForm({ userId, initialData, isEditMode = fa
                       className={`${inputCls} appearance-none [&::-webkit-date-and-time-value]:text-left`}
                       required
                     />
+                    </div>
                   </Field>
                 </div>
 
@@ -1099,7 +1106,7 @@ export default function PreAssessmentForm({ userId, initialData, isEditMode = fa
         </motion.div>
 
         {/* Navigation — pinned to the bottom on phones, inline on larger screens */}
-        <div className="sticky bottom-0 z-20 -mx-4 mt-4 border-t border-white/10 bg-brand-navy/90 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl sm:static sm:mx-0 sm:mt-6 sm:border-0 sm:bg-transparent sm:px-0 sm:pb-10 sm:pt-0 sm:backdrop-blur-none">
+        <div className="pa-actions sticky bottom-0 z-20 -mx-4 mt-4 border-t border-white/10 bg-brand-navy/90 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl sm:static sm:mx-0 sm:mt-6 sm:border-0 sm:bg-transparent sm:px-0 sm:pb-10 sm:pt-0 sm:backdrop-blur-none">
           <div className="flex items-center gap-2 sm:gap-3">
             {isEditMode && onCancel && (
               <button
