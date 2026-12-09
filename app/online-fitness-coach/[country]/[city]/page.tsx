@@ -19,6 +19,7 @@ import Footer from '@/components/Footer';
 import AnnouncementBar from '@/components/AnnouncementBar';
 import ConsultationForm from '@/components/ConsultationForm';
 import NewYearAbroadStrip from '@/components/NewYearAbroadStrip';
+import RamadanStrip from '@/components/RamadanStrip';
 import { LOWEST_PLAN_PRICE, formatINR } from '@/lib/pricing';
 import { homeConnectionsForGlobalCity, joinCommunities } from '@/lib/worldConnections';
 
@@ -231,6 +232,7 @@ export default function GlobalCityPage({ params }: Props) {
       </section>
 
       <NewYearAbroadStrip country={country} place={place} />
+      <RamadanStrip country={country} place={place} />
 
       {/* Local angle */}
       <section className="py-14 md:py-20 border-y border-white/[0.06]" style={{ background: 'linear-gradient(180deg, rgba(201,166,70,0.03) 0%, rgb(var(--c-navy) / 1) 100%)' }}>

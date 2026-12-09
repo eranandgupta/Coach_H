@@ -326,6 +326,13 @@ function getResourcePages(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly' as const,
       priority: 0.75,
     })),
+    // Seasonal: Ramadan fitness plan (iftar times, iftar/suhoor calories, training windows)
+    {
+      url: `${baseUrl}/ramadan-fitness-plan`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.85,
+    },
     // Seasonal: Christmas & New Year party food and drinks calorie guide
     {
       url: `${baseUrl}/christmas-new-year-party-calories`,

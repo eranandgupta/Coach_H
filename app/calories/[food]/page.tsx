@@ -26,6 +26,7 @@ import {
 import { listsForFood } from '@/lib/foodLists';
 import { isDiwaliFood } from '@/lib/diwaliGuide';
 import { isPartyFood } from '@/lib/partyGuide';
+import { isRamadanFood } from '@/lib/ramadanFitness';
 import { pairTitle, pairsForFood } from '@/lib/foodCompare';
 import SessionsCta from '@/components/SessionsCta';
 
@@ -179,6 +180,13 @@ export default function FoodCaloriesPage({ params }: { params: { food: string } 
             <p className="mt-2 text-sm text-gray-400">
               Party season guide:{' '}
               <Link href="/christmas-new-year-party-calories" className="text-brand-blue hover:underline">Calories in Christmas &amp; New Year party food and drinks</Link>
+            </p>
+          )}
+
+          {isRamadanFood(food.slug) && (
+            <p className="mt-2 text-sm text-gray-400">
+              Ramadan guide:{' '}
+              <Link href="/ramadan-fitness-plan" className="text-brand-blue hover:underline">Iftar and suhoor calories, and when to work out while fasting</Link>
             </p>
           )}
 

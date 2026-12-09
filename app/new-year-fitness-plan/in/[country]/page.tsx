@@ -122,7 +122,7 @@ export default function NewYearCountryPage({ params }: { params: { country: stri
           {p.ramadan && (
             <p className="mt-3 text-sm leading-relaxed text-gray-400">
               Ramadan {YEAR} is expected to begin {p.ramadan}. If you fast, or your office hours change, the plan moves training to after iftar and adjusts meals
-              for the month.
+              for the month. See the <Link href="/ramadan-fitness-plan" className="text-brand-blue hover:underline">Ramadan {YEAR} fitness plan</Link> for iftar times and workout slots.
             </p>
           )}
         </div>

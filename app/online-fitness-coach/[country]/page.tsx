@@ -10,6 +10,7 @@ import Footer from '@/components/Footer';
 import AnnouncementBar from '@/components/AnnouncementBar';
 import ConsultationForm from '@/components/ConsultationForm';
 import NewYearAbroadStrip from '@/components/NewYearAbroadStrip';
+import RamadanStrip from '@/components/RamadanStrip';
 import { LOWEST_PLAN_PRICE, formatINR } from '@/lib/pricing';
 
 interface Props {
@@ -268,6 +269,7 @@ export default function CountryPage({ params }: Props) {
       </section>
 
       <NewYearAbroadStrip country={c} />
+      <RamadanStrip country={c} />
 
       {/* Stats Bar */}
       <section className="py-8 border-y border-white/[0.06]" style={{ background: 'linear-gradient(180deg, rgba(23,95,255,0.05) 0%, rgb(var(--c-navy) / 1) 100%)' }}>

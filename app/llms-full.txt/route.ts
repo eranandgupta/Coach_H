@@ -9,6 +9,7 @@ import { COACHING_ROWS, COST_FAQS, COST_GUIDE_URL, LIVE_ROWS, PRICES_UPDATED_LAB
 import { WEDDING_AUDIENCES, WEDDING_HUB_FAQS, WEDDING_HUB_URL, weddingTimeline } from '@/lib/weddingFitness';
 import { BOX, BOX_GRAMS, DIWALI_FAQS, DIWALI_URL, SNACKS, SWAPS, SWEETS, WALK_KG } from '@/lib/diwaliGuide';
 import * as Party from '@/lib/partyGuide';
+import * as Ramadan from '@/lib/ramadanFitness';
 import { COUNTRIES, getCountryBySlug, approxStart } from '@/lib/countries';
 import { GLOBAL_CITIES, globalCityUrl, plainName, timeGap, lowestPerSession } from '@/lib/globalCities';
 import { COMPARE_BASE, FOOD_PAIRS, answerSentence, bottomLine, getPairBySlug, pairTitle } from '@/lib/foodCompare';
@@ -101,6 +102,38 @@ export async function GET() {
     ...Party.SWAPS.map((s) => `- ${s.from.name} (${s.from.kcal} kcal) → ${s.to.name} (${s.to.kcal} kcal), saves ${s.savesPct}%`),
     '',
     ...Party.PARTY_FAQS.map((f) => `**${f.question}**\n${f.answer}`),
+  ].join('\n');
+
+  // Ramadan guide — the same computed figures /ramadan-fitness-plan shows.
+  const ramRow = (r: Ramadan.RamadanRow) => `- ${r.name}, ${r.serving}: ${r.kcal} kcal, ${r.protein} g protein, ${r.sugar} g sugar`;
+  const ramadan = [
+    `Source page: ${Ramadan.RAMADAN_URL}. Ramadan ${Ramadan.RAMADAN.year} is expected to begin on ${Ramadan.RAMADAN.startLabel}, Eid al-Fitr ${Ramadan.RAMADAN.eidLabel} (subject to moon sighting).`,
+    '',
+    'When to train:',
+    ...Ramadan.TRAINING_WINDOWS.map((w) => `- ${w.when} (${w.best}): ${w.how}`),
+    '',
+    'Iftar (sunset) on the first and last expected day, and workout slots (local / IST):',
+    ...Ramadan.IFTAR_ROWS.map((r) => `- ${r.city}, ${r.region}: iftar ${r.firstSunset} → ${r.lastSunset}; before iftar ${r.preIftar}${r.region === 'India' ? '' : ` (${r.preIftarIst} IST)`}; after iftar ${r.postIftar}${r.region === 'India' ? '' : ` (${r.postIftarIst} IST)`}`),
+    '',
+    'Iftar foods:',
+    ...Ramadan.IFTAR_FOODS.map(ramRow),
+    '',
+    'Ramadan and Eid sweets:',
+    ...Ramadan.RAMADAN_SWEETS.map(ramRow),
+    '',
+    'Suhoor foods (by protein):',
+    ...Ramadan.SUHOOR_FOODS.map(ramRow),
+    '',
+    `Typical iftar: ${Ramadan.TYPICAL_IFTAR.items.map((i) => `${i.label} (${i.kcal} kcal)`).join(', ')} = ${Ramadan.TYPICAL_IFTAR.kcal} kcal, ${Ramadan.TYPICAL_IFTAR.protein} g protein.`,
+    `Lighter iftar: ${Ramadan.LIGHTER_IFTAR.items.filter((i) => i.kcal > 0).map((i) => `${i.label} (${i.kcal} kcal)`).join(', ')}, plus water = ${Ramadan.LIGHTER_IFTAR.kcal} kcal, ${Ramadan.LIGHTER_IFTAR.protein} g protein.`,
+    '',
+    'Swaps:',
+    ...Ramadan.SWAPS.map((s) => `- ${s.from.name} ${s.from.serving} (${s.from.kcal} kcal) → ${s.to.name} ${s.to.serving} (${s.to.kcal} kcal), saves ${s.savesPct}%`),
+    '',
+    '4-week plan:',
+    ...Ramadan.WEEKS.map((w) => `- ${w.week} (${w.focus}): ${w.plan}`),
+    '',
+    ...Ramadan.RAMADAN_FAQS.map((f) => `**${f.question}**\n${f.answer}`),
   ].join('\n');
 
   // Diet plans — the same computed totals and meals each /diet-plans page shows.
@@ -264,6 +297,11 @@ ${newYear}
 Online wedding countdown coaching for brides, grooms and couples, in India and abroad.
 
 ${wedding}
+
+## Ramadan Fitness Plan
+When to work out while fasting, iftar times by city, and iftar and suhoor calories, from the same food database.
+
+${ramadan}
 
 ## Christmas & New Year Party Calories
 Per-serving calories for party drinks, Christmas desserts and starters, from the same food database.
