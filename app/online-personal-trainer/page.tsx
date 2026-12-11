@@ -561,6 +561,7 @@ export default function OnlinePersonalTrainerPage() {
           <div className="flex flex-wrap justify-center gap-6 mt-10 text-sm text-gray-400">
             <Link href="/plans" className="hover:text-brand-blue transition-colors">All Plans &amp; Pricing</Link>
             <Link href="/online-fitness-coach" className="hover:text-brand-blue transition-colors">Coaching for NRIs</Link>
+            <Link href="/hindi-speaking-personal-trainer" className="hover:text-brand-blue transition-colors">Training in Hindi</Link>
             <Link href="/about" className="hover:text-brand-blue transition-colors">About Coach Himanshu</Link>
             <Link href="/blog" className="hover:text-brand-blue transition-colors">Fitness Blog</Link>
           </div>

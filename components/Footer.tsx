@@ -9,6 +9,7 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
     links: [
       { href: '/plans', label: 'Plans & Pricing' },
       { href: '/online-personal-trainer', label: '1:1 Personal Training' },
+      { href: '/hindi-speaking-personal-trainer', label: 'Hindi-Speaking Trainer' },
       { href: '/personal-trainer-cost-india', label: 'Personal Trainer Cost' },
       { href: '/online-fitness-coach/prices', label: 'Prices in Your Currency' },
       { href: '/new-year-fitness-plan', label: 'New Year Fitness Plan' },

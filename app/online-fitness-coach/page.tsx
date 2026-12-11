@@ -190,7 +190,8 @@ export default function OnlineFitnessCoachHub() {
           <p className="text-gray-400 text-center max-w-2xl mx-auto mb-10">
             Each page covers local pricing, how sessions fit your time zone, and the food and lifestyle realities of Indians living there.
             Comparing costs? See{' '}
-            <Link href="/online-fitness-coach/prices" className="text-brand-blue hover:text-brand-gold underline">every plan in your currency</Link>.
+            <Link href="/online-fitness-coach/prices" className="text-brand-blue hover:text-brand-gold underline">every plan in your currency</Link>. Prefer to train in Hindi, or booking for parents in India? See{' '}
+            <Link href="/hindi-speaking-personal-trainer" className="text-brand-blue hover:text-brand-gold underline">Hindi-speaking personal trainer</Link>.
           </p>
           {Object.entries(byRegion).map(([region, countries]) => (
             <div key={region} className="mb-10">

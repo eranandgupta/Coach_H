@@ -403,6 +403,8 @@ function getInternationalPages(): MetadataRoute.Sitemap {
   // Every plan in every currency (prices from lib/pricing.ts).
   const pricesPage: MetadataRoute.Sitemap = [
     { url: `${baseUrl}/online-fitness-coach/prices`, lastModified: now, changeFrequency: 'monthly', priority: 0.85 },
+    // Live 1:1 in Hindi/English/Hinglish, worldwide + booking for parents in India
+    { url: `${baseUrl}/hindi-speaking-personal-trainer`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
   ];
 
   return [...hubPage, ...pricesPage, ...countryPages, ...cityPages];
