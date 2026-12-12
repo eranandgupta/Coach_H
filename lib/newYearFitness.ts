@@ -105,7 +105,9 @@ export function checkpoints(year = YEAR) {
   });
 }
 
-export const nyPlanPicks = (): PlanPick[] => individualPlanPicks(12);
+// New Year pages send the live 1:1 pick to the dedicated New Year 1:1 page.
+export const nyPlanPicks = (): PlanPick[] =>
+  individualPlanPicks(12).map((p) => (p.href === '/online-personal-trainer' ? { ...p, href: '/new-year-personal-trainer' } : p));
 
 // ---------- Audience pages ----------
 

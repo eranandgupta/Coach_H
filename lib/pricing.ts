@@ -90,6 +90,8 @@ export interface SaleDefinition {
    * SALES still win on their own dates.
    */
   alwaysOn?: boolean;
+  /** First day (YYYY-MM-DD, local date) the sale may run; nothing before it. */
+  startsOn?: string;
   title: string;
   subtitle: string;
   /** Shown as "Sale ends …". Omit for an always-on offer. */
@@ -227,12 +229,13 @@ export const SALES: SaleDefinition[] = [
     },
   },
   // Standing live 1:1 offer. Keep it LAST so a dated sale above takes over on its own dates.
-  // PAUSED on 7 Dec 2026 by the owner: the sale goes live on 22 Dec 2026. Set alwaysOn back
-  // to true on that day to switch it on (prices above are unchanged).
+  // Paused by the owner on 7 Dec 2026; switches itself on from 22 Dec 2026 (startsOn) and then
+  // runs until removed. Set alwaysOn: false to switch it off.
   {
     theme: 'elite',
     windows: [],
-    alwaysOn: false,
+    alwaysOn: true,
+    startsOn: '2026-12-22',
     title: 'LIVE 1:1 TRAINING OFFER',
     subtitle: 'Special prices on every live 1-on-1 package',
     description:
@@ -307,7 +310,11 @@ export const LOWEST_ELITE_PRICE = Math.min(
     .map(([, p]) => p.price)
 );
 
-function inWindow(sale: SaleDefinition, month0: number, day: number): boolean {
+function inWindow(sale: SaleDefinition, year: number, month0: number, day: number): boolean {
+  if (sale.startsOn) {
+    const ymd = `${year}-${String(month0 + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    if (ymd < sale.startsOn) return false;
+  }
   if (sale.alwaysOn) return true;
   return sale.windows.some((w) => w.month - 1 === month0 && day >= w.from && day <= w.to);
 }
@@ -315,14 +322,14 @@ function inWindow(sale: SaleDefinition, month0: number, day: number): boolean {
 /** The sale running on `now`'s LOCAL calendar date (browser = visitor's date), or null. */
 export function getActiveSale(now: Date = new Date()): SaleDefinition | null {
   if (!SALES_ENABLED) return null;
-  return SALES.find((s) => inWindow(s, now.getMonth(), now.getDate())) ?? null;
+  return SALES.find((s) => inWindow(s, now.getFullYear(), now.getMonth(), now.getDate())) ?? null;
 }
 
 /** Sale for a fixed UTC offset (server side), or null. */
 function saleAtOffset(now: Date, offsetHours: number): SaleDefinition | null {
   if (!SALES_ENABLED) return null;
   const local = new Date(now.getTime() + offsetHours * 60 * 60 * 1000);
-  return SALES.find((s) => inWindow(s, local.getUTCMonth(), local.getUTCDate())) ?? null;
+  return SALES.find((s) => inWindow(s, local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate())) ?? null;
 }
 
 function lookup(table: PlanTable | undefined, planName: string, durationDays?: number): number {

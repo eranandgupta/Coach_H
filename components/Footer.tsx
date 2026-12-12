@@ -13,6 +13,7 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
       { href: '/personal-trainer-cost-india', label: 'Personal Trainer Cost' },
       { href: '/online-fitness-coach/prices', label: 'Prices in Your Currency' },
       { href: '/new-year-fitness-plan', label: 'New Year Fitness Plan' },
+      { href: '/new-year-personal-trainer', label: 'New Year 1:1 Trainer' },
       { href: '/wedding-fitness-plan', label: 'Wedding Fitness Plan' },
       { href: '/fitness-coaching-for/women', label: 'Coaching for Women' },
       { href: '/fitness-coaching-for/men', label: 'Coaching for Men' },

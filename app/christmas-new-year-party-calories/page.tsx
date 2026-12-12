@@ -384,8 +384,8 @@ export default function PartyCaloriesPage() {
               >
                 Free consultation on WhatsApp
               </a>
-              <Link href="/online-personal-trainer" className="rounded-xl border border-white/15 px-6 py-3 font-semibold text-white hover:bg-white/5 transition-colors">
-                Live 1:1 coaching
+              <Link href="/new-year-personal-trainer" className="rounded-xl border border-white/15 px-6 py-3 font-semibold text-white hover:bg-white/5 transition-colors">
+                Start January with a 1:1 coach
               </Link>
             </div>
           </div>
