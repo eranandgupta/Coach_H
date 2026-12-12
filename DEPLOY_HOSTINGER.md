@@ -1,3 +1,16 @@
+# Status (12 Dec 2026): LIVE on Hostinger
+
+- Site live on Hostinger since 7 Dec 2026 (DNS switched, SSL on, Node.js build from `main`, auto-deploy on push).
+- Cron jobs created on Hostinger (hPanel → Advanced → Cron Jobs). Server clock is UTC:
+  - `35 18 * * *` (00:05 IST) reconcile-subscriptions
+  - `30 3 * * *` (09:00 IST) expiry-reminders
+  - `0 3 * * 1` (Mon 08:30 IST) indexnow
+  Each is a one-line `curl` that reads the secret from `$HOME/cron/.cron_secret` (one line, the app's
+  CRON_SECRET), so the secret is not shown in hPanel. Output of the last run: hPanel → Cron Jobs → View output
+  (`"success":true` means it worked; `Unauthorized` means the secret file is missing or wrong). Don't use `%` in a cron command: cron treats it as a newline. `scripts/hostinger-cron.sh` is not needed.
+- Vercel crons removed from `vercel.json`, so Vercel no longer runs them alongside Hostinger.
+- Still to do: retire the Vercel project (~20 Dec 2026).
+
 # Moving coachhimanshu.com from Vercel to Hostinger (server1326)
 
 Keep Vercel running until step 7 is done. Rolling back means pointing DNS at Vercel again.

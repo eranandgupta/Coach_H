@@ -2,19 +2,5 @@
   "fluid": true,
   "regions": [
     "bom1"
-  ],
-  "crons": [
-    {
-      "path": "/api/cron/indexnow",
-      "schedule": "0 3 * * 1"
-    },
-    {
-      "path": "/api/cron/reconcile-subscriptions",
-      "schedule": "35 18 * * *"
-    },
-    {
-      "path": "/api/cron/expiry-reminders",
-      "schedule": "30 3 * * *"
-    }
   ]
 }
