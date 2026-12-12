@@ -11,6 +11,32 @@ export type PromoEvaluation =
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
+/** How a code is stored: upper case, no spaces anywhere (pasted codes often carry a stray space). */
+export function normalizePromoCode(code: string): string {
+  return String(code).toUpperCase().replace(/\s+/g, '');
+}
+
+/** Looser key for matching: look-alike characters (O/0, I/1/L) count as the same. */
+function promoMatchKey(code: string): string {
+  return normalizePromoCode(code).replace(/0/g, 'O').replace(/[1L]/g, 'I');
+}
+
+/**
+ * Find a promo code the way a customer types it. Exact match first; otherwise compare
+ * spaces-stripped, look-alike-folded keys, which also finds older codes saved with a
+ * stray space. Only used when the exact lookup misses, and the table is small.
+ */
+export async function findPromoCode(code: string) {
+  const wanted = normalizePromoCode(code);
+  if (!wanted) return null;
+  const exact = await prisma.promoCode.findUnique({ where: { code: wanted } });
+  if (exact) return exact;
+  const key = promoMatchKey(wanted);
+  const all = await prisma.promoCode.findMany({ select: { id: true, code: true } });
+  const hit = all.find((p) => promoMatchKey(p.code) === key);
+  return hit ? prisma.promoCode.findUnique({ where: { id: hit.id } }) : null;
+}
+
 /**
  * Plan names compared loosely: case, extra spaces and a trailing "Plan" are ignored. The admin
  * promo form lists "Home Workout Plan", "Couple Strength Plan" and "Couple Mastery Plan", while the
@@ -43,9 +69,7 @@ export async function evaluatePromoCode(params: {
 }): Promise<PromoEvaluation> {
   const { code, cartTotal, planName, userId } = params;
 
-  const promoCode = await prisma.promoCode.findUnique({
-    where: { code: code.toUpperCase() },
-  });
+  const promoCode = await findPromoCode(code);
 
   if (!promoCode) return { ok: false, error: 'Invalid promo code', status: 404 };
   if (!promoCode.isActive) return { ok: false, error: 'This promo code is no longer active', status: 400 };

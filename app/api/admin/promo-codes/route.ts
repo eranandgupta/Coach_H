@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/middleware';
+import { findPromoCode, normalizePromoCode } from '@/lib/promo';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,7 +49,8 @@ async function postHandler(request: NextRequest, context: any) {
       broadcast,
     } = body;
 
-    if (!code || !discountType || discountValue === undefined) {
+    const cleanCode = code ? normalizePromoCode(code) : '';
+    if (!cleanCode || !discountType || discountValue === undefined) {
       return NextResponse.json(
         { error: 'Code, discount type, and discount value are required' },
         { status: 400 }
@@ -56,9 +58,8 @@ async function postHandler(request: NextRequest, context: any) {
     }
 
     // Check if promo code already exists
-    const existingCode = await prisma.promoCode.findUnique({
-      where: { code: code.toUpperCase() },
-    });
+    // Look-alike aware, so "PROMO10" and "PR0MO10" can't both exist and confuse customers.
+    const existingCode = await findPromoCode(cleanCode);
 
     if (existingCode) {
       return NextResponse.json(
@@ -69,7 +70,7 @@ async function postHandler(request: NextRequest, context: any) {
 
     const promoCode = await prisma.promoCode.create({
       data: {
-        code: code.toUpperCase(),
+        code: cleanCode,
         discountType,
         discountValue: parseFloat(discountValue),
         maxUses: maxUses ? parseInt(maxUses) : null,

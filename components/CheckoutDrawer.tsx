@@ -249,7 +249,7 @@ const handleApplyPromo = async () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          code: promoCode.toUpperCase(),
+          code: promoCode.toUpperCase().replace(/\s+/g, ''),
           cartTotal: getTotalPrice(),
           planName: cartItems[0]?.dbName || cartItems[0]?.name || null,
         }),

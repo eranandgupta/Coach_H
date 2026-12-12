@@ -75,7 +75,8 @@ export default function CreatePromoCodeModal({
   const [error, setError] = useState('');
 
   function generateCode() {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    // No O/0 or I/1/L: customers misread them when typing the code.
+    const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
     let result = '';
     for (let i = 0; i < 8; i++) {
       result += chars.charAt(Math.floor(Math.random() * chars.length));
@@ -171,7 +172,7 @@ export default function CreatePromoCodeModal({
               <Input
                 id="code"
                 value={code}
-                onChange={(e) => setCode(e.target.value.toUpperCase())}
+                onChange={(e) => setCode(e.target.value.toUpperCase().replace(/\s+/g, ''))}
                 placeholder="Enter promo code"
                 required
               />

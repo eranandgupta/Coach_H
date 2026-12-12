@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { findPromoCode } from '@/lib/promo';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,9 +18,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Find and increment promo code usage
-    const promoCode = await prisma.promoCode.findUnique({
-      where: { code: code.toUpperCase() },
-    });
+    const promoCode = await findPromoCode(String(code));
 
     if (!promoCode) {
       return NextResponse.json(
