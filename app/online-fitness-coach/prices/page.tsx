@@ -272,6 +272,7 @@ export default function WorldPricesPage() {
             <Link href="/online-fitness-coach" className="text-brand-blue hover:text-brand-gold">Coaching in {COUNTRIES.length} countries</Link>
             <Link href="/online-personal-trainer" className="text-brand-blue hover:text-brand-gold">Live 1:1 personal training</Link>
             <Link href="/personal-trainer-cost-india" className="text-brand-blue hover:text-brand-gold">Personal trainer cost in India</Link>
+            <Link href="/online-personal-trainer-cost" className="text-brand-blue hover:text-brand-gold">Live 1:1 price per session by country</Link>
             <Link href="/plans" className="text-brand-blue hover:text-brand-gold">Compare all plans</Link>
           </div>
         </div>

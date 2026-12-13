@@ -274,7 +274,9 @@ export default function PersonalTrainerCostPage() {
             Compare: {IN_PERSON_METRO_RANGE} a month is what in-person training typically costs in metros.{' '}
             <Link href="/online-personal-trainer" className="text-brand-blue hover:underline">
               See how live 1:1 online training works →
-            </Link>
+            </Link>{' '}
+            Outside India?{' '}
+            <Link href="/online-personal-trainer-cost" className="text-brand-blue hover:underline">Prices in your currency</Link>
           </p>
         </div>
       </section>
