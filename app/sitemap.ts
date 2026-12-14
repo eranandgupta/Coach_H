@@ -406,6 +406,7 @@ function getInternationalPages(): MetadataRoute.Sitemap {
     // New Year live 1:1 personal trainer (Christmas gift + Jan–Mar block)
     { url: `${baseUrl}/new-year-personal-trainer`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
     { url: `${baseUrl}/online-personal-trainer-cost`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${baseUrl}/vegetarian-personal-trainer`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     // Live 1:1 in Hindi/English/Hinglish, worldwide + booking for parents in India
     { url: `${baseUrl}/hindi-speaking-personal-trainer`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
   ];

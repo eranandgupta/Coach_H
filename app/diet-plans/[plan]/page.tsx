@@ -293,6 +293,11 @@ export default function DietPlanPage({ params }: { params: { plan: string } }) {
               <Link href="/plans" className="rounded-xl border border-white/15 px-6 py-3 font-semibold text-white hover:bg-white/5 transition-colors">
                 See coaching plans
               </Link>
+              {p.diet === 'veg' && (
+                <Link href="/vegetarian-personal-trainer" className="rounded-xl border border-white/15 px-6 py-3 font-semibold text-white hover:bg-white/5 transition-colors">
+                  Live 1:1 vegetarian trainer
+                </Link>
+              )}
             </div>
           </div>
           <div className="mt-8">

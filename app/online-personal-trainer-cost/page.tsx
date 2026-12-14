@@ -273,6 +273,7 @@ export default function OnlinePersonalTrainerCostPage() {
               <Link href="/online-personal-trainer" className="text-brand-blue hover:text-brand-gold">Live 1:1 personal training</Link>
               <Link href="/new-year-personal-trainer" className="text-brand-blue hover:text-brand-gold">New Year 1:1 training</Link>
               <Link href="/hindi-speaking-personal-trainer" className="text-brand-blue hover:text-brand-gold">Hindi-speaking trainer</Link>
+              <Link href="/vegetarian-personal-trainer" className="text-brand-blue hover:text-brand-gold">Vegetarian trainer</Link>
               <Link href="/online-fitness-coach/prices" className="text-brand-blue hover:text-brand-gold">All plans in six currencies</Link>
               <Link href="/personal-trainer-cost-india" className="text-brand-blue hover:text-brand-gold">Personal trainer cost in India</Link>
             </div>
