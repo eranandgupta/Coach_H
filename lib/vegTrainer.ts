@@ -166,13 +166,22 @@ export const WHY_1ON1: { title: string; body: string }[] = [
     body: 'Every session is on video with the coach watching each set, so the weights go up safely week after week.',
   },
   {
-    title: 'Vegetarian, eggetarian or vegan',
-    body: 'Plans come in vegetarian, eggetarian, non-vegetarian and vegan versions. Tell the coach what you eat and what you do not.',
+    title: 'Vegetarian, Jain, eggetarian or vegan',
+    body: 'Plans come in vegetarian, Jain, eggetarian, non-vegetarian and vegan versions. Tell the coach what you eat and what you do not.',
   },
   {
     title: 'Adjusted as you go',
     body: 'If your weight or strength stalls, the coach changes portions or training rather than leaving you to guess.',
   },
+];
+
+/** Jain version of the plan. Rules differ by family, so the page asks the client which ones they follow. */
+export const JAIN_POINTS: string[] = [
+  'No onion, garlic, potato, carrot, beetroot or other root vegetables: dals, legumes, paneer, curd and soya carry the protein instead',
+  'Every meal in the sample day above can be cooked Jain-style; the protein stays the same because none of it comes from root vegetables',
+  'Dinner before sunset if you follow chauvihar, with your training session and meal timings planned around it',
+  'Paryushan and other fasting days planned in advance: lighter training on fast days, protein made up on the days around them',
+  'Tell the coach which rules your family follows (for example honey, fermented foods or green vegetables on certain days) and the plan follows them',
 ];
 
 export function vegFaqs(perSessionFrom: string, packageFrom: string) {
@@ -188,6 +197,10 @@ export function vegFaqs(perSessionFrom: string, packageFrom: string) {
     {
       question: 'What are the best vegetarian protein sources abroad?',
       answer: 'Greek yogurt, cottage cheese, firm tofu, tempeh and edamame are in most supermarkets in the USA, UK, Canada, Australia and the Gulf. Paneer, soya chunks and dals are in any Indian grocery store. The table on this page lists the protein in each portion.',
+    },
+    {
+      question: 'Can I get a Jain diet plan with personal training?',
+      answer: `Yes. The coach builds Jain diet plans with no onion, garlic or root vegetables, and can plan dinner before sunset for chauvihar and lighter training around Paryushan fasts. The protein comes from dal, legumes, paneer, curd and soya, so a Jain day can reach the same ${DAY_PROTEIN} g as the sample day.`,
     },
     {
       question: 'Do I need protein powder as a vegetarian?',

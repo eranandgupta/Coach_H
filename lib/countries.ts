@@ -341,7 +341,7 @@ export const NRI_FAQS: { question: string; answer: string }[] = [
   },
   {
     question: 'Will the diet plan use food I can actually buy where I live?',
-    answer: 'Yes. Plans are built around dal, roti, rice, sabzi, paneer, eggs, chicken and fish, with portions and swaps adjusted to what is in your local supermarket and Indian grocery store. Vegetarian, eggetarian, non-vegetarian and vegan versions are all available, and eating-out guidance covers the restaurants and food culture of your country.',
+    answer: 'Yes. Plans are built around dal, roti, rice, sabzi, paneer, eggs, chicken and fish, with portions and swaps adjusted to what is in your local supermarket and Indian grocery store. Vegetarian, Jain, eggetarian, non-vegetarian and vegan versions are all available, and eating-out guidance covers the restaurants and food culture of your country.',
   },
   {
     question: 'How much does online coaching cost for NRIs, and can I pay with an international card?',

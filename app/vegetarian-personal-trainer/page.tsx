@@ -20,16 +20,17 @@ import {
   VEG_URL,
   WHY_1ON1,
   vegFaqs,
+  JAIN_POINTS,
 } from '@/lib/vegTrainer';
 
 // Prices follow the live 1:1 offer, which switches itself on by date: re-render hourly.
 export const revalidate = 3600;
 
-const title = 'Vegetarian Personal Trainer Online: Live 1:1 Training & High-Protein Veg Diet';
+const title = 'Vegetarian & Jain Personal Trainer Online: Live 1:1 Training, High-Protein Diet';
 
 export function generateMetadata(): Metadata {
   const active = offerActiveIST();
-  const description = `Live 1-on-1 online personal training for vegetarians, in India or abroad: video sessions with form correction and a high-protein vegetarian diet plan. Sample day: ${DAY_PROTEIN} g protein with no eggs or powder. From ${formatINR(pkgPrice(SMALLEST, active))}.`;
+  const description = `Live 1-on-1 online personal training for vegetarians and Jains, in India or abroad: video sessions with form correction and a high-protein vegetarian diet plan. Sample day: ${DAY_PROTEIN} g protein with no eggs or powder. From ${formatINR(pkgPrice(SMALLEST, active))}.`;
   return {
     title,
     description,
@@ -42,6 +43,9 @@ export function generateMetadata(): Metadata {
       'vegetarian protein sources for muscle',
       'vegetarian bodybuilding coach online',
       'eggetarian diet plan gym',
+      'jain diet plan for gym',
+      'jain personal trainer online',
+      'jain high protein diet',
     ],
     openGraph: { title: `${title} | Coach Himanshu`, description, url: VEG_URL, type: 'website', images: ['/opengraph-image'] },
     twitter: { card: 'summary_large_image', title: `${title} | Coach Himanshu`, description },
@@ -61,7 +65,7 @@ export default function VegetarianPersonalTrainerPage() {
   const perSessionFrom = formatINR(pkgPerSession(LARGEST, active));
   const faqs = vegFaqs(perSessionFrom, packageFrom);
 
-  const lede = `Coach Himanshu, a NASM-certified coach, trains vegetarians live on video, one-on-one, with a high-protein vegetarian diet plan built from Indian food and whatever your local supermarket sells. A day of paneer, dal, rajma, chana, soya and curd reaches about ${DAY_PROTEIN} g of protein with no eggs and no powder. Live 1:1 packages start at ${packageFrom}, in India or anywhere in the world.`;
+  const lede = `Coach Himanshu, a NASM-certified coach, trains vegetarians live on video, one-on-one, with a high-protein vegetarian diet plan built from Indian food and whatever your local supermarket sells. A day of paneer, dal, rajma, chana, soya and curd reaches about ${DAY_PROTEIN} g of protein with no eggs and no powder. Jain plans (no onion, garlic or root vegetables) too. Live 1:1 packages start at ${packageFrom}, in India or anywhere in the world.`;
 
   const schema = [
     {
@@ -70,7 +74,7 @@ export default function VegetarianPersonalTrainerPage() {
       name: 'Vegetarian Live 1:1 Online Personal Training',
       serviceType: 'Online Personal Training',
       url: VEG_URL,
-      description: 'Live 1-on-1 online personal training with real-time form correction and a high-protein vegetarian, eggetarian or vegan diet plan, for clients in India and abroad.',
+      description: 'Live 1-on-1 online personal training with real-time form correction and a high-protein vegetarian, Jain, eggetarian or vegan diet plan, for clients in India and abroad.',
       areaServed: { '@type': 'Place', name: 'Worldwide' },
       availableLanguage: ['English', 'Hindi'],
       provider: { '@type': 'Person', '@id': 'https://coachhimanshu.com/#coach', name: 'Coach Himanshu', url: 'https://coachhimanshu.com/about' },
@@ -124,7 +128,7 @@ export default function VegetarianPersonalTrainerPage() {
             <span>/</span>
             <Link href="/online-personal-trainer" className="hover:text-brand-blue transition-colors">Online Personal Trainer</Link>
             <span>/</span>
-            <span className="text-brand-gold">Vegetarian</span>
+            <span className="text-brand-gold">Vegetarian &amp; Jain</span>
           </nav>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
             A personal trainer for{' '}
@@ -139,7 +143,7 @@ export default function VegetarianPersonalTrainerPage() {
               Chat on WhatsApp
             </a>
           </div>
-          <p className="text-sm text-gray-500">Vegetarian · Eggetarian · Vegan · 60-minute live sessions · Worldwide</p>
+          <p className="text-sm text-gray-500">Vegetarian · Jain · Eggetarian · Vegan · 60-minute live sessions · Worldwide</p>
         </div>
       </section>
 
@@ -236,6 +240,24 @@ export default function VegetarianPersonalTrainerPage() {
           <p className="text-center text-sm text-gray-500 mt-6">
             Full-day plans by calorie target: <Link href="/diet-plans" className="text-brand-blue hover:text-brand-gold underline">Indian vegetarian diet plans</Link>
           </p>
+        </div>
+      </section>
+
+      {/* Jain */}
+      <section id="jain" className="py-14 md:py-20">
+        <div className="max-w-4xl mx-auto px-4">
+          <h2 className="text-2xl md:text-3xl font-bold text-white text-center mb-3">Jain diet plan with personal training</h2>
+          <p className="text-gray-400 text-center mb-8 max-w-3xl mx-auto">
+            High protein without onion, garlic or root vegetables, planned around your family&apos;s rules.
+          </p>
+          <ul className="space-y-3 text-gray-300 max-w-3xl mx-auto">
+            {JAIN_POINTS.map((item) => (
+              <li key={item} className="flex gap-2">
+                <span className="text-brand-blue flex-shrink-0">&#10003;</span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
