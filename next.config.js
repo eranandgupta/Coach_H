@@ -4,6 +4,10 @@ const withPWA = require('next-pwa')({
   register: false,
   skipWaiting: true,
   clientsClaim: true,
+  // next-pwa otherwise caches the start URL (/dashboard) NetworkFirst under 'start-url',
+  // ahead of every runtimeCaching rule: an old build's dashboard served on a slow
+  // connection is exactly the stale-page crash the NetworkOnly page rule below prevents.
+  cacheStartUrl: false,
   disable: process.env.NODE_ENV === 'development',
   buildExcludes: [
     /middleware-manifest\.json$/,
@@ -177,6 +181,18 @@ const withPWA = require('next-pwa')({
       handler: 'NetworkOnly',
       method: 'GET',
       options: {}, // next-pwa reads options.* on every entry when fallbacks are on
+    },
+    {
+      // Pages and React Server Component payloads always come from the network. A copy
+      // cached by an older build points at JS chunks the new build no longer serves, which
+      // crashed the installed app with "Application error: a client-side exception" after
+      // a deploy on slow connections. Offline, documents still fall back to /offline.html.
+      urlPattern: ({ request, url, sameOrigin }) =>
+        sameOrigin &&
+        !url.pathname.startsWith('/api/') &&
+        (request.mode === 'navigate' || request.headers.get('RSC') === '1' || url.searchParams.has('_rsc')),
+      handler: 'NetworkOnly',
+      options: {},
     },
     {
       // Same-origin only. A bare /.*/ also captured every third-party request
