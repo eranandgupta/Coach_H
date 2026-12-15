@@ -188,7 +188,7 @@ export default function OnlinePersonalTrainerCostPage() {
             </table>
           </div>
           <p className="text-center text-sm text-gray-500 mt-4">
-            Couple column: the {COUPLE_LARGEST.sessions}-session couple package, two people training together on one call.
+            Couple column: the {COUPLE_LARGEST.sessions}-session couple package, two people training together on one call (<Link href="/couples-personal-trainer" className="text-brand-blue hover:text-brand-gold underline">how couple training works</Link>).
             Living somewhere else? The price is the same: {formatINR(pkgPrice(SMALLEST, active))} for {SMALLEST.sessions} sessions.
           </p>
         </div>

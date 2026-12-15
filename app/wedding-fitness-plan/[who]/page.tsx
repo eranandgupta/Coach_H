@@ -163,6 +163,12 @@ export default function WeddingAudiencePage({ params }: { params: { who: string 
             {' · '}
             <Link href="/online-personal-trainer" className="text-brand-blue hover:underline">Live 1:1 training</Link>
             {' · '}
+            {a.slug === 'couple' && (
+              <>
+                <Link href="/couples-personal-trainer" className="text-brand-blue hover:underline">Live 1:1 couple training</Link>
+                {' · '}
+              </>
+            )}
             <Link href="/diet-plans" className="text-brand-blue hover:underline">Indian diet plans</Link>
           </p>
         </div>

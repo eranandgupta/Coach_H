@@ -254,7 +254,7 @@ export default function NewYearPersonalTrainerPage() {
           <h2 className="text-2xl md:text-3xl font-bold text-white text-center mb-3">Live 1:1 packages</h2>
           <p className="text-gray-400 text-center mb-8">{offerLine ?? 'Every package includes a personalised Indian diet plan and WhatsApp support.'}</p>
           <PackageTable rows={SOLO} active={active} caption="Live 1:1 personal training packages and prices" />
-          <h3 className="text-lg font-semibold text-white mt-10 mb-4 text-center">Training together? Couple packages</h3>
+          <h3 className="text-lg font-semibold text-white mt-10 mb-4 text-center">Training together? <Link href="/couples-personal-trainer" className="text-brand-blue hover:text-brand-gold underline">Couple packages</Link></h3>
           <PackageTable rows={COUPLE} active={active} caption="Live 1:1 couple training packages and prices" />
           <p className="text-center text-sm text-gray-500 mt-6">
             Full details: <Link href="/online-personal-trainer" className="text-brand-blue hover:text-brand-gold underline">live 1:1 personal training</Link> ·{' '}
