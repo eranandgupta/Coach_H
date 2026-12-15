@@ -572,6 +572,7 @@ export default function ClientDashboard() {
   const planName = subscription?.subscription?.plan?.name || '';
   const isLiveSessionPlan = planName === 'She Strong Program' || planName === 'Active Parents Program';
   const isEliteOneOnOnePlan = planName.startsWith('Elite 1:1');
+  const showWorkoutCard = !isEliteOneOnOnePlan || workouts.length > 0;
   const planDuration = subscription?.subscription?.plan?.duration || 0;
   const maxPauseDays = getMaxPauseDays(planDuration, planName);
   const isPaused = subscription?.subscription?.status === 'paused';
@@ -1067,9 +1068,10 @@ export default function ClientDashboard() {
         </div>
 
         {showPlans && (
-          <div id="section-workout" className={`scroll-mt-24 grid grid-cols-1 ${isEliteOneOnOnePlan ? '' : 'lg:grid-cols-2'} gap-4 md:gap-6 mb-5 md:mb-8 items-start`}>
-            {/* Elite 1:1 clients train in live sessions, so they have no workout card. */}
-            {!isEliteOneOnOnePlan && (
+          <div id="section-workout" className={`scroll-mt-24 grid grid-cols-1 ${showWorkoutCard ? 'lg:grid-cols-2' : ''} gap-4 md:gap-6 mb-5 md:mb-8 items-start`}>
+            {/* Elite 1:1 clients mostly train in live sessions, so their workout card shows only
+                once the coach or a trainer has actually assigned them a workout plan. */}
+            {showWorkoutCard && (
               <CurrentPlanCard
                 tourId="workout"
                 title="Current Workout"
