@@ -86,7 +86,7 @@ export default function ViewDietModal({ isOpen, onClose, diet, userEmail, isElit
                   <div className="flex flex-wrap items-center gap-4 text-sm">
                     <div className="flex items-center gap-2 text-gray-400">
                       <Calendar className="w-4 h-4" />
-                      <span>{isElitePlan ? `Session ${diet.weekNumber}` : `Week ${diet.weekNumber}`}</span>
+                      <span>{`Week ${diet.weekNumber}`}</span>
                     </div>
                     {diet.targetCalories && (
                       <div className="flex items-center gap-2 text-orange-400">

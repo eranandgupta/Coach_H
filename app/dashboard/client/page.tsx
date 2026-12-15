@@ -1129,7 +1129,7 @@ export default function ClientDashboard() {
               onSelectPlan={setSelectedDietIndex}
               itemsOf={mealsOf}
               itemNoun="Meals"
-              meta={(d: any) => `${isEliteOneOnOnePlan ? `Session ${d.weekNumber}` : `Week ${d.weekNumber}`}${d.targetCalories ? ` · ${d.targetCalories} cal/day` : ''}`}
+              meta={(d: any) => `Week ${d.weekNumber} · ${getDaysRemaining(d.endDate)} days left${d.targetCalories ? ` · ${d.targetCalories} cal/day` : ''}`}
               renderItem={(meal: any) => (
                 <>
                   <div className="min-w-0">

@@ -3,7 +3,6 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Plus, Trash2, Dumbbell, Calendar, User, Film, Play, Check, ChevronUp, ChevronDown, LayoutTemplate, Save } from 'lucide-react';
-import { isElitePlan } from '@/lib/planUtils';
 import { toDateInputValue } from '@/lib/dateUtils';
 import VideoPickerModal from '@/components/modals/VideoPickerModal';
 import { VIDEO_CATEGORIES, ScreenPalVideo } from '@/lib/screenpal';
@@ -39,6 +38,21 @@ export default function CreateWorkoutModal({ isOpen, onClose, onSuccess, workout
   const [weekNumber, setWeekNumber] = useState('1');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
+  // How many weeks the plan runs: sets the end date from the start date (the end date can still be edited).
+  const [weeks, setWeeks] = useState('1');
+  const endFor = (start: string, w: string) => {
+    const n = Math.max(1, parseInt(w) || 1);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) return '';
+    const d = new Date(`${start}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + n * 7 - 1);
+    return d.toISOString().slice(0, 10);
+  };
+  const weeksBetween = (start: string, end: string) => {
+    const days = (new Date(`${end}T00:00:00Z`).getTime() - new Date(`${start}T00:00:00Z`).getTime()) / 864e5 + 1;
+    return String(Math.max(1, Math.round(days / 7) || 1));
+  };
+  const changeStart = (v: string) => { setStartDate(v); const e = endFor(v, weeks); if (e) setEndDate(e); };
+  const changeWeeks = (v: string) => { setWeeks(v); const e = endFor(startDate, v); if (e) setEndDate(e); };
   const [notes, setNotes] = useState('');
   // Template mode: share toggle. Plan mode: "Load from template" + "Save as template".
   const [isShared, setIsShared] = useState(false);
@@ -99,33 +113,16 @@ export default function CreateWorkoutModal({ isOpen, onClose, onSuccess, workout
   };
 
   const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-  const selectedClient = clients.find(c => c.id.toString() === clientId);
-  const selectedClientIsElite = isElitePlan(selectedClient?.subscriptions?.[0]?.plan?.name || '');
 
-  // Auto-increment week/session number when client is selected (only for new workouts)
+  // Auto-increment week number when client is selected (only for new workouts)
   useEffect(() => {
     if (!clientId || workout) return;
-    const client = clients.find(c => c.id.toString() === clientId);
-    const isElite = isElitePlan(client?.subscriptions?.[0]?.plan?.name || '');
-
     const fetchNextNumber = async () => {
       try {
         const token = localStorage.getItem('token');
 
-        if (isElite && client?.subscriptions?.[0]?.id) {
-          // For Elite clients: next session = completed sessions + 1
-          const res = await fetch(`/api/sessions?subscriptionId=${client.subscriptions[0].id}`, {
-            headers: { Authorization: `Bearer ${token}` },
-          });
-          if (res.ok) {
-            const data = await res.json();
-            const completedCount = (data.sessions || []).length;
-            setWeekNumber((completedCount + 1).toString());
-            return;
-          }
-        }
 
-        // For regular clients: next week = max week + 1
+        // Next week = this client's highest week + 1 (1:1 clients too: the trainer sets the weeks)
         const res = await fetch('/api/workouts', {
           headers: { Authorization: `Bearer ${token}` },
         });
@@ -233,6 +230,7 @@ export default function CreateWorkoutModal({ isOpen, onClose, onSuccess, workout
         setWeekNumber(workout.weekNumber?.toString() || '1');
         setStartDate(toDateInputValue(workout.startDate));
         setEndDate(toDateInputValue(workout.endDate));
+        setWeeks(weeksBetween(toDateInputValue(workout.startDate), toDateInputValue(workout.endDate)));
         setNotes(workout.notes || '');
 
         if (workout.exercises && workout.exercises.length > 0) {
@@ -273,6 +271,7 @@ export default function CreateWorkoutModal({ isOpen, onClose, onSuccess, workout
 
         setStartDate(weekStart.toISOString().split('T')[0]);
         setEndDate(weekEnd.toISOString().split('T')[0]);
+        setWeeks('1');
       }
     }
   }, [isOpen, workout, isTemplateMode]);
@@ -620,10 +619,10 @@ export default function CreateWorkoutModal({ isOpen, onClose, onSuccess, workout
                     </span>
                   </label>
                 ) : (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                   <div>
                     <label className="block text-gray-300 text-sm font-medium mb-2">
-                      {selectedClientIsElite ? 'Session Number' : 'Week Number'} *
+                      Week Number *
                     </label>
                     <input
                       type="number"
@@ -637,12 +636,27 @@ export default function CreateWorkoutModal({ isOpen, onClose, onSuccess, workout
 
                   <div>
                     <label className="block text-gray-300 text-sm font-medium mb-2">
+                      Number of Weeks *
+                    </label>
+                    <input
+                      type="number"
+                      value={weeks}
+                      onChange={(e) => changeWeeks(e.target.value)}
+                      className="w-full bg-brand-navy/50 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-brand-blue"
+                      min="1"
+                      max="52"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-gray-300 text-sm font-medium mb-2">
                       Start Date *
                     </label>
                     <input
                       type="date"
                       value={startDate}
-                      onChange={(e) => setStartDate(e.target.value)}
+                      onChange={(e) => changeStart(e.target.value)}
                       className="w-full bg-brand-navy/50 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-brand-blue"
                       required
                     />
