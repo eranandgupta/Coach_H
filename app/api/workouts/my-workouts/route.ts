@@ -34,8 +34,14 @@ async function handler(request: NextRequest, context: any) {
     });
 
     // Separate current and past workout plans
-    const currentWorkouts = workouts.filter((w) => w.endDate >= now);
-    const pastWorkouts = workouts.filter((w) => w.endDate < now);
+    // End dates are calendar days (the form's date input is saved as midnight UTC), so a
+    // plan stays current through its whole last day wherever the client lives (the day is
+    // over everywhere only once it has ended at UTC-12). Comparing the raw timestamp hid a
+    // plan from 05:30 IST on its last day, and hid a plan that starts and ends today at once.
+    const lastOpenDay = new Date(now.getTime() - 12 * 3600e3).toISOString().slice(0, 10);
+    const isCurrent = (end: Date) => end.toISOString().slice(0, 10) >= lastOpenDay;
+    const currentWorkouts = workouts.filter((w) => isCurrent(w.endDate));
+    const pastWorkouts = workouts.filter((w) => !isCurrent(w.endDate));
 
     return NextResponse.json(
       {
