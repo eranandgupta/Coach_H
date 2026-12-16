@@ -296,7 +296,11 @@ export default function ClientDetailModal({
 
       if (response.ok) {
         setCredentialsSent(true);
-        appAlert(`Success! New credentials sent to ${client.email}`);
+        appAlert(
+          `${data.emailSent ? `Email sent to ${client.email}.` : `Email could NOT be sent to ${client.email}.`}\n\n` +
+          `If it does not arrive (ask them to check Spam), send this on WhatsApp:\n\n` +
+          `Login: ${data.email}\nPassword: ${data.password}\nhttps://coachhimanshu.com`
+        );
 
         // Reset success state after 3 seconds
         setTimeout(() => setCredentialsSent(false), 3000);

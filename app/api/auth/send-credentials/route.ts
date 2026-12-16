@@ -77,16 +77,28 @@ export async function POST(request: NextRequest) {
       data: { password: hashedPassword },
     });
 
-    // Send email with new credentials
-    await sendCredentialsEmail({
-      clientName: client.name || 'Client',
-      clientEmail: client.email,
-      password: tempPassword,
-    });
+    // Send email with new credentials. The password is also returned to the coach (who just
+    // reset it), so it can be shared on WhatsApp when the email lands in spam or never arrives.
+    let emailSent = true;
+    try {
+      await sendCredentialsEmail({
+        clientName: client.name || 'Client',
+        clientEmail: client.email,
+        password: tempPassword,
+      });
+    } catch (emailError) {
+      emailSent = false;
+      console.error('send-credentials: email failed:', emailError);
+    }
 
     return NextResponse.json({
       success: true,
-      message: `New credentials sent successfully to ${client.email}. The client's password has been reset.`,
+      emailSent,
+      email: client.email,
+      password: tempPassword,
+      message: emailSent
+        ? `New credentials sent to ${client.email}. The client's password has been reset.`
+        : `The password was reset, but the email to ${client.email} could not be sent. Share the login below with the client directly.`,
     });
   } catch (error) {
     console.error('Error sending credentials:', error);
