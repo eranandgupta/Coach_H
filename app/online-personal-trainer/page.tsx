@@ -566,6 +566,7 @@ export default function OnlinePersonalTrainerPage() {
             <Link href="/online-personal-trainer-cost" className="hover:text-brand-blue transition-colors">Price by Country</Link>
             <Link href="/vegetarian-personal-trainer" className="hover:text-brand-blue transition-colors">For Vegetarians</Link>
             <Link href="/couples-personal-trainer" className="hover:text-brand-blue transition-colors">For Couples</Link>
+            <Link href="/online-personal-training-first-session" className="hover:text-brand-blue transition-colors">Your First Session</Link>
             <Link href="/about" className="hover:text-brand-blue transition-colors">About Coach Himanshu</Link>
             <Link href="/blog" className="hover:text-brand-blue transition-colors">Fitness Blog</Link>
           </div>

@@ -17,6 +17,7 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
       { href: '/online-personal-trainer-cost', label: 'Trainer Cost Worldwide' },
       { href: '/vegetarian-personal-trainer', label: 'Vegetarian & Jain Trainer' },
       { href: '/couples-personal-trainer', label: 'Couples Trainer' },
+      { href: '/online-personal-training-first-session', label: 'Your First Session' },
       { href: '/wedding-fitness-plan', label: 'Wedding Fitness Plan' },
       { href: '/fitness-coaching-for/women', label: 'Coaching for Women' },
       { href: '/fitness-coaching-for/men', label: 'Coaching for Men' },
