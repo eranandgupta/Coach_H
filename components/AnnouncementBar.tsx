@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, ReactNode } from 'react';
+import { getActiveSale } from '@/lib/pricing';
 import {
   Sparkles, Youtube, Instagram, Gift, Tag, Flame, Bell,
   Heart, Star, Zap, Trophy, Megaphone, MessageCircle,
@@ -55,9 +56,22 @@ const iconColorMap: Record<string, string> = {
 export default function AnnouncementBar() {
   const [promoMessages, setPromoMessages] = useState<{ icon: ReactNode; text: ReactNode }[]>([]);
   const [dbMessages, setDbMessages] = useState<{ icon: ReactNode; text: ReactNode }[]>([]);
+  const [saleMessages, setSaleMessages] = useState<{ icon: ReactNode; text: ReactNode }[]>([]);
   const [speed, setSpeed] = useState(40);
 
   useEffect(() => {
+    if (getActiveSale()?.theme === 'anniversary') {
+      setSaleMessages([
+        {
+          icon: <Gift className="w-3 h-3 text-brand-gold" />,
+          text: (
+            <a href="/#sale" className="hover:underline">
+              Anniversary Fitness Fest: <span className="font-bold text-brand-gold">up to 25% off every plan</span> until 5 January, plus an extra reward for existing clients
+            </a>
+          ),
+        },
+      ]);
+    }
     // Fetch promo codes
     fetch('/api/promo-codes/active')
       .then((res) => res.json())
@@ -117,7 +131,7 @@ export default function AnnouncementBar() {
       .catch(() => {});
   }, []);
 
-  const messages = [...promoMessages, ...dbMessages];
+  const messages = [...saleMessages, ...promoMessages, ...dbMessages];
 
   if (messages.length === 0) return null;
 

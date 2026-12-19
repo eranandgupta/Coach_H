@@ -1,4 +1,5 @@
 import { prisma } from './prisma';
+import { salesAnywhere } from './pricing';
 
 export type PromoEvaluation =
   | {
@@ -68,6 +69,15 @@ export async function evaluatePromoCode(params: {
   userId?: number | null;
 }): Promise<PromoEvaluation> {
   const { code, cartTotal, planName, userId } = params;
+
+  const exclusive = salesAnywhere().find((s) => s.noCoupons);
+  if (exclusive) {
+    return {
+      ok: false,
+      error: `Coupons can't be combined with the sale price. Codes work again after ${exclusive.endDate ?? 'the sale'}.`,
+      status: 400,
+    };
+  }
 
   const promoCode = await findPromoCode(code);
 

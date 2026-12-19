@@ -6,6 +6,7 @@ import { X, Check, Loader2, RefreshCw, ShieldCheck } from 'lucide-react';
 import { loadCashfreeSdk, openCashfreeCheckout } from '@/lib/cashfreeCheckout';
 import { TERMS_VERSION } from '@/lib/legal';
 import { applyPercent, formatINR, getSalePercent } from '@/lib/pricing';
+import { useLoyaltyPrices } from '@/hooks/useLoyaltyPrices';
 
 interface RenewUser {
   name?: string;
@@ -35,6 +36,7 @@ export default function RenewModal({ isOpen, onClose, user, onRenewed }: RenewMo
   const [processing, setProcessing] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState('');
+  const loyaltyPrices = useLoyaltyPrices(isOpen);
 
   // Preload Cashfree checkout so the popup opens instantly.
   useEffect(() => {
@@ -75,7 +77,14 @@ export default function RenewModal({ isOpen, onClose, user, onRenewed }: RenewMo
   const fullPriceOf = (p: PlanOption) => Number(p.price) || 0;
   // Same sale % the homepage shows (lib/pricing.ts); create-order accepts it as the floor.
   const salePercentOf = (p: PlanOption) => getSalePercent(p.name, p.duration);
-  const priceOf = (p: PlanOption) => applyPercent(fullPriceOf(p), salePercentOf(p));
+  // The client's own loyalty price (checked again by create-order) beats the sale price.
+  const priceOf = (p: PlanOption) => loyaltyPrices[p.name] ?? applyPercent(fullPriceOf(p), salePercentOf(p));
+  const offOf = (p: PlanOption) => {
+    const full = fullPriceOf(p);
+    return full ? Math.round((1 - priceOf(p) / full) * 100) : 0;
+  };
+  const hasLoyalty = Object.keys(loyaltyPrices).length > 0;
+  const orderedPlans = [...plans].sort((a, b) => Number(b.name in loyaltyPrices) - Number(a.name in loyaltyPrices));
 
   const handlePay = async () => {
     if (!selectedPlan || !user?.email) return;
@@ -84,7 +93,10 @@ export default function RenewModal({ isOpen, onClose, user, onRenewed }: RenewMo
     try {
       const orderRes = await fetch('/api/payment/create-order', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${localStorage.getItem('token') ?? ''}`,
+        },
         body: JSON.stringify({
           amount: priceOf(selectedPlan),
           planId: selectedPlan.id,
@@ -96,7 +108,10 @@ export default function RenewModal({ isOpen, onClose, user, onRenewed }: RenewMo
           termsVersion: TERMS_VERSION,
         }),
       });
-      if (!orderRes.ok) throw new Error('Failed to start payment. Please try again.');
+      if (!orderRes.ok) {
+        const errData = await orderRes.json().catch(() => ({}));
+        throw new Error(errData.error || 'Failed to start payment. Please try again.');
+      }
       const orderData = await orderRes.json();
 
       const result = await openCashfreeCheckout(orderData.paymentSessionId, orderData.mode);
@@ -203,7 +218,10 @@ export default function RenewModal({ isOpen, onClose, user, onRenewed }: RenewMo
             ) : (
               <div className="p-5">
                 <p className="text-sm text-gray-400 mb-4">
-                  Pick a plan to reactivate your coaching. Your new plan starts today.
+                  {hasLoyalty
+                    ? 'Your loyalty prices are ready: an extra reward on top of the sale for training with us before.'
+                    : 'Pick a plan to continue your coaching.'}{' '}
+                  If you still have days left, you won&apos;t lose them.
                 </p>
 
                 {loadingPlans ? (
@@ -212,9 +230,9 @@ export default function RenewModal({ isOpen, onClose, user, onRenewed }: RenewMo
                   </div>
                 ) : (
                   <div className="space-y-2 mb-5">
-                    {plans.map((p) => {
+                    {orderedPlans.map((p) => {
                       const active = p.id === selectedId;
-                      const off = salePercentOf(p);
+                      const off = offOf(p);
                       return (
                         <button
                           key={p.id}
@@ -235,13 +253,18 @@ export default function RenewModal({ isOpen, onClose, user, onRenewed }: RenewMo
                             >
                               {active && <Check size={11} className="text-white" />}
                             </span>
-                            <span className="text-sm font-medium text-white">{p.name}</span>
+                            <span className="text-sm font-medium text-white">
+                              {p.name}
+                              {p.name in loyaltyPrices && (
+                                <span className="block text-[11px] font-semibold text-brand-gold">Your loyalty price</span>
+                              )}
+                            </span>
                           </span>
                           <span className="flex flex-col items-end flex-shrink-0 ml-3">
                             {off > 0 && (
                               <span className="flex items-center gap-1.5 text-[11px]">
                                 <span className="text-gray-500 line-through">{formatINR(fullPriceOf(p))}</span>
-                                <span className="font-semibold text-green-400">{Math.round(off)}% OFF</span>
+                                <span className="font-semibold text-green-400">{off}% OFF</span>
                               </span>
                             )}
                             <span className="text-brand-gold font-bold">{formatINR(priceOf(p))}</span>

@@ -2,30 +2,26 @@
 // training. Targets "personal trainer new year resolution", "new year personal
 // training", "online personal trainer january", "gift personal training sessions".
 //
-// Every price comes from lib/pricing.ts (PLAN_PRICES + the 'elite' sale's salePrices,
-// which switches itself on from its startsOn date). Sessions-per-week is computed
+// Every price comes from lib/pricing.ts (PLAN_PRICES + whichever sale is running). Sessions-per-week is computed
 // from the package's sessions and durationDays. Research figures are reused from
 // lib/newYearFitness.ts so the two pages can never disagree.
 
 import { COUNTRIES, localPrice } from '@/lib/countries';
-import { PER_SESSION_PRICES, PLAN_PRICES, SALES, formatINR, type PlanName } from '@/lib/pricing';
+import { PER_SESSION_PRICES, PLAN_PRICES, formatINR, getSaleIST, type PlanName } from '@/lib/pricing';
 import { YEAR } from '@/lib/newYearFitness';
 
 export const NYPT_URL = 'https://coachhimanshu.com/new-year-personal-trainer';
 export const NYPT_UPDATED = '2026-12-12';
 
-const OFFER = SALES.find((s) => s.theme === 'elite');
-export const OFFER_STARTS = OFFER?.startsOn ?? null; // e.g. '2026-12-22'
-export const OFFER_STARTS_LABEL = OFFER_STARTS
-  ? new Date(`${OFFER_STARTS}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })
-  : null;
+/** The sale covering live 1:1 packages today, by the India date (Anniversary Fest, then the standing offer). */
+const currentOffer = () => {
+  const sale = getSaleIST();
+  return sale?.salePrices?.['Elite 1:1 - 3 Months (36 Sessions)'] ? sale : null;
+};
 
-/** Is the live 1:1 offer on today, by the India date? (Page revalidates hourly.) */
-export function offerActiveIST(now = new Date()): boolean {
-  if (!OFFER?.alwaysOn || !OFFER.salePrices) return false;
-  if (!OFFER_STARTS) return true;
-  const ist = new Date(now.getTime() + 5.5 * 3600e3).toISOString().slice(0, 10);
-  return ist >= OFFER_STARTS;
+/** Is a live 1:1 offer on today, by the India date? (Page revalidates hourly.) */
+export function offerActiveIST(): boolean {
+  return !!currentOffer();
 }
 
 export interface PackageRow {
@@ -45,7 +41,6 @@ export const PACKAGES: PackageRow[] = (Object.keys(PLAN_PRICES) as PlanName[])
   .map((key) => {
     const sessions = Number(key.match(/(\d+) Sessions/)![1]);
     const { price, durationDays } = PLAN_PRICES[key];
-    const offerPrice = (OFFER?.salePrices?.[key] as number | undefined) ?? null;
     return {
       key,
       sessions,
@@ -53,9 +48,14 @@ export const PACKAGES: PackageRow[] = (Object.keys(PLAN_PRICES) as PlanName[])
       durationLabel: durationDays <= 31 ? '1 month' : '3 months',
       perWeek: Math.round(sessions / (durationDays / 7)),
       price,
-      offerPrice,
+      // Getters: the running offer changes by date while the server process stays up.
+      get offerPrice() {
+        return currentOffer()?.salePrices?.[key] ?? null;
+      },
       perSession: PER_SESSION_PRICES[key] ?? Math.round(price / sessions),
-      offerPerSession: offerPrice ? Math.round(offerPrice / sessions) : null,
+      get offerPerSession() {
+        return this.offerPrice ? Math.round(this.offerPrice / sessions) : null;
+      },
     };
   });
 
@@ -110,14 +110,10 @@ export function nyptFaqs(active: boolean) {
   const qPrice = active && q.offerPrice ? q.offerPrice : q.price;
   const qPer = active && q.offerPerSession ? q.offerPerSession : q.perSession;
   const twelve = SOLO.find((p) => p.sessions === 12)!;
-  const offerNote =
-    !active && q.offerPrice && OFFER_STARTS_LABEL
-      ? ` From ${OFFER_STARTS_LABEL} the live 1:1 offer brings it down to ${formatINR(q.offerPrice)}.`
-      : '';
   return [
     {
       question: `How much does a personal trainer cost for a New Year ${YEAR} resolution?`,
-      answer: `With Coach Himanshu, a full January–March block of live 1:1 training is the 36-session package: ${formatINR(qPrice)} for 36 sixty-minute video sessions over 3 months, about ${formatINR(qPer)} a session.${offerNote} A one-month start is ${formatINR(active && twelve.offerPrice ? twelve.offerPrice : twelve.price)} for 12 sessions. Every package includes a personalised Indian diet plan and WhatsApp support.`,
+      answer: `With Coach Himanshu, a full January–March block of live 1:1 training is the 36-session package: ${formatINR(qPrice)} for 36 sixty-minute video sessions over 3 months, about ${formatINR(qPer)} a session. A one-month start is ${formatINR(active && twelve.offerPrice ? twelve.offerPrice : twelve.price)} for 12 sessions. Every package includes a personalised Indian diet plan and WhatsApp support.`,
     },
     {
       question: 'How many personal training sessions a week do I need?',

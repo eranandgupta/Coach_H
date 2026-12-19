@@ -79,7 +79,22 @@ export interface PlanTable {
   coupleMonths?: Partial<Record<1 | 3 | 6 | 12, number>>;
 }
 
-export type SaleTheme = 'environment' | 'yoga' | 'health' | 'independence' | 'festive' | 'elite';
+export type SaleTheme = 'environment' | 'yoga' | 'health' | 'independence' | 'festive' | 'elite' | 'anniversary';
+
+export interface LoyaltyRule {
+  /** Plan being bought. */
+  to: PlanName;
+  /** Client's latest earlier plan in the same family must be one of these. */
+  from: PlanName[];
+  /** Exact price (INR); replaces the sale price. */
+  price: number;
+}
+
+export interface LoyaltyOffer {
+  /** Only plans bought before this IST date (YYYY-MM-DD) count. */
+  boughtBefore: string;
+  rules: LoyaltyRule[];
+}
 
 export interface SaleDefinition {
   theme: SaleTheme;
@@ -92,6 +107,8 @@ export interface SaleDefinition {
   alwaysOn?: boolean;
   /** First day (YYYY-MM-DD, local date) the sale may run; nothing before it. */
   startsOn?: string;
+  /** Last day (YYYY-MM-DD, local date) the sale may run, so dated windows don't repeat next year. */
+  endsOn?: string;
   title: string;
   subtitle: string;
   /** Shown as "Sale ends …". Omit for an always-on offer. */
@@ -114,6 +131,10 @@ export interface SaleDefinition {
   bonusDays?: PlanTable;
   /** Coupon-only (spin wheel) sale: no automatic discount. */
   couponOnly?: boolean;
+  /** One offer per purchase: promo codes are refused while this sale runs. */
+  noCoupons?: boolean;
+  /** Extra reward for existing clients (checked server-side in lib/loyalty.ts). */
+  loyalty?: LoyaltyOffer;
   /** Awareness days shown on the banner (July). */
   healthDays?: { date: number; name: string }[];
 }
@@ -150,7 +171,94 @@ const ELITE_OFFER_PRICES = {
   'Elite 1:1 Couple - 3 Months (72 Sessions)': 54999,
 } satisfies Partial<Record<PlanName, number>>;
 
+/** Anniversary Fitness Fest (20 Dec 2026 – 5 Jan 2027): the owner's published sale prices. */
+const ANNIVERSARY_PRICES = {
+  'Kickstart Plan': 1349,
+  'Consistency Plan': 2974,
+  'Strength Plan': 4799,
+  'Mastery Plan': 8999,
+  'Home Workout': 2549,
+  'Rehabilitation Plan': 3824,
+  'Couple Strength': 7999,
+  'Couple Mastery': 14999,
+  'Couple Home Workout Plan': 4249,
+  'Couple Rehabilitation Plan': 5949,
+  'Elite 1:1 - 1 Month (12 Sessions)': 10199,
+  'Elite 1:1 - 1 Month (24 Sessions)': 16999,
+  'Elite 1:1 - 3 Months (36 Sessions)': 21749,
+  'Elite 1:1 - 3 Months (72 Sessions)': 33749,
+  'Elite 1:1 Couple - 1 Month (12 Sessions)': 16999,
+  'Elite 1:1 Couple - 1 Month (24 Sessions)': 25499,
+  'Elite 1:1 Couple - 3 Months (36 Sessions)': 31499,
+  'Elite 1:1 Couple - 3 Months (72 Sessions)': 48749,
+} satisfies Record<PlanName, number>;
+
+const LIVE_SOLO: PlanName[] = [
+  'Elite 1:1 - 1 Month (12 Sessions)',
+  'Elite 1:1 - 1 Month (24 Sessions)',
+  'Elite 1:1 - 3 Months (36 Sessions)',
+  'Elite 1:1 - 3 Months (72 Sessions)',
+];
+const LIVE_COUPLE: PlanName[] = [
+  'Elite 1:1 Couple - 1 Month (12 Sessions)',
+  'Elite 1:1 Couple - 1 Month (24 Sessions)',
+  'Elite 1:1 Couple - 3 Months (36 Sessions)',
+  'Elite 1:1 Couple - 3 Months (72 Sessions)',
+];
+
+/** Owner's published loyalty prices. Routes not listed here get the normal sale price. */
+const ANNIVERSARY_LOYALTY: LoyaltyOffer = {
+  boughtBefore: '2026-12-20',
+  rules: [
+    // Gym upgrades
+    { to: 'Consistency Plan', from: ['Kickstart Plan'], price: 2825 },
+    { to: 'Strength Plan', from: ['Consistency Plan'], price: 4319 },
+    { to: 'Mastery Plan', from: ['Strength Plan'], price: 7649 },
+    { to: 'Couple Mastery', from: ['Couple Strength'], price: 12749 },
+    // Gym renewals (same length)
+    { to: 'Consistency Plan', from: ['Consistency Plan'], price: 2825 },
+    { to: 'Strength Plan', from: ['Strength Plan'], price: 4559 },
+    { to: 'Couple Strength', from: ['Couple Strength'], price: 7599 },
+    { to: 'Mastery Plan', from: ['Mastery Plan'], price: 8549 },
+    { to: 'Couple Mastery', from: ['Couple Mastery'], price: 14249 },
+    // Home & rehab renewals
+    { to: 'Home Workout', from: ['Home Workout'], price: 2422 },
+    { to: 'Couple Home Workout Plan', from: ['Couple Home Workout Plan'], price: 4037 },
+    { to: 'Rehabilitation Plan', from: ['Rehabilitation Plan'], price: 3633 },
+    { to: 'Couple Rehabilitation Plan', from: ['Couple Rehabilitation Plan'], price: 5652 },
+    // Live 1:1: one month to 36/72, or renewing 36/72
+    { to: 'Elite 1:1 - 3 Months (36 Sessions)', from: LIVE_SOLO, price: 19574 },
+    { to: 'Elite 1:1 - 3 Months (72 Sessions)', from: LIVE_SOLO, price: 30374 },
+    { to: 'Elite 1:1 Couple - 3 Months (36 Sessions)', from: LIVE_COUPLE, price: 28349 },
+    { to: 'Elite 1:1 Couple - 3 Months (72 Sessions)', from: LIVE_COUPLE, price: 43874 },
+  ],
+};
+
 export const SALES: SaleDefinition[] = [
+  {
+    theme: 'anniversary',
+    windows: [
+      { month: 12, from: 20, to: 31 },
+      { month: 1, from: 1, to: 5 },
+    ],
+    startsOn: '2026-12-20',
+    endsOn: '2027-01-05',
+    title: 'THE ANNIVERSARY FITNESS FEST',
+    subtitle: 'Valid 20 Dec - 5 Jan',
+    endDate: 'January 5, 2027',
+    description: 'Our birthday. Your gift. Every plan is on sale, and clients who have trained with us before get an extra reward.',
+    offers: [
+      { label: '1 month', off: '10% OFF' },
+      { label: '3 months', off: '15% OFF' },
+      { label: '6 months', off: '20% OFF' },
+      { label: '12 months', off: '25% OFF' },
+      { label: '12 & 24 sessions', off: '15% OFF' },
+      { label: '36 & 72 sessions', off: '25% OFF' },
+    ],
+    salePrices: ANNIVERSARY_PRICES,
+    noCoupons: true,
+    loyalty: ANNIVERSARY_LOYALTY,
+  },
   {
     theme: 'environment',
     windows: [{ month: 6, from: 1, to: 7 }],
@@ -314,14 +422,19 @@ function inWindow(sale: SaleDefinition, year: number, month0: number, day: numbe
   if (sale.startsOn) {
     const ymd = `${year}-${String(month0 + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
     if (ymd < sale.startsOn) return false;
+    if (sale.endsOn && ymd > sale.endsOn) return false;
   }
   if (sale.alwaysOn) return true;
   return sale.windows.some((w) => w.month - 1 === month0 && day >= w.from && day <= w.to);
 }
 
-/** The sale running on `now`'s LOCAL calendar date (browser = visitor's date), or null. */
+/**
+ * The sale running on `now`'s LOCAL calendar date (browser = visitor's date), or null.
+ * On the server (UTC) it uses the India date, so prerendered HTML matches what visitors see.
+ */
 export function getActiveSale(now: Date = new Date()): SaleDefinition | null {
   if (!SALES_ENABLED) return null;
+  if (typeof window === 'undefined') return getSaleIST(now);
   return SALES.find((s) => inWindow(s, now.getFullYear(), now.getMonth(), now.getDate())) ?? null;
 }
 
@@ -330,6 +443,40 @@ function saleAtOffset(now: Date, offsetHours: number): SaleDefinition | null {
   if (!SALES_ENABLED) return null;
   const local = new Date(now.getTime() + offsetHours * 60 * 60 * 1000);
   return SALES.find((s) => inWindow(s, local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate())) ?? null;
+}
+
+/** The sale running on the India (IST) date, or null. */
+export function getSaleIST(now: Date = new Date()): SaleDefinition | null {
+  return saleAtOffset(now, 5.5);
+}
+
+/** Server: sales a browser anywhere (UTC-12 … UTC+14) could be showing right now. */
+export function salesAnywhere(now: Date = new Date()): SaleDefinition[] {
+  return [-12, 0, 14].map((h) => saleAtOffset(now, h)).filter((s): s is SaleDefinition => !!s);
+}
+
+/** Plans of one kind (gym / home / rehab / live, solo or couple): loyalty never crosses families. */
+function planFamily(name: string): string {
+  const n = name.toLowerCase();
+  const kind = n.includes('elite') ? 'live' : n.includes('home') ? 'home' : n.includes('rehab') ? 'rehab' : 'gym';
+  return `${kind}:${n.includes('couple') ? 'couple' : 'solo'}`;
+}
+
+/**
+ * Loyalty prices for a client, keyed by plan name. `boughtPlans` = names of the plans they bought
+ * before the cut-off, NEWEST FIRST: the latest plan in each family decides upgrade vs renewal.
+ */
+export function loyaltyPricesFor(loyalty: LoyaltyOffer, boughtPlans: string[]): Record<string, number> {
+  const latest = new Map<string, string>();
+  for (const name of boughtPlans) {
+    if (!latest.has(planFamily(name))) latest.set(planFamily(name), name);
+  }
+  const prices: Record<string, number> = {};
+  for (const rule of loyalty.rules) {
+    const held = latest.get(planFamily(rule.to));
+    if (held && (rule.from as string[]).includes(held)) prices[rule.to] = rule.price;
+  }
+  return prices;
 }
 
 function lookup(table: PlanTable | undefined, planName: string, durationDays?: number): number {

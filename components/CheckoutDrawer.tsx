@@ -2,6 +2,7 @@
 
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ShoppingCart, Trash2, CheckCircle, User, Phone, Mail, Target, FileText, MessageCircle, ArrowLeft, Tag, Loader2, Heart, Users, CreditCard, ChevronDown, Search , Dumbbell} from 'lucide-react';
+import { getActiveSale } from '@/lib/pricing';
 import { useCart } from '@/contexts/CartContext';
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
@@ -149,6 +150,7 @@ function CountryCodeSelector({ value, onChange, borderColor = 'brand-blue' }: { 
 type CheckoutStep = 'cart' | 'details' | 'payment' | 'success';
 
 export default function CheckoutDrawer() {
+  const sale = getActiveSale();
   const { cartItems, isCheckoutOpen, closeCheckout, removeFromCart, clearCart, getTotalPrice } = useCart();
   const [currentStep, setCurrentStep] = useState<CheckoutStep>('cart');
   const [formData, setFormData] = useState({
@@ -507,8 +509,23 @@ const [isProcessingPayment, setIsProcessingPayment] = useState(false);
                         </motion.div>
                       ))}
 
+                      {sale?.noCoupons && (
+                        <div className="mt-6 border-t border-white/10 pt-6 text-sm leading-relaxed text-gray-300">
+                          <p>The sale price is already applied. It can&apos;t be combined with a coupon.</p>
+                          {sale.loyalty && (
+                            <p className="mt-2">
+                              Bought a plan before 20 December?{' '}
+                              <a href="/dashboard" className="font-semibold text-brand-gold underline underline-offset-4">
+                                Renew or upgrade from your dashboard
+                              </a>{' '}
+                              to get your extra loyalty discount.
+                            </p>
+                          )}
+                        </div>
+                      )}
+
                       {/* Promo Code Section */}
-                      <div className="mt-6 pt-6 border-t border-white/10">
+                      <div className={sale?.noCoupons ? 'hidden' : 'mt-6 pt-6 border-t border-white/10'}>
                         <div className="flex items-center gap-2 mb-3">
                           <Tag className="w-5 h-5 text-brand-gold" />
                           <h3 className="text-white font-semibold">Have a Promo Code?</h3>

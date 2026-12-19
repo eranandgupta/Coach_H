@@ -6,7 +6,7 @@ import AnnouncementBar from '@/components/AnnouncementBar';
 import ConsultationForm from '@/components/ConsultationForm';
 import { COUNTRIES, FX_AS_OF, localPrice } from '@/lib/countries';
 import { formatINR } from '@/lib/pricing';
-import { COUPLE, OFFER_STARTS_LABEL, SOLO, offerActiveIST } from '@/lib/newYearPT';
+import { COUPLE, SOLO, offerActiveIST } from '@/lib/newYearPT';
 import {
   COMPARE_CHECKLIST,
   COUPLE_LARGEST,
@@ -66,9 +66,7 @@ export default function OnlinePersonalTrainerCostPage() {
 
   const offerLine = active
     ? 'The live 1:1 offer is on now: every price below already includes it.'
-    : SMALLEST.offerPrice && OFFER_STARTS_LABEL
-      ? `Prices drop on ${OFFER_STARTS_LABEL}, when the live 1:1 offer starts (${SMALLEST.sessions} sessions: ${formatINR(SMALLEST.price)} → ${formatINR(SMALLEST.offerPrice)}).`
-      : null;
+    : null;
 
   const schema = [
     {

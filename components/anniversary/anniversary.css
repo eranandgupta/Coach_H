@@ -1,0 +1,68 @@
+/* Anniversary Fitness Fest: plates drop in one by one, the candle lights, confetti pops once. */
+.fest-plate,
+.fest-candle,
+.fest-flame,
+.fest-confetti,
+.fest-glow {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.fest-confetti {
+  opacity: 0;
+}
+
+[data-fest='wait'] .fest-plate,
+[data-fest='wait'] .fest-candle,
+[data-fest='wait'] .fest-flame {
+  opacity: 0;
+}
+
+[data-fest='play'] .fest-plate {
+  animation: fest-drop 0.6s cubic-bezier(0.5, 0, 0.75, 0.4) backwards;
+}
+[data-fest='play'] .fest-candle {
+  animation: fest-rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) 1.4s backwards;
+}
+[data-fest='play'] .fest-flame {
+  animation: fest-light 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 1.7s backwards, fest-flicker 2.4s ease-in-out 2.1s infinite;
+}
+[data-fest='play'] .fest-glow {
+  animation: fest-glow 2.4s ease-in-out 2.1s infinite;
+}
+[data-fest='play'] .fest-confetti {
+  animation: fest-pop 2.6s cubic-bezier(0.15, 0.7, 0.4, 1) both;
+}
+
+@keyframes fest-drop {
+  0% { transform: translateY(-260px); opacity: 0; }
+  20% { opacity: 1; }
+  70% { transform: translateY(0) scaleY(1); }
+  80% { transform: scaleY(0.9) scaleX(1.015); }
+  100% { transform: none; }
+}
+@keyframes fest-rise {
+  from { transform: scaleY(0); opacity: 0; }
+}
+@keyframes fest-light {
+  from { transform: scale(0); opacity: 0; }
+}
+@keyframes fest-flicker {
+  0%, 100% { transform: none; }
+  30% { transform: scale(0.95, 1.06) rotate(-2deg); }
+  65% { transform: scale(1.04, 0.95) rotate(2deg); }
+}
+@keyframes fest-glow {
+  50% { transform: scale(1.18); opacity: 0.28; }
+}
+@keyframes fest-pop {
+  0% { transform: none; opacity: 0; }
+  5% { opacity: 1; }
+  40% { transform: translate(var(--dx), var(--dy)) rotate(var(--spin)); opacity: 1; }
+  100% { transform: translate(calc(var(--dx) * 1.15), calc(var(--dy) + 250px)) rotate(calc(var(--spin) * 2.5)); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-fest] * {
+    animation: none !important;
+  }
+}

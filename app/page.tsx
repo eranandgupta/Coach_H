@@ -26,6 +26,7 @@ import {
   Leaf,
   Check,
   FerrisWheel,
+  Cake,
   Tag,
   PartyPopper,
   Globe,
@@ -60,6 +61,7 @@ import {
 
 const CheckoutDrawer = dynamic(() => import('@/components/CheckoutDrawer'), { ssr: false });
 const LoginModal = dynamic(() => import('@/components/LoginModal'), { ssr: false });
+const AnniversarySale = dynamic(() => import('@/components/anniversary/AnniversarySale'));
 const AzaadiSpinWheel = dynamic(() => import('@/components/AzaadiSpinWheel'), { ssr: false });
 
 const containerVariants = {
@@ -149,7 +151,7 @@ export default function Home() {
 
   useEffect(() => {
     // Don't auto-rotate the Azaadi slide — the embedded spin wheel needs focus.
-    if (totalSaleSlides === 0 || activeSale?.theme === 'independence') return;
+    if (totalSaleSlides === 0 || activeSale?.theme === 'independence' || activeSale?.theme === 'anniversary') return;
     const timer = setInterval(() => {
       setSaleSlide((prev) => (prev + 1) % totalSaleSlides);
     }, 5000);
@@ -313,9 +315,31 @@ export default function Home() {
         text: 'Open coachhimanshu.com, tap the Independence Day Sale banner in the hero to open the spin wheel, enter your name, email, and phone number, and spin once for free. You instantly receive a one-time coupon code — paste it into the promo-code box when you subscribe to any plan before 20 August 2026.',
       },
     },
+  ] : activeSale?.theme === 'anniversary' ? [
+    {
+      '@type': 'Question',
+      name: 'Is there a sale on Coach Himanshu fitness plans right now?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Yes. The Anniversary Fitness Fest runs from 20 December 2026 to 5 January 2027. Recorded plans are 10% off for 1 month, 15% off for 3 months, 20% off for 6 months and 25% off for 12 months. Live 1-on-1 training is 15% off for 12 or 24 sessions and 25% off for 36 or 72 sessions. Clients who bought a plan before 20 December 2026 get an extra loyalty discount on listed upgrades and renewals from their dashboard.',
+      },
+    },
   ] : [];
 
-  const saleSchema = {
+  const saleSchema = activeSale?.theme === 'anniversary' ? {
+    '@context': 'https://schema.org',
+    '@type': 'SaleEvent',
+    name: 'The Anniversary Fitness Fest',
+    description: 'Coach Himanshu anniversary sale: up to 25% off gym, home, rehabilitation, couple and live 1-on-1 coaching plans. Valid 20 December 2026 to 5 January 2027.',
+    startDate: '2026-12-20',
+    endDate: '2027-01-05',
+    eventStatus: 'https://schema.org/EventScheduled',
+    eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
+    location: { '@type': 'VirtualLocation', url: 'https://coachhimanshu.com/#sale' },
+    image: 'https://coachhimanshu.com/opengraph-image',
+    organizer: { '@type': 'Organization', name: 'Coach Himanshu', url: 'https://coachhimanshu.com' },
+    url: 'https://coachhimanshu.com/#sale',
+  } : {
     '@context': 'https://schema.org',
     '@type': 'SaleEvent',
     name: 'Azaadi Independence Day Fitness Sale',
@@ -1462,7 +1486,7 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(glossarySchema) }}
       />
-      {isIndependenceSale && (
+      {(isIndependenceSale || activeSale?.theme === 'anniversary') && (
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(saleSchema) }}
@@ -1556,6 +1580,22 @@ export default function Home() {
               Personalized training & nutrition — built for <span className="text-white font-semibold">real results</span>.
               Start your transformation with <span className="text-blue-400 font-semibold">Coach Himanshu</span> today.
             </motion.p>
+
+            {/* Anniversary Fest: jumps to the sale section */}
+            {activeSale?.theme === 'anniversary' && (
+              <motion.a
+                variants={itemVariants}
+                href="#sale"
+                className="group mb-6 inline-flex min-h-[48px] items-center gap-3 rounded-2xl border border-brand-gold/40 bg-brand-navy/60 px-4 py-2.5 transition-colors hover:border-brand-gold/70"
+              >
+                <Cake size={20} className="shrink-0 text-brand-gold" aria-hidden />
+                <span className="text-left leading-tight text-white">
+                  <span className="block text-sm font-bold">Anniversary Fitness Fest</span>
+                  <span className="block text-xs text-gray-300">Up to 25% off every plan, until 5 January</span>
+                </span>
+                <ArrowRight size={16} className="shrink-0 text-white transition-transform group-hover:translate-x-0.5" aria-hidden />
+              </motion.a>
+            )}
 
             {/* Independence Day sale — jumps to the spin wheel */}
             {activeSale?.theme === 'independence' && (
@@ -1667,7 +1707,23 @@ export default function Home() {
                   Start your transformation with <span className="text-brand-blue font-medium">Coach Himanshu</span> today.
                 </motion.p>
 
-                {/* Independence Day sale — jumps to the spin wheel */}
+                {/* Anniversary Fest: jumps to the sale section */}
+            {activeSale?.theme === 'anniversary' && (
+              <motion.a
+                variants={itemVariants}
+                href="#sale"
+                className="group mb-8 inline-flex min-h-[48px] items-center gap-3 rounded-2xl border border-brand-gold/40 bg-brand-navy/60 px-4 py-2.5 transition-colors hover:border-brand-gold/70"
+              >
+                <Cake size={24} className="shrink-0 text-brand-gold" aria-hidden />
+                <span className="text-left leading-tight text-white">
+                  <span className="block text-base font-bold">Anniversary Fitness Fest</span>
+                  <span className="block text-xs text-gray-300">Up to 25% off every plan, until 5 January</span>
+                </span>
+                <ArrowRight size={16} className="shrink-0 text-white transition-transform group-hover:translate-x-0.5" aria-hidden />
+              </motion.a>
+            )}
+
+            {/* Independence Day sale — jumps to the spin wheel */}
                 {activeSale?.theme === 'independence' && (
                   <motion.a
                     variants={itemVariants}
@@ -1799,7 +1855,17 @@ export default function Home() {
 
 
       {/* ========= DATE-AWARE SALE BANNER ========= */}
-      {activeSale && (() => {
+      {activeSale?.theme === 'anniversary' && (
+        <AnniversarySale
+          sale={activeSale}
+          onSeePlans={(tab) => {
+            setActivePlanTab(tab);
+            document.getElementById('plans')?.scrollIntoView({ behavior: 'smooth' });
+          }}
+          onLogin={() => setIsLoginOpen(true)}
+        />
+      )}
+      {activeSale && activeSale.theme !== 'anniversary' && (() => {
         // Theme color mapping
         const themeColors = {
           environment: { bg: 'bg-green-500', bgLight: 'bg-emerald-500', border: 'border-green-500/20', text: 'text-green-300', textAccent: 'text-green-400', gradientBg: 'linear-gradient(135deg, rgba(34,197,94,0.12) 0%, rgba(16,185,129,0.08) 100%)', badgeBg: 'linear-gradient(135deg, #10b981, #059669)', tagBg: 'rgba(34,197,94,0.08)', tagText: 'text-green-300', tagBorder: 'border-green-500/20', dotActive: 'bg-gradient-to-r from-green-500 to-emerald-400', timerBg: 'rgba(34,197,94,0.08)', ctaBg: 'linear-gradient(135deg, #10b981, #059669)', ctaShadow: 'hover:shadow-green-500/20' },
@@ -1809,7 +1875,7 @@ export default function Home() {
           independence: { bg: 'bg-orange-500', bgLight: 'bg-green-600', border: 'border-orange-400/25', text: 'text-orange-200', textAccent: 'text-orange-300', gradientBg: 'linear-gradient(135deg, rgba(255,153,51,0.14) 0%, rgba(19,136,8,0.10) 100%)', badgeBg: 'linear-gradient(135deg, #FF9933, #138808)', tagBg: 'rgba(255,153,51,0.08)', tagText: 'text-orange-200', tagBorder: 'border-orange-400/25', dotActive: 'bg-gradient-to-r from-orange-400 via-white to-green-500', timerBg: 'rgba(255,153,51,0.08)', ctaBg: 'linear-gradient(135deg, #FF9933, #138808)', ctaShadow: 'hover:shadow-orange-500/20' },
           elite: { bg: 'bg-brand-gold', bgLight: 'bg-brand-gold', border: 'border-brand-gold/25', text: 'text-gray-200', textAccent: 'text-brand-gold', gradientBg: 'linear-gradient(135deg, rgba(201,166,70,0.12) 0%, rgba(201,166,70,0.06) 100%)', badgeBg: 'linear-gradient(135deg, #C9A646, #a8862f)', tagBg: 'rgba(201,166,70,0.08)', tagText: 'text-gray-200', tagBorder: 'border-brand-gold/20', dotActive: 'bg-brand-gold', timerBg: 'rgba(201,166,70,0.08)', ctaBg: 'linear-gradient(135deg, #C9A646, #a8862f)', ctaShadow: 'hover:shadow-brand-gold/20' },
         };
-        const tc = themeColors[activeSale.theme] || themeColors.yoga;
+        const tc = themeColors[activeSale.theme as keyof typeof themeColors] || themeColors.yoga;
         const themeIcon = activeSale.theme === 'festive' ? <Diya size={22} /> : activeSale.theme === 'environment' ? <Leaf size={14} className={`${tc.textAccent} animate-pulse`} /> : activeSale.theme === 'health' ? <HeartPulse size={14} className={`${tc.textAccent} animate-pulse`} /> : activeSale.theme === 'independence' ? <Sparkles size={14} className={`${tc.textAccent} animate-pulse`} /> : <Flame size={14} className={`${tc.textAccent} animate-pulse`} />;
 
         return (

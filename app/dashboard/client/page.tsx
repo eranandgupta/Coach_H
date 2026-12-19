@@ -43,6 +43,8 @@ import TransformationLogModal from '@/components/TransformationLogModal';
 import type { CheckInAction } from '@/lib/checkins';
 import type { DiaryTab } from '@/components/progress/OverviewTab';
 import RenewModal from '@/components/RenewModal';
+import { useLoyaltyPrices } from '@/hooks/useLoyaltyPrices';
+import { formatINR } from '@/lib/pricing';
 import FunFactWidget from '@/components/FunFactWidget';
 import LiveSessionWidget from '@/components/LiveSessionWidget';
 import PushPrompt from '@/components/PushPrompt';
@@ -117,6 +119,8 @@ export default function ClientDashboard() {
   const [checkInRefresh, setCheckInRefresh] = useState(0);
   const [isEditAssessmentOpen, setIsEditAssessmentOpen] = useState(false);
   const [isRenewOpen, setIsRenewOpen] = useState(false);
+  const loyaltyPrices = useLoyaltyPrices(!!user?.id);
+  const lowestLoyaltyPrice = Math.min(...Object.values(loyaltyPrices));
   const [blogPosts, setBlogPosts] = useState<any[]>([]);
   const [completedSessions, setCompletedSessions] = useState<number[]>([]);
   const [pauseLoading, setPauseLoading] = useState(false);
@@ -855,6 +859,22 @@ export default function ClientDashboard() {
               )}
             </div>
           </div>
+
+          {/* Sale reward for existing clients */}
+          {Number.isFinite(lowestLoyaltyPrice) && !subscription?.hasQueuedPlan && (
+            <div className="mt-3 p-3 rounded-xl bg-brand-gold/[0.06] border border-brand-gold/30 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <p className="text-sm text-gray-300">
+                <span className="font-semibold text-white">Your Anniversary Fest loyalty price is ready, from {formatINR(lowestLoyaltyPrice)}.</span>{' '}
+                An extra reward on top of the sale when you upgrade or renew by 5 January. You won&apos;t lose any days you have left.
+              </p>
+              <button
+                onClick={() => setIsRenewOpen(true)}
+                className="shrink-0 min-h-[44px] px-4 rounded-lg text-sm font-semibold text-white bg-brand-blue hover:bg-blue-600 transition-colors"
+              >
+                See my prices
+              </button>
+            </div>
+          )}
 
           {/* Renew before the plan runs out */}
           {showRenewReminder && (

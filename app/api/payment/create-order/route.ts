@@ -5,6 +5,7 @@ import { getAuthUser } from '@/lib/middleware';
 import { evaluatePromoCode, promoDiscount } from '@/lib/promo';
 import { maxAutoSalePercent } from '@/lib/sale';
 import { getPlanPrice } from '@/lib/pricing';
+import { getLoyaltyPrices } from '@/lib/loyalty';
 import { cashfreeMode, cashfreePhone, createCashfreeOrder } from '@/lib/cashfree';
 import { TERMS_VERSION } from '@/lib/legal';
 
@@ -51,8 +52,16 @@ export async function POST(request: NextRequest) {
 
     let lowestPrice = salePrice;
     let promoCodeUsed = '';
+    const authUser = await getAuthUser(request);
+    // Loyalty price: only for the signed-in client buying on their own account (the plan is
+    // attached to `email`), and only if their purchase history qualifies.
+    if (authUser && requested < salePrice - 1) {
+      const account = await prisma.user.findUnique({ where: { id: authUser.userId }, select: { email: true } });
+      if (account && account.email.toLowerCase() === String(email).trim().toLowerCase()) {
+        lowestPrice = Math.min(lowestPrice, (await getLoyaltyPrices(authUser.userId))[plan.name] ?? lowestPrice);
+      }
+    }
     if (promoCode) {
-      const authUser = await getAuthUser(request);
       const promo = await evaluatePromoCode({
         code: String(promoCode),
         cartTotal: fullPrice,

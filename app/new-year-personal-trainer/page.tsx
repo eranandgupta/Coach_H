@@ -12,7 +12,6 @@ import {
   GIFT_POINTS,
   NYPT_URL,
   NYPT_UPDATED,
-  OFFER_STARTS_LABEL,
   QUARTER,
   QUARTER_PLAN,
   SOLO,
@@ -112,9 +111,7 @@ export default function NewYearPersonalTrainerPage() {
 
   const offerLine = active
     ? 'The live 1:1 offer is on now: prices below already include it.'
-    : QUARTER.offerPrice && OFFER_STARTS_LABEL
-      ? `The live 1:1 offer starts on ${OFFER_STARTS_LABEL}: the 36-session package drops from ${formatINR(QUARTER.price)} to ${formatINR(QUARTER.offerPrice)}.`
-      : null;
+    : null;
 
   const schema = [
     {

@@ -6,7 +6,7 @@ import AnnouncementBar from '@/components/AnnouncementBar';
 import ConsultationForm from '@/components/ConsultationForm';
 import { FX_AS_OF } from '@/lib/countries';
 import { formatINR } from '@/lib/pricing';
-import { OFFER_STARTS_LABEL, offerActiveIST } from '@/lib/newYearPT';
+import { offerActiveIST } from '@/lib/newYearPT';
 import {
   COUPLE_UPDATED,
   COUPLE_URL,
@@ -65,9 +65,7 @@ export default function CouplesPersonalTrainerPage() {
 
   const offerLine = active
     ? 'The live 1:1 offer is on now: every price below already includes it.'
-    : small.couple.offerPrice && OFFER_STARTS_LABEL
-      ? `Prices drop on ${OFFER_STARTS_LABEL}, when the live 1:1 offer starts.`
-      : null;
+    : null;
 
   const schema = [
     {
