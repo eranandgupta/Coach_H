@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Navbar from '@/components/Navbar';
+import ElitePrice, { eliteFromLabel } from '@/components/ElitePrice';
 import Footer from '@/components/Footer';
 import AnnouncementBar from '@/components/AnnouncementBar';
 import { getCityBySlug, getAllCitySlugs, CITIES } from '@/lib/cities';
@@ -13,7 +14,9 @@ import {
   ptCityMeta,
 } from '@/lib/personalTraining';
 import { PT_GOALS } from '@/lib/ptGoals';
-import { LOWEST_ELITE_PRICE, formatINR } from '@/lib/pricing';
+
+// Sale prices switch by date: re-render hourly.
+export const revalidate = 3600;
 
 const WHATSAPP_1ON1 =
   'https://wa.me/917303484648?text=Hi%20Coach%20Himanshu!%20I%20want%20live%201-on-1%20personal%20training.%20Please%20help%20me%20pick%20a%20plan.';
@@ -180,7 +183,7 @@ export default function CityPersonalTrainerPage({ params }: { params: { city: st
             <div className="text-sm text-gray-400">Per Live Session</div>
           </div>
           <div>
-            <div className="text-3xl md:text-4xl font-bold text-brand-gold mb-1">{formatINR(LOWEST_ELITE_PRICE)}</div>
+            <div className="text-3xl md:text-4xl font-bold text-brand-gold mb-1">{eliteFromLabel()}</div>
             <div className="text-sm text-gray-400">1:1 Starting From</div>
           </div>
           <div>
@@ -272,7 +275,7 @@ export default function CityPersonalTrainerPage({ params }: { params: { city: st
                 )}
                 <div className="text-sm text-gray-400 mb-1">{plan.durationLabel}</div>
                 <h3 className="text-lg font-bold text-white mb-1">{plan.name}</h3>
-                <div className="text-3xl font-black text-brand-gold mb-1">{plan.priceLabel}</div>
+                <ElitePrice price={plan.price} />
                 <div className="text-xs text-gray-500 mb-4">{plan.tagline}</div>
                 <ul className="space-y-2 mb-6 flex-1">
                   {plan.features.map((feature, i) => (

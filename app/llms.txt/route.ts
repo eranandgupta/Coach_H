@@ -82,6 +82,7 @@ Coach Himanshu's premium service is live, real-time, one-on-one online personal 
 - Includes a personalised Indian diet plan, full video library, supplement guidance, and WhatsApp support
 - Flexible scheduling, including NRI-friendly timezones; English and Hindi
 - Dedicated page: https://coachhimanshu.com/online-personal-trainer
+- Available worldwide: same rupee price in every country, international cards accepted, sessions booked in the client's local time. Price per session in 20 countries and time-zone guide: https://coachhimanshu.com/online-personal-trainer#worldwide
 - City-specific pages (cost & convenience) for 30 major Indian cities: https://coachhimanshu.com/online-personal-trainer/{city} (e.g. /mumbai, /delhi, /bangalore, /hyderabad, /pune)
 - Goal-specific 1:1 pages: https://coachhimanshu.com/online-personal-trainer/for/{goal} — weight-loss, muscle-gain, weight-gain, beginners, toning
 - Health-condition 1:1 pages (same URL pattern, each cites WHO/NHS/ATA sources, coaching alongside a doctor's care, not medical treatment): pcos, thyroid, diabetes (type 2 and prediabetes), high-blood-pressure, fatty-liver, back-pain, knee-pain, postpartum

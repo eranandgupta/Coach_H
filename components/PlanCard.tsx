@@ -377,6 +377,18 @@ export default function PlanCard({
                 </Button>
               </div>
             )}
+            {/* Nobody spends this much without a question first: give 1:1 buyers a way to ask. */}
+            {liveOneOnOne && !whatsappOnly && (
+              <a
+                href={`https://wa.me/917303484648?text=${encodeURIComponent(`Hi Coach Himanshu! I have a question about this live 1-on-1 package: ${dbName ?? title}`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-[44px] items-center justify-center gap-2 text-sm font-semibold text-gray-300 transition-colors hover:text-white"
+              >
+                <MessageCircle size={16} />
+                Ask on WhatsApp first
+              </a>
+            )}
 
           </div>
         </div>

@@ -6,7 +6,11 @@ import { usePathname } from 'next/navigation';
 export default function WhatsAppButton() {
   const pathname = usePathname();
   const phoneNumber = '917303484648';
-  const message = 'Hi Coach Himanshu! I would like to enquire about your fitness coaching programs.';
+  // On the live 1:1 pages, open the chat about 1:1 so the coach knows what the person came for.
+  const isLive1on1 = /personal-train(er|ing)/.test(pathname ?? '');
+  const message = isLive1on1
+    ? 'Hi Coach Himanshu! I would like to know about live 1-on-1 personal training.'
+    : 'Hi Coach Himanshu! I would like to enquire about your fitness coaching programs.';
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
 
   // Keep the pre-assessment form clear on phones: the floating button covered inputs.

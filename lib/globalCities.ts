@@ -270,7 +270,7 @@ export function timeGap(city: GlobalCity, year = new Date().getUTCFullYear()): T
   const sentence =
     summer === null
       ? `India (IST) is ${fmtGap(standard)} ${dir(standard)} ${place} all year round.`
-      : `India (IST) is ${fmtGap(standard)} ${dir(standard)} ${place} in winter and ${fmtGap(summer)} ${dir(summer)} during daylight saving time.`;
+      : `India (IST) is ${fmtGap(standard)} ${dir(standard)} ${place} in winter and ${fmtGap(summer)} ${summer >= 0 ? 'ahead' : 'behind'} during daylight saving time.`;
   return { standard, summer, sentence };
 }
 

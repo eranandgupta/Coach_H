@@ -104,6 +104,8 @@ function ReviewText({ review }: { review: string }) {
   );
 }
 
+const WHATSAPP_LIVE = `https://wa.me/917303484648?text=${encodeURIComponent('Hi Coach Himanshu! I want to know about live 1-on-1 personal training. Please help me pick a package.')}`;
+
 export default function Home() {
   const { addToCart } = useCart();
   const [isLoginOpen, setIsLoginOpen] = useState(false);
@@ -1644,13 +1646,13 @@ export default function Home() {
                   <ArrowRight size={18} className="relative z-10" />
                 </button>
               </a>
-              <button
-                onClick={() => setIsLoginOpen(true)}
+              <a
+                href="/online-personal-trainer"
                 className="w-full inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl font-semibold text-white/90 text-base border border-white/[0.12] transition-all duration-300"
                 style={{ background: 'linear-gradient(135deg, rgb(var(--c-white) / 0.07) 0%, rgb(var(--c-white) / 0.03) 100%)' }}
               >
-                View Dashboard
-              </button>
+                Train Live 1-on-1
+              </a>
             </motion.div>
           </motion.div>
 
@@ -1750,13 +1752,13 @@ export default function Home() {
                       <ArrowRight size={16} className="relative z-10 transition-transform duration-300 group-hover:translate-x-1" />
                     </button>
                   </a>
-                  <button
-                    onClick={() => setIsLoginOpen(true)}
+                  <a
+                    href="/online-personal-trainer"
                     className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-2xl font-medium text-white/80 text-base border border-white/[0.1] transition-all duration-300 hover:border-white/[0.2] hover:text-white"
                     style={{ background: 'linear-gradient(135deg, rgb(var(--c-white) / 0.05) 0%, rgb(var(--c-white) / 0.02) 100%)' }}
                   >
-                    View Dashboard
-                  </button>
+                    Train Live 1-on-1
+                  </a>
                 </motion.div>
 
                 <motion.div
@@ -2171,12 +2173,27 @@ export default function Home() {
               Select the perfect package for your fitness goals. All plans
               include personalized guidance and dedicated support.
             </p>
-            <p className="text-sm text-gray-400 mt-4">
-              Want a coach live on every rep?{' '}
-              <a href="/online-personal-trainer" className="text-brand-gold hover:text-white font-semibold underline underline-offset-4 transition-colors">
-                Explore live 1-on-1 personal training →
-              </a>
-            </p>
+            <div className="mt-6 max-w-3xl mx-auto rounded-2xl border border-brand-gold/30 bg-brand-gold/[0.06] p-5 text-left sm:flex sm:items-center sm:justify-between sm:gap-6">
+              <div>
+                <p className="text-base font-bold text-white">Live 1-on-1 personal training</p>
+                <p className="mt-1 text-sm text-gray-400">
+                  60-minute video sessions with the coach correcting every rep. Diet plan included, in your time zone, anywhere in the world.
+                </p>
+              </div>
+              <div className="mt-4 flex flex-col gap-2 sm:mt-0 sm:flex-shrink-0 sm:text-center">
+                <a
+                  href={WHATSAPP_LIVE}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-xl bg-brand-blue px-5 py-3 text-center text-sm font-bold text-white transition-colors hover:bg-brand-blue-dark"
+                >
+                  Free 1:1 consultation
+                </a>
+                <button type="button" onClick={() => setActivePlanTab('live')} className="py-2 text-sm font-semibold text-brand-gold hover:text-white transition-colors">
+                  See 1:1 packages
+                </button>
+              </div>
+            </div>
           </div>
 
           {/* Category Tabs */}
@@ -2186,7 +2203,7 @@ export default function Home() {
                 { key: 'gym' as const, label: 'Gym', labelFull: 'Gym Workout', icon: Dumbbell },
                 { key: 'home' as const, label: 'Home', labelFull: 'Home Workout', icon: HomeIcon },
                 { key: 'rehab' as const, label: 'Rehab', labelFull: 'Rehabilitation', icon: Activity },
-                { key: 'live' as const, label: 'Live', labelFull: 'Live Training', icon: Users },
+                { key: 'live' as const, label: 'Live 1:1', labelFull: 'Live 1:1 Training', icon: Users },
               ].map((tab) => (
                 <button
                   key={tab.key}
@@ -2328,7 +2345,7 @@ export default function Home() {
                     <span className="text-violet-400 font-semibold uppercase tracking-wider text-xs">One-on-One Elite Coaching</span>
                     <span className="flex-1 h-px bg-violet-500/20 max-w-[80px]"></span>
                   </p>
-                  <p className="text-gray-400 text-xs italic">Not for everyone — only for serious individuals</p>
+                  <p className="text-gray-400 text-xs italic">Just you and the coach, live on video. Beginners welcome.</p>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 items-stretch">
                   {plans.filter(p => p.liveOneOnOne && !p.dbName?.includes('Couple')).map((plan) => (

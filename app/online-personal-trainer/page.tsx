@@ -4,20 +4,28 @@ import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import AnnouncementBar from '@/components/AnnouncementBar';
+import ElitePrice, { eliteFromLabel } from '@/components/ElitePrice';
 import ConsultationForm from '@/components/ConsultationForm';
 import { getElitePlans, getEliteOfferRange } from '@/lib/personalTraining';
 import { PT_COMPARISON, PT_FAQS } from '@/lib/personalTraining';
 import { CITIES } from '@/lib/cities';
+import { FX_AS_OF } from '@/lib/countries';
+import { COST_COUNTRIES, countryCostRows } from '@/lib/ptCostWorld';
+import { offerActiveIST } from '@/lib/newYearPT';
+import { GLOBAL_CITIES, globalCityUrl, plainName, slotTable, timeGap } from '@/lib/globalCities';
 import { PT_GOALS } from '@/lib/ptGoals';
 import { PT_CONDITIONS } from '@/lib/ptConditions';
 import { LOWEST_ELITE_PRICE, formatINR } from '@/lib/pricing';
 
+// Sale prices switch by date: re-render hourly.
+export const revalidate = 3600;
+
 const PAGE_URL = 'https://coachhimanshu.com/online-personal-trainer';
 
 export const metadata: Metadata = {
-  title: 'Online Personal Trainer — Live 1-on-1 Training',
+  title: 'Online Personal Trainer — Live 1-on-1, Worldwide',
   description:
-    `Train live 1-on-1 with Coach Himanshu, a NASM-certified online personal trainer. Real-time form correction, personalised Indian diet plan, sessions on your schedule from anywhere. Packages from ${formatINR(LOWEST_ELITE_PRICE)}.`,
+    `Train live 1-on-1 with Coach Himanshu, a NASM-certified online personal trainer. Real-time form correction, personalised Indian diet plan, sessions in your time zone: USA, UK, Canada, UAE, Australia, India. Packages from ${formatINR(LOWEST_ELITE_PRICE)}.`,
   keywords: [
     'online personal trainer',
     'live 1 on 1 personal training',
@@ -71,8 +79,17 @@ const STEPS = [
   { number: '04', title: 'Train, correct, progress', description: 'Train live with real-time coaching and form correction. Your program adapts every week as you get stronger.' },
 ];
 
+const WORLD_CITY_SLUGS = ['new-york', 'bay-area', 'toronto', 'london', 'dubai', 'riyadh', 'sydney', 'auckland'];
+const worldCities = WORLD_CITY_SLUGS.map((slug) => {
+  const city = GLOBAL_CITIES.find((c) => c.slug === slug);
+  const evening = city && slotTable(city).find((r) => r.local === '7:00 pm')?.ist;
+  if (!city || !evening) throw new Error(`1:1 hub: no evening slot for "${slug}"`);
+  return { city, evening, sentence: timeGap(city).sentence };
+});
+
 export default function OnlinePersonalTrainerPage() {
   const elitePlans = getElitePlans();
+  const countryRows = countryCostRows(offerActiveIST());
   const { low, high, count } = getEliteOfferRange();
 
   const serviceSchema: Record<string, unknown> = {
@@ -90,7 +107,7 @@ export default function OnlinePersonalTrainerPage() {
       jobTitle: 'NASM Certified Fitness Coach',
       url: 'https://coachhimanshu.com/about',
     },
-    areaServed: { '@type': 'GeoShape', name: 'Worldwide' },
+    areaServed: [{ '@type': 'Place', name: 'Worldwide' }, ...COST_COUNTRIES.map((c) => ({ '@type': 'Country', name: c.country }))],
     availableChannel: {
       '@type': 'ServiceChannel',
       serviceUrl: PAGE_URL,
@@ -240,7 +257,7 @@ export default function OnlinePersonalTrainerPage() {
             <div className="text-sm text-gray-400">Per Live Session</div>
           </div>
           <div>
-            <div className="text-3xl md:text-4xl font-bold text-brand-gold mb-1">{formatINR(LOWEST_ELITE_PRICE)}</div>
+            <div className="text-3xl md:text-4xl font-bold text-brand-gold mb-1">{eliteFromLabel()}</div>
             <div className="text-sm text-gray-400">1:1 Starting From</div>
           </div>
           <div>
@@ -388,7 +405,7 @@ export default function OnlinePersonalTrainerPage() {
                 )}
                 <div className="text-sm text-gray-400 mb-1">{plan.durationLabel}</div>
                 <h3 className="text-lg font-bold text-white mb-1">{plan.name}</h3>
-                <div className="text-3xl font-black text-brand-gold mb-1">{plan.priceLabel}</div>
+                <ElitePrice price={plan.price} />
                 <div className="text-xs text-gray-500 mb-4">{plan.tagline}</div>
 
                 <ul className="space-y-2 mb-6 flex-1">
@@ -502,6 +519,69 @@ export default function OnlinePersonalTrainerPage() {
               </Link>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Worldwide — local price and time zones for clients outside India */}
+      <section id="worldwide" className="py-16 md:py-24 border-t border-white/[0.06] scroll-mt-24">
+        <div className="max-w-5xl mx-auto px-4">
+          <h2 className="text-3xl md:text-4xl font-bold text-white text-center mb-4">
+            Live 1-on-1 Training in Your Country and Time Zone
+          </h2>
+          <p className="text-gray-300 text-center max-w-2xl mx-auto mb-12">
+            Everyone pays the same rupee price, wherever they live. International cards are accepted, and
+            sessions are booked in your local time.
+          </p>
+
+          <h3 className="text-xl font-bold text-white mb-4">What it costs in {countryRows.length} countries</h3>
+          <div className="overflow-x-auto rounded-2xl border border-white/[0.08]">
+            <table className="w-full min-w-[560px] text-left text-sm">
+              <thead>
+                <tr className="bg-white/[0.03] text-gray-300">
+                  <th scope="col" className="p-4 font-semibold">Country</th>
+                  <th scope="col" className="p-4 font-semibold">12 sessions</th>
+                  <th scope="col" className="p-4 font-semibold">Per session (12 pack)</th>
+                  <th scope="col" className="p-4 font-semibold">Per session (72 pack)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {countryRows.map((r) => (
+                  <tr key={r.country.slug} className="border-t border-white/[0.06]">
+                    <th scope="row" className="p-4 font-medium">
+                      <Link href={`/online-fitness-coach/${r.country.slug}`} className="text-white underline decoration-white/20 underline-offset-4 hover:text-brand-blue">
+                        {r.country.country}
+                      </Link>
+                    </th>
+                    <td className="p-4 text-gray-200">about {r.start}</td>
+                    <td className="p-4 text-gray-200">about {r.perSessionHigh}</td>
+                    <td className="p-4 text-gray-200">about {r.perSessionLow}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-3 text-sm text-gray-400">
+            Approximate, at {FX_AS_OF} exchange rates; your bank sets the final rate.{' '}
+            <Link href="/online-personal-trainer-cost" className="text-brand-blue hover:underline">Full price guide</Link>
+          </p>
+
+          <h3 className="text-xl font-bold text-white mt-12 mb-4">When a 7 pm session is in India time</h3>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {worldCities.map(({ city, evening, sentence }) => (
+              <Link
+                key={city.slug}
+                href={new URL(globalCityUrl(city)).pathname}
+                title={sentence}
+                className="block p-4 rounded-xl border border-white/[0.06] bg-white/[0.02] hover:border-brand-blue/30 transition-colors"
+              >
+                <span className="block font-semibold text-white">{plainName(city)}</span>
+                <span className="mt-1 block text-sm text-gray-400">7 pm there is {evening} in India</span>
+              </Link>
+            ))}
+          </div>
+          <p className="mt-3 text-sm text-gray-400">
+            Standard (winter) time. If your evening is too late in India, a morning session usually fits better; we settle it in the free consultation.
+          </p>
         </div>
       </section>
 
