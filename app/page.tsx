@@ -1812,14 +1812,6 @@ export default function Home() {
                             </div>
                           </div>
                         </div>
-                        <div className="absolute top-4 right-4">
-                          <div className="rounded-xl border border-white/[0.1] px-3 py-2" style={{ background: 'linear-gradient(135deg, rgb(var(--c-navy) / 0.6) 0%, rgb(var(--c-navy) / 0.4) 100%)' }}>
-                            <div className="flex items-center gap-1.5">
-                              <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-                              <span className="text-white/80 text-[11px] font-semibold tracking-wide uppercase">Live</span>
-                            </div>
-                          </div>
-                        </div>
                       </div>
                     </div>
                   </div>
