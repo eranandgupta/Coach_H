@@ -366,7 +366,7 @@ export default function Home() {
         name: 'How does online fitness coaching with Coach Himanshu work?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: "Once you subscribe, you receive a fully personalised fitness program based on your goals, current fitness level, lifestyle, medical history, and available equipment. Depending on your plan, you'll receive a customised workout plan, personalised diet plan, exercise tutorial videos, regular progress reviews through online meetings or live training sessions, in-app coach support, WhatsApp assistance, habit tracking, and transformation monitoring. Your program is continuously updated based on your progress to help you achieve sustainable long-term results.",
+          text: "After you subscribe, you get a program based on your goals, fitness level, lifestyle, medical history and equipment. Depending on your plan, it includes a workout plan, a diet plan, exercise videos, and online review meetings or live training sessions. You can reach your coach in the app and on WhatsApp, and log your habits and progress. Your program is updated as you progress.",
         },
       },
       {
@@ -374,7 +374,7 @@ export default function Home() {
         name: 'What certifications does Coach Himanshu have?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Coach Himanshu holds a progressive line of credentials built over his coaching career: Diploma in Personal Training, Diploma in Master Trainer, Diploma in Sport Nutrition, Diploma in TRX Suspension Training, Diploma in Special Population training, and a NASM Certification as a Bodybuilding Preparation Coach — giving him a broad, layered foundation across general fitness, nutrition, functional training, and physique competition prep.',
+          text: 'Coach Himanshu holds a NASM Certification as a Bodybuilding Preparation Coach. He also holds diplomas in Personal Training, Master Trainer, Sport Nutrition, TRX Suspension Training and Special Population training. Together they cover general fitness, nutrition, functional training and physique competition prep.',
         },
       },
       {
@@ -382,7 +382,7 @@ export default function Home() {
         name: 'What is the cost of online fitness coaching in India?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: `The cost of online fitness coaching varies depending on the level of personalisation, support, and coaching provided. Coach Himanshu offers affordable plans starting from ${formatINR(LOWEST_PLAN_PRICE)} for recorded coaching, while live 1-on-1 personal training plans start from ${formatINR(LOWEST_ELITE_PRICE)}. Members can choose between gym workout plans, home workout plans, rehabilitation programs, and live coaching based on their individual goals and budget.`,
+          text: `It depends on how personal the coaching is and how much support you get. With Coach Himanshu, recorded coaching plans start from ${formatINR(LOWEST_PLAN_PRICE)} and live 1-on-1 personal training starts from ${formatINR(LOWEST_ELITE_PRICE)}. You can choose a gym, home, rehabilitation or live plan to suit your goal and budget.`,
         },
       },
       {
@@ -390,7 +390,7 @@ export default function Home() {
         name: 'Do I need a gym to follow Coach Himanshu\'s workout plans?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: "No. Coach Himanshu offers both gym and home workout programs. If you train at home, your workouts are designed using TRX Suspension Trainers, resistance bands, or bodyweight exercises. If you have access to a gym, you'll receive a gym-specific training program that makes use of available equipment. Every plan is customised according to your training environment.",
+          text: "No. There are gym plans and home plans. Home workouts use a TRX Suspension Trainer, resistance bands or just your body weight. Gym plans use the equipment your gym has. Every plan is written for the place where you train.",
         },
       },
       {
@@ -398,7 +398,7 @@ export default function Home() {
         name: 'Can I get a personalised diet plan for Indian food?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Yes. Every nutrition plan is customised according to your food preferences, lifestyle, daily routine, and fitness goals. Coach Himanshu provides practical Indian meal plans using easily available foods. Vegetarian, eggitarian, and non-vegetarian meal plans are available, making it easier to follow your nutrition plan consistently without relying on expensive or difficult-to-find foods.',
+          text: 'Yes. Your diet plan is based on the food you like, your daily routine and your fitness goal. It uses Indian foods that are easy to find, so you do not need expensive ingredients. You can choose vegetarian, eggitarian or non-vegetarian meals.',
         },
       },
       {
@@ -406,7 +406,7 @@ export default function Home() {
         name: 'How many clients has Coach Himanshu trained?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Since beginning his professional coaching journey in February 2021, Coach Himanshu has trained 1,000+ clients across India and internationally, spanning fat loss, muscle building, strength training, and rehabilitation goals — experience that now shapes the personalized coaching delivered through the Coach Himanshu platform, launched in December 2025.',
+          text: 'Coach Himanshu has trained 1,000+ clients in India and abroad since he started coaching professionally in February 2021. Their goals include fat loss, muscle building, strength and rehabilitation. The Coach Himanshu platform launched in December 2025.',
         },
       },
       {
@@ -414,7 +414,7 @@ export default function Home() {
         name: 'Who is the best online fitness coach in India?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'The best online fitness coach is someone who provides personalised coaching, evidence-based guidance, continuous accountability, and long-term support rather than generic workout plans. Coach Himanshu focuses on customised workout programming, personalised nutrition, progress tracking, habit building, regular coach interactions, and ongoing support to help members achieve sustainable results safely and effectively.',
+          text: 'The best coach for you is one who writes a plan for you, uses evidence-based methods, checks your progress and keeps supporting you, rather than sending a generic workout. Coach Himanshu offers custom workouts and nutrition, progress and habit tracking, and regular contact with your coach.',
         },
       },
       {
@@ -422,7 +422,7 @@ export default function Home() {
         name: 'How much does online personal training cost in India?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: `Online personal training fees in India vary depending on the trainer's experience and the level of support provided. Coach Himanshu's live 1-on-1 personal training plans start from ${formatINR(LOWEST_ELITE_PRICE)} and include real-time coaching, personalised workout and diet plans, live form correction, progress monitoring, exercise tutorials, habit tracking, and direct coach support throughout your subscription.`,
+          text: `Fees depend on the trainer's experience and the support you get. Coach Himanshu's live 1-on-1 personal training starts from ${formatINR(LOWEST_ELITE_PRICE)}. That includes live sessions with form correction, a workout and diet plan made for you, exercise videos, progress and habit tracking, and direct support from your coach throughout your subscription.`,
         },
       },
       {
@@ -430,7 +430,7 @@ export default function Home() {
         name: 'Can I build muscle at home without gym equipment?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: "Yes. Muscle can be built at home with the right training program, progressive overload, proper nutrition, and consistency. Coach Himanshu's home workout plans utilise bodyweight exercises, resistance bands, and TRX Suspension Trainers to help improve strength, increase muscle mass, and enhance overall fitness without requiring a traditional gym.",
+          text: "Yes. You can build muscle at home if you follow the right program, make the exercises harder over time, eat well and stay consistent. Coach Himanshu's home plans use bodyweight exercises, resistance bands and TRX Suspension Trainers to build strength and muscle without a gym.",
         },
       },
       {
@@ -438,7 +438,7 @@ export default function Home() {
         name: 'Is online coaching effective compared to a gym trainer?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Yes. A structured online coaching program can be just as effective as in-person training when it includes personalised programming, nutrition guidance, regular progress reviews, accountability, and continuous support. Coach Himanshu combines customised coaching, exercise tutorial videos, direct communication, habit tracking, and regular program updates to ensure members stay on track and continue progressing.',
+          text: 'Yes. Online coaching can be just as effective as training in person when you get a plan made for you, nutrition guidance, regular progress reviews and ongoing support. Coach Himanshu combines these with exercise videos, habit tracking, direct contact with your coach and regular program updates.',
         },
       },
       {
@@ -446,7 +446,7 @@ export default function Home() {
         name: 'What results can I expect in 3 months of online coaching?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Results vary depending on your starting point, consistency, nutrition, sleep, and adherence to the program. Within three months, many members experience improvements in strength, body composition, fitness levels, exercise technique, energy, confidence, and healthy lifestyle habits. The focus is on achieving sustainable progress through scientifically designed training and nutrition rather than unrealistic promises.',
+          text: 'It depends on your starting point, and on how consistently you train, eat and sleep. Within three months, many members see improvements in strength, body composition, fitness, exercise technique, energy, confidence and daily habits. We aim for progress you can keep and do not make unrealistic promises.',
         },
       },
       {
@@ -454,7 +454,7 @@ export default function Home() {
         name: 'Does Coach Himanshu provide vegetarian meal plans?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Yes. Coach Himanshu provides fully personalised vegetarian meal plans along with eggitarian and non-vegetarian options. Every diet plan is customised according to your calorie requirements, protein needs, food preferences, daily routine, and fitness goals while using practical Indian foods that are easy to prepare and follow.',
+          text: 'Yes. You can choose a vegetarian, eggitarian or non-vegetarian plan. Each one is based on your calorie and protein needs, the food you like, your routine and your goal. The meals use practical Indian foods that are easy to prepare.',
         },
       },
       {
@@ -462,7 +462,7 @@ export default function Home() {
         name: 'What happens after I subscribe to a plan?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: "After your subscription is confirmed, you'll complete a detailed assessment covering your goals, lifestyle, medical history, training experience, and dietary preferences. Based on this information, your personalised workout and diet plans are created. You'll receive access to the app, exercise tutorials, tracking tools, and coach support. Depending on your subscription, you'll also begin your scheduled online review meetings or live personal training sessions, with regular updates to your program as you progress.",
+          text: "First, you complete an assessment about your goals, lifestyle, medical history, training experience and food preferences. Your coach uses it to create your plan. You also get access to the app, exercise videos, tracking tools and coach support. Depending on your plan, you then start online review meetings or live training sessions, and your program is updated as you progress.",
         },
       },
       {
@@ -1141,7 +1141,7 @@ export default function Home() {
   ];
 
   const stats = [
-    { value: '1000+', label: 'Clients Transformed', icon: Users },
+    { value: '1000+', label: 'Clients Trained', icon: Users },
     { value: '6+', label: 'Years Experience', icon: Award },
     { value: '95%', label: 'Commitment to Results', icon: TrendingUp },
   ];
@@ -1149,22 +1149,22 @@ export default function Home() {
   const features = [
     {
       icon: Award,
-      title: 'Certified Expertise',
-      description: 'NASM Certified with 6+ professional diplomas in fitness science, nutrition, and specialized training',
+      title: 'NASM Certified',
+      description: 'A NASM Certified Bodybuilding Coach who also studied sports nutrition, TRX and training for special populations',
       image: 'https://ik.imagekit.io/oeagl0l4x/public/CH11.jpeg?tr=w-600,h-400,q-80,f-auto',
       imagePosition: 'object-top',
     },
     {
       icon: Target,
-      title: 'Science-Backed Approach',
-      description: 'Evidence-based training methods focused on sustainable results, not shortcuts',
+      title: 'Evidence-Based Training',
+      description: 'Methods backed by research, with results you can keep. No shortcuts',
       image: 'https://ik.imagekit.io/oeagl0l4x/public/CH2.jpeg?tr=w-600,h-400,q-80,f-auto',
       imagePosition: 'object-[center_20%]',
     },
     {
       icon: Users,
-      title: 'Proven Track Record',
-      description: 'Former fitness educator and lecturer with hundreds of successful client transformations',
+      title: 'Experienced Teacher',
+      description: 'A former fitness educator and lecturer who has helped hundreds of clients change their bodies',
       image: 'https://ik.imagekit.io/oeagl0l4x/public/CH4.jpeg?tr=w-600,h-400,q-80,f-auto',
       imagePosition: 'object-top',
     },
@@ -1567,20 +1567,19 @@ export default function Home() {
             {/* Heading */}
             <motion.h1 variants={itemVariants} className="mb-4">
               <span className="block text-4xl font-extrabold text-white leading-[1.08] tracking-tight">
-                Transform Your
+                Train Online with
               </span>
               <span className="block text-4xl font-extrabold leading-[1.08] tracking-tight mt-1">
                 <span className="hero-accent bg-gradient-to-r from-brand-blue via-blue-400 to-cyan-300 bg-clip-text text-transparent">
-                  Fitness
+                  Coach
                 </span>
-                <span className="text-white"> Journey</span>
+                <span className="text-white"> Himanshu</span>
               </span>
             </motion.h1>
 
             {/* Subtitle */}
             <motion.p variants={itemVariants} className="text-sm text-gray-300/80 mb-5 leading-relaxed max-w-sm">
-              Personalized training & nutrition — built for <span className="text-white font-semibold">real results</span>.
-              Start your transformation with <span className="text-blue-400 font-semibold">Coach Himanshu</span> today.
+              Get a <span className="text-white font-semibold">workout and diet plan made for you</span>. Follow it at the gym or at home, or train live on video with a coach.
             </motion.p>
 
             {/* Anniversary Fest: jumps to the sale section */}
@@ -1632,7 +1631,7 @@ export default function Home() {
                   ))}
                 </div>
                 <span className="text-gray-300 font-medium">1000+</span>
-                <span className="text-gray-500 text-xs">transformed</span>
+                <span className="text-gray-500 text-xs">clients trained</span>
               </div>
             </motion.div>
 
@@ -1642,7 +1641,7 @@ export default function Home() {
                 <button className="group relative w-full inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl font-semibold text-white text-base overflow-hidden transition-all duration-300">
                   <div className="absolute inset-0 bg-gradient-to-r from-brand-blue to-blue-500" />
                   <div className="absolute inset-0 bg-gradient-to-r from-brand-blue to-blue-500 blur-xl opacity-40" />
-                  <span className="relative z-10">Start Your Journey</span>
+                  <span className="relative z-10">See All Plans</span>
                   <ArrowRight size={18} className="relative z-10" />
                 </button>
               </a>
@@ -1697,16 +1696,15 @@ export default function Home() {
                 </motion.div>
 
                 <motion.h1 variants={itemVariants} className="mb-5">
-                  <span className="block text-6xl xl:text-7xl font-extrabold text-white leading-[1.02] tracking-tight">Transform Your</span>
+                  <span className="block text-6xl xl:text-7xl font-extrabold text-white leading-[1.02] tracking-tight">Train Online with</span>
                   <span className="block text-6xl xl:text-7xl font-extrabold leading-[1.02] tracking-tight">
-                    <span className="hero-accent bg-gradient-to-r from-brand-blue via-blue-400 to-cyan-300 bg-clip-text text-transparent">Fitness</span>
-                    <span className="text-white"> Journey</span>
+                    <span className="hero-accent bg-gradient-to-r from-brand-blue via-blue-400 to-cyan-300 bg-clip-text text-transparent">Coach</span>
+                    <span className="text-white"> Himanshu</span>
                   </span>
                 </motion.h1>
 
                 <motion.p variants={itemVariants} className="text-lg text-gray-400 max-w-lg mb-8 leading-relaxed">
-                  Personalized training & nutrition — built for <span className="text-white font-medium">real results</span>.
-                  Start your transformation with <span className="text-brand-blue font-medium">Coach Himanshu</span> today.
+                  Get a <span className="text-white font-medium">workout and diet plan made for you</span>. Follow it at the gym or at home, or train live on video with a coach.
                 </motion.p>
 
                 {/* Anniversary Fest: jumps to the sale section */}
@@ -1748,7 +1746,7 @@ export default function Home() {
                   <a href="#plans">
                     <button className="group relative inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-2xl font-semibold text-white text-base overflow-hidden transition-all duration-300 hover:scale-[1.03] hover:shadow-xl hover:shadow-brand-blue/30">
                       <div className="absolute inset-0 bg-gradient-to-r from-brand-blue to-blue-500" />
-                      <span className="relative z-10">Start Your Journey</span>
+                      <span className="relative z-10">See All Plans</span>
                       <ArrowRight size={16} className="relative z-10 transition-transform duration-300 group-hover:translate-x-1" />
                     </button>
                   </a>
@@ -1780,7 +1778,7 @@ export default function Home() {
                         <Star key={i} size={10} className="text-brand-gold/70 fill-brand-gold/70" />
                       ))}
                     </div>
-                    <span className="text-white/60 text-xs font-medium">1000+ transformed</span>
+                    <span className="text-white/60 text-xs font-medium">1000+ clients trained</span>
                   </div>
                 </motion.div>
               </div>
@@ -2058,13 +2056,13 @@ export default function Home() {
           <div className="text-center mb-8 md:mb-16">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/[0.08] mb-4 md:mb-6" style={{ background: 'linear-gradient(135deg, rgb(var(--c-white) / 0.04) 0%, rgb(var(--c-white) / 0.01) 100%)' }}>
               <Award size={14} className="text-brand-blue" />
-              <span className="text-blue-300/80 text-xs font-medium tracking-wider uppercase">Why Choose Us</span>
+              <span className="text-blue-300/80 text-xs font-medium tracking-wider uppercase">About the Coach</span>
             </div>
             <h2 className="text-2xl md:text-5xl font-bold mb-3 md:mb-5 text-white">
               Why Choose Coach Himanshu?
             </h2>
             <p className="text-sm md:text-lg text-gray-400/80 max-w-3xl mx-auto leading-relaxed px-2">
-              NASM Certified Bodybuilding Coach with <span className="text-white font-medium">6+ professional diplomas</span>. Experience science-backed training that's <span className="text-white font-medium">affordable</span>, <span className="text-white font-medium">accessible</span>, and designed for real transformation.
+              NASM Certified Bodybuilding Coach with <span className="text-white font-medium">6+ professional diplomas</span>. Training based on evidence, at an <span className="text-white font-medium">affordable price</span>, wherever you live.
             </p>
           </div>
 
@@ -2170,14 +2168,13 @@ export default function Home() {
               Choose Your Plan
             </h2>
             <p className="text-sm sm:text-base md:text-lg text-gray-400 max-w-2xl mx-auto">
-              Select the perfect package for your fitness goals. All plans
-              include personalized guidance and dedicated support.
+              Pick where you want to train. Every plan includes WhatsApp support, in-app chat and a habit tracker.
             </p>
             <div className="mt-6 max-w-3xl mx-auto rounded-2xl border border-brand-gold/30 bg-brand-gold/[0.06] p-5 text-left sm:flex sm:items-center sm:justify-between sm:gap-6">
               <div>
                 <p className="text-base font-bold text-white">Live 1-on-1 personal training</p>
                 <p className="mt-1 text-sm text-gray-400">
-                  60-minute video sessions with the coach correcting every rep. Diet plan included, in your time zone, anywhere in the world.
+                  Train for 60 minutes on a video call while the coach corrects your form. Includes a diet plan. Sessions are booked in your time zone, anywhere in the world.
                 </p>
               </div>
               <div className="mt-4 flex flex-col gap-2 sm:mt-0 sm:flex-shrink-0 sm:text-center">
@@ -2187,7 +2184,7 @@ export default function Home() {
                   rel="noopener noreferrer"
                   className="rounded-xl bg-brand-blue px-5 py-3 text-center text-sm font-bold text-white transition-colors hover:bg-brand-blue-dark"
                 >
-                  Free 1:1 consultation
+                  Book a free consultation
                 </a>
                 <button type="button" onClick={() => setActivePlanTab('live')} className="py-2 text-sm font-semibold text-brand-gold hover:text-white transition-colors">
                   See 1:1 packages
@@ -2342,7 +2339,7 @@ export default function Home() {
                 <div className="text-center mb-4 px-4">
                   <p className="flex items-center justify-center gap-2 mb-2">
                     <span className="flex-1 h-px bg-violet-500/20 max-w-[80px]"></span>
-                    <span className="text-violet-400 font-semibold uppercase tracking-wider text-xs">One-on-One Elite Coaching</span>
+                    <span className="text-violet-400 font-semibold uppercase tracking-wider text-xs">Live 1:1 for One Person</span>
                     <span className="flex-1 h-px bg-violet-500/20 max-w-[80px]"></span>
                   </p>
                   <p className="text-gray-400 text-xs italic">Just you and the coach, live on video. Beginners welcome.</p>
@@ -2378,10 +2375,10 @@ export default function Home() {
                 <div className="text-center mb-4 px-4">
                   <p className="flex items-center justify-center gap-2 mb-2">
                     <span className="flex-1 h-px bg-pink-500/20 max-w-[80px]"></span>
-                    <span className="text-pink-400 font-semibold uppercase tracking-wider text-xs">Couple 1:1 Coaching</span>
+                    <span className="text-pink-400 font-semibold uppercase tracking-wider text-xs">Live 1:1 for Couples</span>
                     <span className="flex-1 h-px bg-pink-500/20 max-w-[80px]"></span>
                   </p>
-                  <p className="text-gray-400 text-xs italic">Train together — one shared account & session slot for both partners</p>
+                  <p className="text-gray-400 text-xs italic">You both join the same session and share one account.</p>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 items-stretch">
                   {plans.filter(p => p.liveOneOnOne && p.dbName?.includes('Couple')).map((plan) => (
@@ -2414,11 +2411,11 @@ export default function Home() {
           <div className="text-center mb-8">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/[0.08] mb-4" style={{ background: 'linear-gradient(135deg, rgba(201,166,70,0.08) 0%, rgba(201,166,70,0.02) 100%)' }}>
               <Sparkles className="w-3.5 h-3.5 text-brand-gold" />
-              <span className="text-brand-gold/80 text-xs font-medium tracking-wider uppercase">Premium Partner</span>
+              <span className="text-brand-gold/80 text-xs font-medium tracking-wider uppercase">Gear Partner</span>
             </div>
 
             <h2 className="text-3xl md:text-4xl font-bold mb-3 text-white">
-              Fitness Gear Partner
+              10% Off Rhynogrip Gym Gear
             </h2>
 
             <div className="flex items-center justify-center gap-3 mb-3">
@@ -2434,7 +2431,7 @@ export default function Home() {
               Rhynogrip Premium Gym Gear
             </p>
             <p className="text-base md:text-lg bg-gradient-to-r from-brand-gold to-yellow-400 bg-clip-text text-transparent font-semibold">
-              Built for strength. Engineered For Performance.
+              Use our code at checkout on rhynogrip.com.
             </p>
           </div>
 
@@ -2465,17 +2462,17 @@ export default function Home() {
                       <ShoppingBag className="w-4 h-4 text-white" />
                     </div>
                     <h3 className="text-lg md:text-xl font-bold text-white">
-                      Exclusive Offer
+                      Your Discount Code
                     </h3>
                   </div>
 
                   <p className="text-sm text-gray-300 mb-3 leading-relaxed">
-                    Shop premium gears and elevate your training experience with Rhynogrip's professional-grade equipment.
+                    Rhynogrip makes gym accessories for lifting and training. Enter this code when you order.
                   </p>
 
                   {/* Coupon Code Box */}
                   <div className="rounded-xl p-4 mb-3 border border-brand-gold/20" style={{ background: 'linear-gradient(135deg, rgba(201,166,70,0.08) 0%, rgba(201,166,70,0.02) 100%)' }}>
-                    <p className="text-xs text-gray-400 mb-2 font-medium tracking-wide uppercase">Use Coupon Code</p>
+                    <p className="text-xs text-gray-400 mb-2 font-medium tracking-wide uppercase">Coupon code</p>
                     <div className="flex items-center justify-between rounded-lg p-3 border border-white/[0.06]" style={{ background: 'linear-gradient(135deg, rgb(var(--c-navy) / 0.6) 0%, rgb(var(--c-navy) / 0.4) 100%)' }}>
                       <code className="text-lg font-bold text-brand-gold tracking-wider">
                         COACHHIMANSHU
@@ -2494,19 +2491,19 @@ export default function Home() {
                       <div className="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 border border-brand-blue/20" style={{ background: 'rgba(23,95,255,0.08)' }}>
                         <div className="w-1.5 h-1.5 bg-brand-blue/60 rounded-full"></div>
                       </div>
-                      <p className="text-xs text-gray-300">Premium quality gym accessories</p>
+                      <p className="text-xs text-gray-300">Premium gym accessories</p>
                     </div>
                     <div className="flex items-start gap-1.5">
                       <div className="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 border border-brand-blue/20" style={{ background: 'rgba(23,95,255,0.08)' }}>
                         <div className="w-1.5 h-1.5 bg-brand-blue/60 rounded-full"></div>
                       </div>
-                      <p className="text-xs text-gray-300">Engineered for professional athletes</p>
+                      <p className="text-xs text-gray-300">Made for professional athletes</p>
                     </div>
                     <div className="flex items-start gap-1.5">
                       <div className="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 border border-brand-blue/20" style={{ background: 'rgba(23,95,255,0.08)' }}>
                         <div className="w-1.5 h-1.5 bg-brand-blue/60 rounded-full"></div>
                       </div>
-                      <p className="text-xs text-gray-300">Trusted by Coach Himanshu's clients</p>
+                      <p className="text-xs text-gray-300">Used by Coach Himanshu's clients</p>
                     </div>
                   </div>
                 </div>
@@ -2520,7 +2517,7 @@ export default function Home() {
                 >
                   <Button variant="primary" className="w-full gap-2 justify-center">
                     <ShoppingBag size={18} />
-                    <span>Shop Now</span>
+                    <span>Shop Rhynogrip</span>
                     <ArrowRight size={18} />
                   </Button>
                 </a>
@@ -2538,13 +2535,13 @@ export default function Home() {
           <div className="text-center mb-8 md:mb-16">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/[0.08] mb-6" style={{ background: 'linear-gradient(135deg, rgba(201,166,70,0.06) 0%, rgba(201,166,70,0.02) 100%)' }}>
               <Star className="w-3.5 h-3.5 text-brand-gold fill-brand-gold" />
-              <span className="text-brand-gold/80 text-xs font-medium tracking-wider uppercase">Client Success Stories</span>
+              <span className="text-brand-gold/80 text-xs font-medium tracking-wider uppercase">Client Reviews</span>
             </div>
             <h2 className="text-3xl md:text-5xl font-bold mb-4 md:mb-5 text-white">
               What Our Clients Say
             </h2>
             <p className="text-sm md:text-lg text-gray-400/80 max-w-3xl mx-auto leading-relaxed px-2">
-              Real transformations, real results. Join <span className="text-white font-medium">1000+ satisfied clients</span> who achieved their fitness goals with Coach Himanshu.
+              Coach Himanshu has trained <span className="text-white font-medium">1000+ clients</span> in India and abroad. Here is what some of them say.
             </p>
           </div>
 
@@ -2690,12 +2687,12 @@ export default function Home() {
           {/* Call to Action - Share Your Story */}
           <div className="text-center mt-10 md:mt-16">
             <p className="text-gray-400 mb-4 md:mb-6 text-sm md:text-lg">
-              Want to share your transformation story?
+              Trained with Coach Himanshu?
             </p>
             <a href="/feedback">
               <Button variant="outline" className="gap-2">
                 <Star size={18} />
-                <span>Share Your Feedback</span>
+                <span>Write a Review</span>
               </Button>
             </a>
           </div>
@@ -2709,7 +2706,7 @@ export default function Home() {
           <h2
             className="text-2xl sm:text-3xl md:text-5xl font-bold mb-8 md:mb-12 text-white text-center"
           >
-            Ready to Start Your Transformation?
+            Start with the Plan That Fits You
           </h2>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
@@ -2729,16 +2726,15 @@ export default function Home() {
             {/* Right Section - Get Started Today */}
             <div className="text-center lg:text-left">
               <h3 className="text-2xl md:text-4xl font-bold mb-4 md:mb-6 text-white">
-                Get Started Today
+                Not sure which plan to pick?
               </h3>
               <p className="text-base md:text-xl text-gray-400 mb-6 md:mb-8 leading-relaxed">
-                Join hundreds of satisfied clients who have achieved their fitness
-                goals with expert coaching and personalized support.
+                Compare the gym, home, rehab and live 1:1 plans. If you still have questions, ask us on WhatsApp before you pay.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
                 <a href="#plans">
                   <Button variant="primary" className="gap-2 w-full sm:w-auto">
-                    <span>Get Started Today</span>
+                    <span>Compare Plans</span>
                     <ArrowRight size={20} />
                   </Button>
                 </a>
