@@ -409,6 +409,7 @@ function getInternationalPages(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/vegetarian-personal-trainer`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${baseUrl}/couples-personal-trainer`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
     { url: `${baseUrl}/online-personal-training-first-session`, lastModified: now, changeFrequency: 'monthly', priority: 0.85 },
+    { url: `${baseUrl}/personal-training-offer`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
     // Live 1:1 in Hindi/English/Hinglish, worldwide + booking for parents in India
     { url: `${baseUrl}/hindi-speaking-personal-trainer`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
   ];

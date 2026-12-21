@@ -268,6 +268,7 @@ export default function CouplesPersonalTrainerPage() {
             <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">Keep reading</h3>
             <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
               <Link href="/online-personal-trainer" className="text-brand-blue hover:text-brand-gold">Live 1:1 personal training</Link>
+              <Link href="/personal-training-offer" className="text-brand-blue hover:text-brand-gold">Current live 1:1 offer</Link>
               <Link href="/online-personal-training-first-session" className="text-brand-blue hover:text-brand-gold">What to expect in your first session</Link>
               <Link href="/new-year-personal-trainer" className="text-brand-blue hover:text-brand-gold">New Year 1:1 training</Link>
               <Link href="/vegetarian-personal-trainer" className="text-brand-blue hover:text-brand-gold">Vegetarian &amp; Jain trainer</Link>
