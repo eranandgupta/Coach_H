@@ -279,6 +279,7 @@ export default function PersonalTrainingOfferPage() {
             <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">Keep reading</h3>
             <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
               <Link href="/online-personal-trainer" className="text-brand-blue hover:text-brand-gold">Live 1:1 personal training</Link>
+              <Link href="/online-vs-in-person-personal-trainer" className="text-brand-blue hover:text-brand-gold">Online vs in-person trainer</Link>
               <Link href="/online-personal-training-first-session" className="text-brand-blue hover:text-brand-gold">What to expect in your first session</Link>
               <Link href="/new-year-personal-trainer" className="text-brand-blue hover:text-brand-gold">New Year 1:1 training</Link>
               <Link href="/couples-personal-trainer" className="text-brand-blue hover:text-brand-gold">Couples trainer</Link>

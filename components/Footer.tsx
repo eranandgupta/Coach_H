@@ -19,6 +19,7 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
       { href: '/couples-personal-trainer', label: 'Couples Trainer' },
       { href: '/online-personal-training-first-session', label: 'Your First Session' },
       { href: '/personal-training-offer', label: 'Live 1:1 Offer' },
+      { href: '/online-vs-in-person-personal-trainer', label: 'Online vs In-Person Trainer' },
       { href: '/wedding-fitness-plan', label: 'Wedding Fitness Plan' },
       { href: '/fitness-coaching-for/women', label: 'Coaching for Women' },
       { href: '/fitness-coaching-for/men', label: 'Coaching for Men' },
