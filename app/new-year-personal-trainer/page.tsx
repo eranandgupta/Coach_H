@@ -335,6 +335,7 @@ export default function NewYearPersonalTrainerPage() {
               <Link href="/new-year-fitness-plan" className="text-brand-blue hover:text-brand-gold">Free New Year fitness plan</Link>
               <Link href="/christmas-new-year-party-calories" className="text-brand-blue hover:text-brand-gold">Party food and drink calories</Link>
               <Link href="/online-personal-trainer" className="text-brand-blue hover:text-brand-gold">Live 1:1 personal training</Link>
+              <Link href="/personal-training-sessions-per-week" className="text-brand-blue hover:text-brand-gold">3 or 6 sessions a week?</Link>
               <Link href="/personal-training-offer" className="text-brand-blue hover:text-brand-gold">Current live 1:1 offer</Link>
               <Link href="/online-personal-training-first-session" className="text-brand-blue hover:text-brand-gold">What to expect in your first session</Link>
               <Link href="/online-fitness-coach" className="text-brand-blue hover:text-brand-gold">Coaching by country</Link>

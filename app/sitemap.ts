@@ -411,6 +411,7 @@ function getInternationalPages(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/online-personal-training-first-session`, lastModified: now, changeFrequency: 'monthly', priority: 0.85 },
     { url: `${baseUrl}/personal-training-offer`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
     { url: `${baseUrl}/online-vs-in-person-personal-trainer`, lastModified: now, changeFrequency: 'monthly', priority: 0.85 },
+    { url: `${baseUrl}/personal-training-sessions-per-week`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
     // Live 1:1 in Hindi/English/Hinglish, worldwide + booking for parents in India
     { url: `${baseUrl}/hindi-speaking-personal-trainer`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
   ];
