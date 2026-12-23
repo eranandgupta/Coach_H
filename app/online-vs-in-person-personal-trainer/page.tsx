@@ -230,6 +230,7 @@ export default function OnlineVsInPersonPage() {
             <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
               <Link href="/online-personal-trainer" className="text-brand-blue hover:text-brand-gold">Live 1:1 personal training</Link>
               <Link href="/personal-training-sessions-per-week" className="text-brand-blue hover:text-brand-gold">3 or 6 sessions a week?</Link>
+              <Link href="/online-personal-trainer-time-zones" className="text-brand-blue hover:text-brand-gold">Session times in your city</Link>
               <Link href="/personal-training-offer" className="text-brand-blue hover:text-brand-gold">Current live 1:1 offer</Link>
               <Link href="/online-personal-training-first-session" className="text-brand-blue hover:text-brand-gold">What to expect in your first session</Link>
               <Link href="/couples-personal-trainer" className="text-brand-blue hover:text-brand-gold">Couples trainer</Link>
