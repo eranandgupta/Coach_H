@@ -261,7 +261,7 @@ export default function NewYearPersonalTrainerPage() {
       </section>
 
       {/* Gift */}
-      <section className="py-14 md:py-20">
+      <section id="gift" className="scroll-mt-20 py-14 md:py-20">
         <div className="max-w-4xl mx-auto px-4 grid md:grid-cols-5 gap-8 items-center">
           <div className="md:col-span-3">
             <h2 className="text-2xl md:text-3xl font-bold text-white mb-4">Gift live training this Christmas</h2>

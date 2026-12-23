@@ -21,9 +21,11 @@ interface FireworksProps {
    */
   mode: 'burst' | 'ambient';
   className?: string;
+  /** `burst` only: remembers that this celebration already played in the browser session. */
+  sessionKey?: string;
 }
 
-export default function Fireworks({ mode, className = '' }: FireworksProps) {
+export default function Fireworks({ mode, className = '', sessionKey = BURST_SESSION_KEY }: FireworksProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [enabled, setEnabled] = useState(false);
 
@@ -32,12 +34,12 @@ export default function Fireworks({ mode, className = '' }: FireworksProps) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (mode === 'burst') {
       try {
-        if (sessionStorage.getItem(BURST_SESSION_KEY)) return;
-        sessionStorage.setItem(BURST_SESSION_KEY, '1');
+        if (sessionStorage.getItem(sessionKey)) return;
+        sessionStorage.setItem(sessionKey, '1');
       } catch {}
     }
     setEnabled(true);
-  }, [mode]);
+  }, [mode, sessionKey]);
 
   useEffect(() => {
     if (!enabled) return;

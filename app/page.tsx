@@ -47,6 +47,7 @@ import Diya from '@/components/diwali/Diya';
 import LazyVideo from '@/components/LazyVideo';
 import HomeCalculators from '@/components/HomeCalculators';
 import { useCart } from '@/contexts/CartContext';
+import { useSeason } from '@/lib/season';
 import {
   LOWEST_PLAN_PRICE,
   LOWEST_ELITE_PRICE,
@@ -61,6 +62,9 @@ import {
 
 const CheckoutDrawer = dynamic(() => import('@/components/CheckoutDrawer'), { ssr: false });
 const LoginModal = dynamic(() => import('@/components/LoginModal'), { ssr: false });
+// Christmas / New Year decoration: only downloaded on its dates (lib/season.ts)
+const SeasonalHero = dynamic(() => import('@/components/seasonal/Seasonal').then((m) => m.SeasonalHero), { ssr: false });
+const SeasonalGreeting = dynamic(() => import('@/components/seasonal/Seasonal').then((m) => m.SeasonalGreeting), { ssr: false });
 const AnniversarySale = dynamic(() => import('@/components/anniversary/AnniversarySale'));
 const AzaadiSpinWheel = dynamic(() => import('@/components/AzaadiSpinWheel'), { ssr: false });
 
@@ -108,6 +112,7 @@ const WHATSAPP_LIVE = `https://wa.me/917303484648?text=${encodeURIComponent('Hi 
 
 export default function Home() {
   const { addToCart } = useCart();
+  const season = useSeason();
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [dbPlanIds, setDbPlanIds] = useState<Record<string, number>>({});
   const [activePlanTab, setActivePlanTab] = useState<'gym' | 'home' | 'rehab' | 'live'>('gym');
@@ -1545,6 +1550,8 @@ export default function Home() {
           </svg>
         </div>
 
+        {season && <SeasonalHero season={season} />}
+
         {/* ========= MOBILE HERO (lg:hidden) ========= */}
         <div className="relative z-10 flex-1 flex flex-col lg:hidden pt-28">
           <motion.div
@@ -1845,6 +1852,8 @@ export default function Home() {
         </div>
       </section>
 
+
+      {season && <SeasonalGreeting season={season} />}
 
       {/* ========= DATE-AWARE SALE BANNER ========= */}
       {activeSale?.theme === 'anniversary' && (
