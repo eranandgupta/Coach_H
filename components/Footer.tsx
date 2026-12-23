@@ -1,64 +1,80 @@
 import Image from 'next/image';
 import { Instagram, Youtube, Mail, Phone, Facebook, Twitter, ArrowRight, ClipboardCheck, ShieldCheck } from 'lucide-react';
+import FooterLinks, { type FooterGroup } from '@/components/FooterLinks';
 import { WHATSAPP_ASSESSMENT } from '@/lib/whatsapp';
 
-// Internal links are kept intact (they matter for crawl depth / SEO) — only regrouped.
-const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
+// Every internal link matters for crawl depth / SEO: regroup, don't drop. Keep groups under ~10 links
+// so the columns stay even.
+const GROUPS: FooterGroup[] = [
   {
-    title: 'Programs',
+    title: 'Coaching plans',
     links: [
       { href: '/plans', label: 'Plans & Pricing' },
-      { href: '/online-personal-trainer', label: '1:1 Personal Training' },
-      { href: '/hindi-speaking-personal-trainer', label: 'Hindi-Speaking Trainer' },
-      { href: '/personal-trainer-cost-india', label: 'Personal Trainer Cost' },
-      { href: '/online-fitness-coach/prices', label: 'Prices in Your Currency' },
-      { href: '/new-year-fitness-plan', label: 'New Year Fitness Plan' },
-      { href: '/new-year-personal-trainer', label: 'New Year 1:1 Trainer' },
-      { href: '/online-personal-trainer-cost', label: 'Trainer Cost Worldwide' },
-      { href: '/vegetarian-personal-trainer', label: 'Vegetarian & Jain Trainer' },
-      { href: '/couples-personal-trainer', label: 'Couples Trainer' },
-      { href: '/online-personal-training-first-session', label: 'Your First Session' },
-      { href: '/personal-training-offer', label: 'Live 1:1 Offer' },
-      { href: '/online-vs-in-person-personal-trainer', label: 'Online vs In-Person Trainer' },
-      { href: '/personal-training-sessions-per-week', label: 'Sessions per Week' },
-      { href: '/wedding-fitness-plan', label: 'Wedding Fitness Plan' },
       { href: '/fitness-coaching-for/women', label: 'Coaching for Women' },
       { href: '/fitness-coaching-for/men', label: 'Coaching for Men' },
       { href: '/fitness-coaching-for/family', label: 'Couple & Family' },
       { href: '/fitness-coaching-for/seniors', label: 'Coaching for Seniors' },
       { href: '/fitness-coaching-for/working-professionals', label: 'For Working Professionals' },
+      { href: '/new-year-fitness-plan', label: 'New Year Fitness Plan' },
+      { href: '/wedding-fitness-plan', label: 'Wedding Fitness Plan' },
     ],
   },
   {
-    title: 'Resources',
+    title: 'Live 1:1 training',
     links: [
-      { href: '/blog', label: 'Blog' },
+      { href: '/online-personal-trainer', label: '1:1 Personal Training' },
+      { href: '/personal-training-offer', label: 'Live 1:1 Offer' },
+      { href: '/couples-personal-trainer', label: 'Couples Trainer' },
+      { href: '/hindi-speaking-personal-trainer', label: 'Hindi-Speaking Trainer' },
+      { href: '/vegetarian-personal-trainer', label: 'Vegetarian & Jain Trainer' },
+      { href: '/new-year-personal-trainer', label: 'New Year 1:1 Trainer' },
+    ],
+  },
+  {
+    title: 'Costs and guides',
+    links: [
+      { href: '/personal-trainer-cost-india', label: 'Personal Trainer Cost' },
+      { href: '/online-personal-trainer-cost', label: 'Trainer Cost Worldwide' },
+      { href: '/online-fitness-coach/prices', label: 'Prices in Your Currency' },
+      { href: '/online-personal-training-first-session', label: 'Your First Session' },
+      { href: '/online-personal-trainer-time-zones', label: 'Session Times by City' },
+      { href: '/personal-training-sessions-per-week', label: 'Sessions per Week' },
+      { href: '/online-vs-in-person-personal-trainer', label: 'Online vs In-Person Trainer' },
+    ],
+  },
+  {
+    title: 'Free tools and food',
+    links: [
       { href: '/tools', label: 'Fitness Calculators' },
       { href: '/calorie-calculator', label: 'Calorie Calculator' },
       { href: '/calories', label: 'Food Calorie Chart' },
-      { href: '/ramadan-fitness-plan', label: 'Ramadan Fitness Plan' },
-      { href: '/christmas-new-year-party-calories', label: 'Party Food & Drink Calories' },
-      { href: '/diwali-sweets-calories', label: 'Diwali Sweets Calories' },
       { href: '/diet-plans', label: 'Indian Diet Plans' },
       { href: '/workout-plans', label: 'Free Workout Plans' },
       { href: '/exercises', label: 'Exercise Library' },
-      // /assessment is the post-signup form for logged-in clients; visitors chat on WhatsApp instead.
-      { href: WHATSAPP_ASSESSMENT, label: 'Free Assessment' },
-      { href: '/about', label: 'About Coach Himanshu' },
-      { href: '/dashboard', label: 'Member Dashboard' },
+      { href: '/christmas-new-year-party-calories', label: 'Party Food & Drink Calories' },
+      { href: '/diwali-sweets-calories', label: 'Diwali Sweets Calories' },
+      { href: '/ramadan-fitness-plan', label: 'Ramadan Fitness Plan' },
     ],
   },
   {
-    title: 'Legal',
+    title: 'Coach Himanshu',
     links: [
-      { href: '/privacy-policy', label: 'Privacy Policy' },
-      { href: '/terms-of-service', label: 'Terms of Service' },
-      { href: '/refund-policy', label: 'Refund Policy' },
-      { href: '/cancellation-policy', label: 'Cancellation' },
-      { href: '/disclaimer', label: 'Disclaimer' },
+      { href: '/about', label: 'About Coach Himanshu' },
+      { href: '/blog', label: 'Blog' },
+      // /assessment is the post-signup form for logged-in clients; visitors chat on WhatsApp instead.
+      { href: WHATSAPP_ASSESSMENT, label: 'Free Assessment' },
+      { href: '/dashboard', label: 'Member Dashboard' },
       { href: '/contact', label: 'Contact' },
     ],
   },
+];
+
+const LEGAL = [
+  { href: '/privacy-policy', label: 'Privacy Policy' },
+  { href: '/terms-of-service', label: 'Terms of Service' },
+  { href: '/refund-policy', label: 'Refund Policy' },
+  { href: '/cancellation-policy', label: 'Cancellation' },
+  { href: '/disclaimer', label: 'Disclaimer' },
 ];
 
 const SOCIALS = [
@@ -100,9 +116,9 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-12 gap-x-6 gap-y-9 mb-10 md:mb-14">
-          {/* Brand */}
-          <div className="col-span-2 md:col-span-4">
+        {/* Brand and contact */}
+        <div className="mb-8 flex flex-col gap-6 md:mb-10 md:flex-row md:items-end md:justify-between md:gap-10">
+          <div>
             <a href="/" aria-label="Coach Himanshu — Home" className="inline-block">
               <Image
                 src="https://ik.imagekit.io/oeagl0l4x/public/logo.png?tr=w-200,q-80,f-auto"
@@ -112,27 +128,24 @@ export default function Footer() {
                 className="theme-logo object-cover w-[110px] h-[58px] -ml-1"
               />
             </a>
-            <p className="mt-3 text-sm text-gray-400 leading-relaxed max-w-sm">
+            <p className="mt-3 text-sm text-gray-400 leading-relaxed max-w-md">
               NASM Certified Bodybuilding Coach &amp; Fitness Educator with 6+ professional diplomas. Making fitness
               guidance affordable, accessible and science-backed.
             </p>
+          </div>
 
-            <div className="mt-5 space-y-2.5">
-              <a href="mailto:info@coachhimanshu.com" className="group flex items-center gap-2.5 text-sm text-gray-300 hover:text-white transition-colors w-fit">
-                <span className="w-8 h-8 rounded-lg bg-white/[0.05] ring-1 ring-white/[0.08] flex items-center justify-center text-brand-blue group-hover:bg-brand-blue/15">
-                  <Mail className="w-4 h-4" />
-                </span>
+          <div className="flex flex-col gap-3 md:shrink-0 md:items-end">
+            <div className="flex flex-col sm:flex-row sm:gap-6">
+              <a href="mailto:info@coachhimanshu.com" className="inline-flex min-h-[44px] w-fit items-center gap-2.5 text-[15px] text-gray-300 transition-colors hover:text-white">
+                <Mail className="h-[18px] w-[18px] text-brand-blue" aria-hidden />
                 info@coachhimanshu.com
               </a>
-              <a href="tel:+917303484648" className="group flex items-center gap-2.5 text-sm text-gray-300 hover:text-white transition-colors w-fit">
-                <span className="w-8 h-8 rounded-lg bg-white/[0.05] ring-1 ring-white/[0.08] flex items-center justify-center text-brand-blue group-hover:bg-brand-blue/15">
-                  <Phone className="w-4 h-4" />
-                </span>
+              <a href="tel:+917303484648" className="inline-flex min-h-[44px] w-fit items-center gap-2.5 text-[15px] text-gray-300 transition-colors hover:text-white">
+                <Phone className="h-[18px] w-[18px] text-brand-blue" aria-hidden />
                 +91 73034 84648
               </a>
             </div>
-
-            <div className="mt-5 flex gap-2">
+            <div className="flex gap-2">
               {SOCIALS.map(({ href, label, icon: Icon }) => (
                 <a
                   key={label}
@@ -140,46 +153,33 @@ export default function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="w-9 h-9 rounded-full bg-white/[0.05] ring-1 ring-white/[0.08] flex items-center justify-center text-gray-400 hover:text-white hover:bg-brand-blue hover:ring-brand-blue transition-colors"
+                  className="flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.05] text-gray-400 ring-1 ring-white/[0.08] transition-colors hover:bg-brand-blue hover:text-white hover:ring-brand-blue"
                 >
-                  <Icon className="w-4 h-4" />
+                  <Icon className="h-[18px] w-[18px]" />
                 </a>
               ))}
             </div>
           </div>
-
-          {/* Link columns */}
-          {COLUMNS.map((col, i) => (
-            <nav
-              key={col.title}
-              aria-label={col.title}
-              className={['md:col-span-3 md:col-start-6', 'md:col-span-2', 'col-span-2 sm:col-span-1 md:col-span-2'][i]}
-            >
-              <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-gray-500 mb-4">{col.title}</h3>
-              <ul className={i === 2 ? 'grid grid-cols-2 gap-x-6 gap-y-2.5 sm:block sm:space-y-2.5' : 'space-y-2.5'}>
-                {col.links.map((l) => (
-                  <li key={l.href}>
-                    <a
-                      href={l.href}
-                      {...(l.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                      className="text-sm text-gray-300 hover:text-brand-blue transition-colors"
-                    >
-                      {l.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ))}
         </div>
 
-        {/* Bottom bar */}
-        <div className="pt-6 border-t border-white/[0.06] flex flex-col-reverse md:flex-row md:items-center md:justify-between gap-3">
-          <p className="text-xs text-gray-500">&copy; {new Date().getFullYear()} Coach Himanshu. All rights reserved.</p>
-          <p className="inline-flex items-center gap-1.5 text-xs text-gray-500">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-            NASM certified · Secure payments via Cashfree
-          </p>
+        <FooterLinks groups={GROUPS} />
+
+        {/* Bottom bar. Right padding keeps the last line clear of the floating WhatsApp button. */}
+        <div className="flex flex-col gap-4 pt-6 md:border-t md:border-white/[0.08] md:pr-20 lg:flex-row lg:items-center lg:justify-between 2xl:pr-0">
+          <nav aria-label="Legal" className="flex flex-wrap gap-x-5 md:gap-x-6">
+            {LEGAL.map((l) => (
+              <a key={l.href} href={l.href} className="inline-flex min-h-[44px] items-center text-[13px] text-gray-400 transition-colors hover:text-white md:min-h-[32px]">
+                {l.label}
+              </a>
+            ))}
+          </nav>
+          <div className="flex flex-col gap-2 pr-20 text-xs text-gray-500 md:flex-row md:gap-6 md:pr-0">
+            <p className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden />
+              NASM certified · Secure payments via Cashfree
+            </p>
+            <p>&copy; {new Date().getFullYear()} Coach Himanshu. All rights reserved.</p>
+          </div>
         </div>
       </div>
     </footer>
