@@ -213,6 +213,11 @@ const withPWA = require('next-pwa')({
 });
 
 const nextConfig = {
+  // Keep ETags off. Next 13 stores the response status with every timed-refresh (ISR) page: if a
+  // returning visitor's If-None-Match request triggers the refresh, the 304 it sent is cached and
+  // everyone after gets an empty 304 (Safari downloads it as a file) until the next deploy.
+  // Happened live to /online-personal-trainer and /new-year-personal-trainer, 27 Dec 2026.
+  generateEtags: false,
   eslint: {
     ignoreDuringBuilds: true,
   },
