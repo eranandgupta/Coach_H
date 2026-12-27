@@ -57,6 +57,7 @@ import { isElitePlan, subscriptionDisplayStatus, isSubscriptionCurrentlyActive }
 import CreateClientModal from '@/components/admin/CreateClientModal';
 import RenewSubscriptionModal from '@/components/admin/RenewSubscriptionModal';
 import AdjustDaysModal from '@/components/admin/AdjustDaysModal';
+import PlanPauseControl from '@/components/admin/PlanPauseControl';
 import ActivateSubscriptionModal from '@/components/admin/ActivateSubscriptionModal';
 import CreatePromoCodeModal from '@/components/admin/CreatePromoCodeModal';
 import InvoicePreviewModal from '@/components/admin/InvoicePreviewModal';
@@ -90,6 +91,9 @@ interface Subscription {
   status: string;
   startDate: string;
   endDate: string;
+  pausedAt?: string | null;
+  pauseDaysUsed?: number;
+  bonusSessions?: number;
   transactionId: string | null;
   paymentMode: string | null;
   razorpayPaymentId: string | null;
@@ -841,6 +845,17 @@ export default function AdminDashboard() {
                                   {client.subscriptions?.[0]?.razorpayPaymentId && (
                                     <p className="text-xs text-gray-500 font-mono mt-0.5">Txn: {client.subscriptions[0].razorpayPaymentId}</p>
                                   )}
+                                  {(() => {
+                                    const running = client.subscriptions?.find(isSubActive);
+                                    return running ? (
+                                      <PlanPauseControl
+                                        sub={running}
+                                        clientName={client.name || 'this client'}
+                                        onDone={() => { fetchClients(); fetchSubscriptions(); }}
+                                        className="mt-2 max-w-sm"
+                                      />
+                                    ) : null;
+                                  })()}
                                 </div>
                               </div>
                               <div className="flex gap-2 flex-wrap justify-end min-w-0">
@@ -1036,6 +1051,12 @@ export default function AdminDashboard() {
                                     <CalendarCog className="h-3 w-3" /> Adjust
                                   </button>
                                 </div>
+                                <PlanPauseControl
+                                  sub={sub}
+                                  clientName={sub.user.name || 'this client'}
+                                  onDone={() => { fetchClients(); fetchSubscriptions(); }}
+                                  className="mt-2"
+                                />
                               </td>
                             </tr>
                           ))}

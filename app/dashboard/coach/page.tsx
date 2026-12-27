@@ -43,6 +43,7 @@ import ClientManagementModal from '@/components/forms/ClientManagementModal';
 import SubscriptionManagementModal from '@/components/forms/SubscriptionManagementModal';
 import RenewSubscriptionModal from '@/components/admin/RenewSubscriptionModal';
 import AdjustDaysModal from '@/components/admin/AdjustDaysModal';
+import PlanPauseControl from '@/components/admin/PlanPauseControl';
 import ActivateSubscriptionModal from '@/components/admin/ActivateSubscriptionModal';
 import ClientDetailModal from '@/components/forms/ClientDetailModal';
 import ProgressWatchList from '@/components/progress/ProgressWatchList';
@@ -888,6 +889,13 @@ export default function CoachDashboard() {
                             </div>
                           );
                         })()}
+
+                        <PlanPauseControl
+                          sub={sub}
+                          clientName={client.name || 'this client'}
+                          onDone={fetchDashboardData}
+                          className="mt-3"
+                        />
 
                         <div className="grid grid-cols-[1fr_1fr_1fr_auto_auto] items-center gap-1 mt-3">
                           {hasCoverage ? (

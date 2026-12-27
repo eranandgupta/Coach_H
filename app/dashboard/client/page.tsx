@@ -937,6 +937,12 @@ export default function ClientDashboard() {
             </div>
           )}
 
+          {isSubscriptionActive && !isPaused && hasUsedPause && maxPauseDays > 0 && (
+            <p className="mt-3 text-xs text-gray-400">
+              You have used the pause for this plan. When you renew, your new plan&apos;s own pause applies.
+            </p>
+          )}
+
           {showPauseConfirm && (
             <div className="mt-3 p-3 bg-yellow-500/10 border border-yellow-500/20 rounded-xl">
               <p className="text-yellow-400 text-sm font-semibold mb-1">Confirm Pause</p>

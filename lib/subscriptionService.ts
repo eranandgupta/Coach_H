@@ -6,6 +6,7 @@ import {
   eliteSessionsExhausted,
   getEffectiveTotalSessions,
   getMaxPauseDays,
+  pauseDaysAccrued,
   pauseGraceEnd,
   type RenewalSource,
 } from './planUtils';
@@ -251,6 +252,83 @@ export async function hasRenewalAfter(db: Db, sub: { id: number; userId: number;
     select: { id: true },
   });
   return !!later;
+}
+
+export type PauseResult =
+  | { ok: true; subscription: any; days: number }
+  | { ok: false; status: number; error: string };
+
+/**
+ * Pause and start (resume) a client's running plan. The client's own buttons and the coach/admin
+ * ones both come through here, so everyone follows the same published rules (lib/legal.ts
+ * PAUSE_RULES): one pause per plan, up to getMaxPauseDays. The pause belongs to the subscription
+ * row, so a renewed plan comes with its own unused pause.
+ * Pass `subscriptionId` (staff) to act only if that row is still the client's current plan.
+ */
+export async function pausePlan(
+  db: Db,
+  userId: number,
+  opts: { subscriptionId?: number; now?: Date } = {}
+): Promise<PauseResult> {
+  const now = opts.now ?? new Date();
+  const sub = await findCurrentSubscription(db, userId, now);
+  if (!sub) return { ok: false, status: 404, error: 'No active subscription found' };
+  if (opts.subscriptionId && sub.id !== opts.subscriptionId) {
+    return { ok: false, status: 409, error: `This is not the plan running now. The current plan is "${sub.plan.name}".` };
+  }
+  const maxDays = getMaxPauseDays(sub.plan.duration, sub.plan.name);
+  if (maxDays === 0) return { ok: false, status: 400, error: 'Pause is not available for this plan' };
+  if (sub.status === 'paused') return { ok: false, status: 400, error: 'Subscription is already paused' };
+  if (sub.pauseDaysUsed > 0) {
+    return { ok: false, status: 400, error: 'The pause for this plan has already been used. A renewed plan comes with a new one.' };
+  }
+
+  // Conditional, so a double-submit can't pause twice.
+  const { count } = await db.userSubscription.updateMany({
+    where: { id: sub.id, status: 'active', pauseDaysUsed: 0 },
+    data: { status: 'paused', pausedAt: now },
+  });
+  if (!count) return { ok: false, status: 409, error: 'Subscription is already paused' };
+  const subscription = await db.userSubscription.findUnique({ where: { id: sub.id }, include: { plan: true } });
+  return { ok: true, subscription, days: maxDays };
+}
+
+/** Ends a pause: the days paused (capped at the plan's maximum) are added to the end date, once. */
+export async function resumePlan(
+  db: Db,
+  userId: number,
+  opts: { subscriptionId?: number; now?: Date } = {}
+): Promise<PauseResult> {
+  const now = opts.now ?? new Date();
+  const sub = await db.userSubscription.findFirst({
+    where: {
+      userId,
+      ...(opts.subscriptionId ? { id: opts.subscriptionId } : {}),
+      status: 'paused',
+      pausedAt: { not: null },
+      startDate: { lte: now },
+    },
+    include: { plan: true },
+    orderBy: { createdAt: 'desc' },
+  });
+  if (!sub || !sub.pausedAt) return { ok: false, status: 404, error: 'No paused subscription found' };
+
+  // At least 1, so a pause started and ended in the same instant still counts as used.
+  const days = Math.max(1, pauseDaysAccrued(sub, now));
+  const endDate = new Date(new Date(sub.endDate).getTime() + days * MS_PER_DAY);
+
+  // Conditional on the pause we read, so the extension is applied exactly once even if two people
+  // press Start together or the auto-resume in reconcileSubscriptions runs at the same moment.
+  const { count } = await db.userSubscription.updateMany({
+    where: { id: sub.id, status: 'paused', pausedAt: sub.pausedAt },
+    data: { status: 'active', pausedAt: null, pauseDaysUsed: days, endDate },
+  });
+  if (!count) return { ok: false, status: 404, error: 'No paused subscription found' };
+
+  // A renewal queued at the old end date now overlaps the extended plan: push it back.
+  await pushQueuedAfter(db, { ...sub, endDate }, now);
+  const subscription = await db.userSubscription.findUnique({ where: { id: sub.id }, include: { plan: true } });
+  return { ok: true, subscription, days };
 }
 
 export interface ReconcileResult {
