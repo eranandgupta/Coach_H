@@ -4,8 +4,8 @@
  * Privacy text changes in substance — each payment records the version the client accepted.
  */
 
-export const TERMS_VERSION = '2026-10-27';
-export const TERMS_UPDATED_LABEL = '27 October 2026';
+export const TERMS_VERSION = '2026-12-31';
+export const TERMS_UPDATED_LABEL = '31 December 2026';
 
 export const BUSINESS = {
   tradeName: 'Coach Himanshu',

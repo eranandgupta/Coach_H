@@ -21,10 +21,10 @@ import type { AuthUser } from './middleware';
  *   PAYGLOCAL_PUBLIC_KEY_ID   part before the first "_" in that file's name
  */
 
-function fileSettings(): Record<string, string> {
+function readSettingsFile(name: string): Record<string, string> {
   try {
     // Not os.homedir(): Hostinger starts the app with HOME set to the domain's folder.
-    const text = fs.readFileSync(path.join(os.userInfo().homedir, 'payglocal', 'settings.env'), 'utf8');
+    const text = fs.readFileSync(path.join(os.userInfo().homedir, 'payglocal', name), 'utf8');
     return Object.fromEntries(
       text.split('\n').flatMap((line) => {
         const m = line.match(/^(PAYGLOCAL_[A-Z_]+)=(.*)$/);
@@ -35,6 +35,10 @@ function fileSettings(): Record<string, string> {
     return {}; // no file: PayGlocal is simply not set up here
   }
 }
+
+// switch.txt holds only PAYGLOCAL_ENABLED and wins over settings.env. It is separate because
+// Hostinger's file tools refuse to edit a file that contains secrets.
+const fileSettings = () => ({ ...readSettingsFile('settings.env'), ...readSettingsFile('switch.txt') });
 
 export function payglocalSetting(name: string): string | undefined {
   return process.env[name]?.trim() || fileSettings()[name] || undefined;

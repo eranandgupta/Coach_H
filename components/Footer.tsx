@@ -177,7 +177,7 @@ export default function Footer() {
           <div className="flex flex-col gap-2 pr-20 text-xs text-gray-500 md:flex-row md:gap-6 md:pr-0">
             <p className="inline-flex items-center gap-1.5">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden />
-              NASM certified · Secure payments via Cashfree
+              NASM certified · Secure payments via Cashfree and PayGlocal
             </p>
             <p>&copy; {new Date().getFullYear()} Coach Himanshu. All rights reserved.</p>
           </div>

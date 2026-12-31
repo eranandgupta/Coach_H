@@ -26,7 +26,7 @@ export default function PrivacyPolicy() {
         </Sub>
         <Sub title="2.2 Collected automatically">
           <List items={[
-            'Order records: plan, amount, order and payment IDs, payment time and status (from Cashfree Payments).',
+            'Order records: plan, amount, order and payment IDs, payment time and status (from Cashfree Payments or PayGlocal).',
             'Policy acceptance record: the version of our terms you accepted, with date, time and IP address.',
             'Login records: date, time, IP address and browser / device of each sign-in.',
             'Service records: plans delivered to you and Elite 1:1 sessions confirmed by your trainer.',
@@ -35,7 +35,7 @@ export default function PrivacyPolicy() {
         </Sub>
         <P>
           We do <strong className="text-white">not</strong> receive or store your card number, CVV, UPI PIN or bank login.
-          These are handled entirely by Cashfree Payments, a PCI-DSS compliant payment gateway.
+          These are handled entirely by the payment gateway you choose at checkout: Cashfree Payments or PayGlocal.
         </P>
       </Section>
 
@@ -59,7 +59,7 @@ export default function PrivacyPolicy() {
       <Section n={4} title="Who we share it with">
         <P>We never sell your data. We share it only with:</P>
         <List items={[
-          'Cashfree Payments — to process payments, refunds and disputes.',
+          'Cashfree Payments and PayGlocal — to process payments, refunds and disputes.',
           'Our hosting and infrastructure providers — Vercel (website hosting), Hostinger (database and email, India) and ImageKit (images).',
           'Google Analytics — anonymised usage statistics.',
           'Our coaches and trainers — only the data needed to coach you.',

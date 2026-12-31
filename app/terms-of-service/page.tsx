@@ -60,7 +60,7 @@ export default function TermsOfService() {
         <List items={[
           <>Current plans, durations and prices are shown on our <A href="/plans">plans page</A> and at checkout. The price and period shown at checkout when you pay are the ones that apply to your order.</>,
           'Prices are in Indian Rupees (INR) and include any applicable taxes unless stated otherwise.',
-          'Payment is taken in full, in advance, through Cashfree Payments. We never see or store your card or UPI credentials.',
+          'Payment is taken in full, in advance, through Cashfree Payments or PayGlocal. We never see or store your card or UPI credentials.',
           'Every plan is a one-time payment. There are no automatic renewals or recurring charges.',
           'Sale prices and promo codes apply only within their stated period and cannot be applied after purchase.',
           'Renewing early adds the new plan after your current one ends, so no paid time is lost.',

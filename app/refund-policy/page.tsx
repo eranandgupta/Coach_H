@@ -91,7 +91,7 @@ export default function RefundPolicy() {
       <Section n={6} title="Payments made outside the official checkout">
         <P>
           We are only responsible for payments made through the checkout on coachhimanshu.com (processed by Cashfree
-          Payments) or to official accounts confirmed in writing by us. Money paid directly to an individual trainer or
+          Payments or PayGlocal) or to official accounts confirmed in writing by us. Money paid directly to an individual trainer or
           any other person is at your own risk and is not covered by this policy.
         </P>
       </Section>
