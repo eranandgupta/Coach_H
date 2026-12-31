@@ -405,6 +405,7 @@ function getInternationalPages(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/online-fitness-coach/prices`, lastModified: now, changeFrequency: 'monthly', priority: 0.85 },
     // New Year live 1:1 personal trainer (Christmas gift + Jan–Mar block)
     { url: `${baseUrl}/new-year-personal-trainer`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${baseUrl}/new-year-fitness-resolutions`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
     { url: `${baseUrl}/online-personal-trainer-cost`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
     { url: `${baseUrl}/vegetarian-personal-trainer`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${baseUrl}/couples-personal-trainer`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },

@@ -333,6 +333,7 @@ export default function NewYearPersonalTrainerPage() {
             <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">Keep reading</h3>
             <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
               <Link href="/new-year-fitness-plan" className="text-brand-blue hover:text-brand-gold">Free New Year fitness plan</Link>
+              <Link href="/new-year-fitness-resolutions" className="text-brand-blue hover:text-brand-gold">20 fitness resolution ideas</Link>
               <Link href="/christmas-new-year-party-calories" className="text-brand-blue hover:text-brand-gold">Party food and drink calories</Link>
               <Link href="/online-personal-trainer" className="text-brand-blue hover:text-brand-gold">Live 1:1 personal training</Link>
               <Link href="/personal-training-sessions-per-week" className="text-brand-blue hover:text-brand-gold">3 or 6 sessions a week?</Link>

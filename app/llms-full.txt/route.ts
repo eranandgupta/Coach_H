@@ -1,3 +1,4 @@
+import { IDEAS, RES_URL, resolutionFaqs } from '@/lib/resolutions';
 import { prisma } from '@/lib/prisma';
 import { PLAN_GROUPS, ALL_PLANS } from '@/lib/plans';
 import { FITNESS_TOOLS, TOOLS_BASE } from '@/lib/fitnessTools';
@@ -172,6 +173,9 @@ export async function GET() {
     ...nyHubFaqs().map((f) => `**${f.question}**\n${f.answer}`),
     '',
     ...NY_AUDIENCES.flatMap((a) => [`### ${a.navLabel}`, `${NY_BASE}/${a.slug}`, a.intro, ...a.focus.map((f) => `- ${f.title}: ${f.text}`), ...a.faqs.map((f) => `**${f.question}**\n${f.answer}`), '']),
+    `### Fitness resolution ideas\n${RES_URL}`,
+    ...IDEAS.map((g) => `- ${g.title}: ${g.items.map((i) => `${i.text} (busy day: ${i.busy.toLowerCase()})`).join('; ')}`),
+    ...resolutionFaqs().map((f) => `**${f.question}**\n${f.answer}`),
   ].join('\n');
 
   // Wedding countdown — the same computed ranges and phases the /wedding-fitness-plan pages show.

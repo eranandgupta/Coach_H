@@ -208,6 +208,7 @@ export default function TimeZonesPage() {
             <div className="flex flex-wrap gap-x-6 text-sm [&>a]:inline-flex [&>a]:min-h-[44px] [&>a]:items-center [&>a]:text-brand-blue">
               <Link href="/online-personal-trainer">Live 1:1 personal training</Link>
               <Link href="/online-personal-training-first-session">What to expect in your first session</Link>
+              <Link href="/new-year-fitness-resolutions">New Year&apos;s fitness resolutions</Link>
               <Link href="/online-vs-in-person-personal-trainer">Online vs in-person trainer</Link>
               <Link href="/hindi-speaking-personal-trainer">Training in Hindi</Link>
             </div>

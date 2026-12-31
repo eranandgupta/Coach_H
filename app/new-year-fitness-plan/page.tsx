@@ -106,6 +106,9 @@ export default function NewYearHub() {
           <ResearchBlock />
           <h3 className="mt-10 mb-4 text-xl font-bold text-white">Write Your Resolution as Something to Do</h3>
           <ApproachTable />
+          <p className="mt-6 text-gray-300">
+            Need an idea? See <Link href="/new-year-fitness-resolutions" className="text-brand-blue underline">20 fitness resolutions and write yours in one sentence</Link>.
+          </p>
         </div>
       </section>
 

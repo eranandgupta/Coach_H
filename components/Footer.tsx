@@ -16,6 +16,7 @@ const GROUPS: FooterGroup[] = [
       { href: '/fitness-coaching-for/seniors', label: 'Coaching for Seniors' },
       { href: '/fitness-coaching-for/working-professionals', label: 'For Working Professionals' },
       { href: '/new-year-fitness-plan', label: 'New Year Fitness Plan' },
+      { href: '/new-year-fitness-resolutions', label: 'Fitness Resolutions' },
       { href: '/wedding-fitness-plan', label: 'Wedding Fitness Plan' },
     ],
   },

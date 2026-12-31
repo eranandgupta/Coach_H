@@ -21,8 +21,8 @@ const COPY: Record<Season, { title: string; body: string; link: string; href: st
   'new-year-eve': {
     title: '2027 is almost here',
     body: 'Pick one habit you can keep in January, and start it this week.',
-    link: 'Plan your January start',
-    href: '/new-year-personal-trainer#enquiry',
+    link: 'Write your resolution',
+    href: '/new-year-fitness-resolutions#write',
   },
   'new-year': {
     title: 'Happy New Year 2027',
