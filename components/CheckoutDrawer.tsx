@@ -8,6 +8,8 @@ import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { loadCashfreeSdk, openCashfreeCheckout } from '@/lib/cashfreeCheckout';
 import { TERMS_VERSION } from '@/lib/legal';
+import GatewayPicker, { type Gateway } from '@/components/GatewayPicker';
+import { usePayglocalOption } from '@/hooks/usePayglocalOption';
 
 const COUNTRY_CODES = [
   { code: '+91', name: 'India', short: 'IN' },
@@ -288,6 +290,18 @@ const handleApplyPromo = async () => {
   };
 
 const [isProcessingPayment, setIsProcessingPayment] = useState(false);
+  const [chosenGateway, setGateway] = useState<Gateway | null>(null);
+  const payglocalAvailable = usePayglocalOption(isCheckoutOpen);
+  // Foreign cards often fail on Cashfree, so clients abroad start on PayGlocal.
+  const international = formData.countryCode !== 'IN';
+  const gateway: Gateway = payglocalAvailable ? chosenGateway ?? (international ? 'payglocal' : 'cashfree') : 'cashfree';
+
+  // Pressing Back from PayGlocal's page can restore this page with the button still spinning.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => { if (e.persisted) setIsProcessingPayment(false); };
+    window.addEventListener('pageshow', onShow);
+    return () => window.removeEventListener('pageshow', onShow);
+  }, []);
 
   // Preload Cashfree checkout so the popup opens instantly
   useEffect(() => {
@@ -300,12 +314,28 @@ const [isProcessingPayment, setIsProcessingPayment] = useState(false);
 
     setIsProcessingPayment(true);
     const dialCode = COUNTRY_CODES.find(c => c.short === formData.countryCode)?.code || '+91';
+    const partner2Phone = formData.partner2Whatsapp ? `${COUNTRY_CODES.find(c => c.short === formData.partner2CountryCode)?.code || '+91'} ${formData.partner2Whatsapp}` : '';
+    const token = localStorage.getItem('token');
 
     try {
       const orderRes = await fetch('/api/payment/create-order', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(gateway === 'payglocal' && token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({
+          // PayGlocal leaves this page, so everything needed to activate the plan goes up front.
+          ...(gateway === 'payglocal'
+            ? {
+                gateway,
+                notes: formData.notes,
+                partner2Name: formData.partner2Name,
+                partner2Email: formData.partner2Email,
+                partner2Whatsapp: partner2Phone,
+                partner2Goal: formData.partner2Goal,
+              }
+            : {}),
           amount: getFinalTotal(),
           promoCode: appliedPromo?.promoCode?.code || null,
           planId: plan.id,
@@ -325,6 +355,10 @@ const [isProcessingPayment, setIsProcessingPayment] = useState(false);
       }
 
       const orderData = await orderRes.json();
+      if (orderData.redirectUrl) {
+        window.location.href = orderData.redirectUrl; // comes back to /payment/return
+        return;
+      }
       const result = await openCashfreeCheckout(orderData.paymentSessionId, orderData.mode);
       // In-app browsers can't show the popup; Cashfree sends them to /payment/return instead.
       if (result.redirect) return;
@@ -346,7 +380,7 @@ const [isProcessingPayment, setIsProcessingPayment] = useState(false);
             notes: formData.notes,
             partner2Name: formData.partner2Name,
             partner2Email: formData.partner2Email,
-            partner2Whatsapp: formData.partner2Whatsapp ? `${COUNTRY_CODES.find(c => c.short === formData.partner2CountryCode)?.code || '+91'} ${formData.partner2Whatsapp}` : '',
+            partner2Whatsapp: partner2Phone,
             partner2Goal: formData.partner2Goal,
           }),
         });
@@ -883,7 +917,12 @@ const [isProcessingPayment, setIsProcessingPayment] = useState(false);
                     </div>
                   </div>
 
+                  {payglocalAvailable && (
+                    <GatewayPicker international={international} value={gateway} onChange={setGateway} disabled={isProcessingPayment} />
+                  )}
+
                   {/* Payment Methods Info */}
+                  {gateway === 'cashfree' && (
                   <div className="bg-brand-blue/10 border border-brand-blue/30 rounded-xl p-5">
                     <h4 className="text-white font-semibold mb-3">Secure Payment via Cashfree</h4>
                     <div className="grid grid-cols-2 gap-2 mb-4">
@@ -897,6 +936,7 @@ const [isProcessingPayment, setIsProcessingPayment] = useState(false);
                       Your payment is secured by Cashfree Payments with 256-bit SSL encryption. Your account will be activated instantly after payment.
                     </p>
                   </div>
+                  )}
 
                   {/* Need Help */}
                   <div className="text-center">

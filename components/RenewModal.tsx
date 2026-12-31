@@ -5,6 +5,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Check, Loader2, RefreshCw, ShieldCheck } from 'lucide-react';
 import { loadCashfreeSdk, openCashfreeCheckout } from '@/lib/cashfreeCheckout';
 import { TERMS_VERSION } from '@/lib/legal';
+import GatewayPicker, { isInternationalPhone, type Gateway } from '@/components/GatewayPicker';
+import { usePayglocalOption } from '@/hooks/usePayglocalOption';
 import { applyPercent, formatINR, getSalePercent } from '@/lib/pricing';
 import { useLoyaltyPrices } from '@/hooks/useLoyaltyPrices';
 
@@ -37,6 +39,18 @@ export default function RenewModal({ isOpen, onClose, user, onRenewed }: RenewMo
   const [done, setDone] = useState(false);
   const [error, setError] = useState('');
   const loyaltyPrices = useLoyaltyPrices(isOpen);
+  const [chosenGateway, setGateway] = useState<Gateway | null>(null);
+  const payglocalAvailable = usePayglocalOption(isOpen);
+  // Foreign cards often fail on Cashfree, so clients abroad start on PayGlocal.
+  const international = isInternationalPhone(user?.phone);
+  const gateway: Gateway = payglocalAvailable ? chosenGateway ?? (international ? 'payglocal' : 'cashfree') : 'cashfree';
+
+  // Pressing Back from PayGlocal's page can restore this page with the button still spinning.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => { if (e.persisted) setProcessing(false); };
+    window.addEventListener('pageshow', onShow);
+    return () => window.removeEventListener('pageshow', onShow);
+  }, []);
 
   // Preload Cashfree checkout so the popup opens instantly.
   useEffect(() => {
@@ -98,6 +112,7 @@ export default function RenewModal({ isOpen, onClose, user, onRenewed }: RenewMo
           Authorization: `Bearer ${localStorage.getItem('token') ?? ''}`,
         },
         body: JSON.stringify({
+          gateway,
           amount: priceOf(selectedPlan),
           planId: selectedPlan.id,
           planName: selectedPlan.name,
@@ -113,6 +128,10 @@ export default function RenewModal({ isOpen, onClose, user, onRenewed }: RenewMo
         throw new Error(errData.error || 'Failed to start payment. Please try again.');
       }
       const orderData = await orderRes.json();
+      if (orderData.redirectUrl) {
+        window.location.href = orderData.redirectUrl; // comes back to /payment/return
+        return;
+      }
 
       const result = await openCashfreeCheckout(orderData.paymentSessionId, orderData.mode);
       // In-app browsers can't show the popup; Cashfree sends them to /payment/return instead.
@@ -275,6 +294,12 @@ export default function RenewModal({ isOpen, onClose, user, onRenewed }: RenewMo
                   </div>
                 )}
 
+                {payglocalAvailable && (
+                  <div className="mb-4">
+                    <GatewayPicker international={international} value={gateway} onChange={setGateway} disabled={processing} />
+                  </div>
+                )}
+
                 {error && (
                   <p className="text-red-400 text-xs mb-3 leading-relaxed">{error}</p>
                 )}
@@ -309,7 +334,7 @@ export default function RenewModal({ isOpen, onClose, user, onRenewed }: RenewMo
                 </button>
 
                 <p className="flex items-center justify-center gap-1.5 text-[11px] text-gray-500 mt-3">
-                  <ShieldCheck size={13} /> Secure payment via Cashfree
+                  <ShieldCheck size={13} /> Secure payment via {gateway === 'payglocal' ? 'PayGlocal' : 'Cashfree'}
                 </p>
               </div>
             )}

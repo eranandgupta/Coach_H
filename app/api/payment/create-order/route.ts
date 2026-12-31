@@ -8,14 +8,11 @@ import { getPlanPrice } from '@/lib/pricing';
 import { getLoyaltyPrices } from '@/lib/loyalty';
 import { cashfreeMode, cashfreePhone, createCashfreeOrder } from '@/lib/cashfree';
 import { TERMS_VERSION } from '@/lib/legal';
+import { payglocalAvailableTo } from '@/lib/payglocal';
+import { createPayglocalOrder } from '@/lib/payglocalOrders';
+import { siteOrigin } from '@/lib/siteOrigin';
 
 export const dynamic = 'force-dynamic';
-
-/** Public origin of the site: SITE_URL when configured, else the request's own origin. */
-function siteOrigin(request: NextRequest): string {
-  const configured = process.env.SITE_URL?.trim().replace(/\/+$/, '');
-  return configured || request.nextUrl.origin;
-}
 
 export async function POST(request: NextRequest) {
   try {
@@ -94,6 +91,32 @@ export async function POST(request: NextRequest) {
       ? { termsVersion: String(termsVersion || TERMS_VERSION), termsAcceptedAt: new Date().toISOString(), checkoutIp }
       : { termsVersion: 'not-recorded', termsAcceptedAt: '', checkoutIp };
 
+    if (body.gateway === 'payglocal') {
+      if (!payglocalAvailableTo(authUser)) {
+        return NextResponse.json({ error: 'This payment option is not available right now.' }, { status: 400 });
+      }
+      const text = (v: unknown, max = 255) => String(v ?? '').trim().slice(0, max);
+      const pgOrder = await createPayglocalOrder({
+        plan,
+        amount: Math.round(requested * 100) / 100,
+        email: text(email),
+        origin: siteOrigin(request),
+        details: {
+          name: text(name),
+          phone: text(phone),
+          goal: text(goal, 190),
+          notes: text(body.notes, 5000),
+          partner2Name: text(body.partner2Name),
+          partner2Whatsapp: text(body.partner2Whatsapp),
+          partner2Email: text(body.partner2Email),
+          partner2Goal: text(body.partner2Goal),
+          promoCode: promoCodeUsed,
+          ...acceptance,
+        },
+      });
+      return NextResponse.json({ gateway: 'payglocal', ...pgOrder });
+    }
+
     // Order tags carry what the webhook needs to activate the plan if the browser never comes
     // back. Cashfree rejects empty tag values, caps each at 255 chars and allows at most 10.
     const tags: Record<string, string> = {
@@ -140,7 +163,7 @@ export async function POST(request: NextRequest) {
       mode: cashfreeMode,
     });
   } catch (error: any) {
-    console.error('Cashfree create order error:', error?.body || error);
+    console.error('Create payment order error:', error?.body || error);
     return NextResponse.json(
       { error: 'Failed to create payment order' },
       { status: 500 }

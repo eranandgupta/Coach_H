@@ -528,6 +528,23 @@ model AnnouncementMessage {
   @@index([sortOrder])
 }
 
+// Orders sent to a gateway that can't carry our own metadata (PayGlocal). Written before the client
+// is redirected, so the plan can be activated even if their browser never comes back.
+model PaymentOrder {
+  id         String   @id @db.VarChar(50) // our order id = PayGlocal's merchantTxnId
+  gateway    String   @db.VarChar(20)
+  gatewayRef String?  @db.VarChar(100) // PayGlocal gid
+  status     String   @default("pending") @db.VarChar(20) // pending | paid | failed
+  planId     Int
+  email      String
+  amount     Decimal  @db.Decimal(10, 2)
+  details    String   @db.Text // JSON: name, phone, goal, notes, promo code, terms acceptance
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([gateway, status, createdAt])
+}
+
 model SiteSetting {
   id        Int      @id @default(autoincrement())
   key       String   @unique

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { cronAuthError } from '@/lib/cronAuth';
 import { reconcileSubscriptions } from '@/lib/subscriptionService';
 import { syncPlanPrices } from '@/lib/planPriceSync';
+import { settlePendingPayglocalOrders } from '@/lib/payglocalOrders';
 
 // Daily (vercel.json): settles every client's stored subscription status, including clients who
 // never log in — overdue pauses auto-resume, ended plans expire, Elite plans out of sessions
@@ -23,7 +24,12 @@ export async function GET(request: NextRequest) {
       return [];
     });
     if (priceChanges.length) console.log('Plan prices synced:', priceChanges);
-    return NextResponse.json({ success: true, ...result, pricesSynced: priceChanges.length, timestamp: new Date().toISOString() });
+    // Safety net for clients who paid on PayGlocal but never came back to the site.
+    const payglocal = await settlePendingPayglocalOrders().catch((e) => {
+      console.error('PayGlocal settle failed:', e);
+      return null;
+    });
+    return NextResponse.json({ success: true, ...result, payglocal, pricesSynced: priceChanges.length, timestamp: new Date().toISOString() });
   } catch (error) {
     console.error('Subscription reconcile failed:', error);
     return NextResponse.json({ error: 'Reconcile failed' }, { status: 500 });

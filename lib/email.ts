@@ -176,6 +176,8 @@ export async function sendPaymentReceiptEmail(data: {
   termsVersion?: string | null;
   termsAcceptedAt?: string | null;
   checkoutIp?: string | null;
+  /** Shown as "Payment Via". Defaults to Cashfree. */
+  gateway?: string;
 }) {
   const transporter = createTransporter();
 
@@ -241,7 +243,7 @@ export async function sendPaymentReceiptEmail(data: {
               </tr>
               <tr>
                 <td style="padding: 8px 0; color: #6b7280;">Payment Via</td>
-                <td style="padding: 8px 0; color: #111827;">Cashfree (Online)</td>
+                <td style="padding: 8px 0; color: #111827;">${data.gateway || 'Cashfree'} (Online)</td>
               </tr>
               <tr style="border-top: 2px solid #e5e7eb;">
                 <td style="padding: 14px 0 8px 0; color: #1e3a8a; font-weight: bold; font-size: 16px;">Amount Paid</td>
@@ -384,6 +386,7 @@ export async function sendMembershipExpiryReminder(data: {
 // so no paying client is silently left without access. Best-effort: never throws.
 export async function sendPaymentFulfilmentAlert(data: {
   source: 'verify' | 'webhook';
+  gateway?: string;
   paymentId: string;
   orderId: string;
   customerEmail: string;
@@ -399,8 +402,8 @@ export async function sendPaymentFulfilmentAlert(data: {
       to,
       subject: `⚠️ PAID but NOT activated — ${data.customerEmail}`,
       text: [
-        'A Cashfree payment was received but the account/subscription could not be created.',
-        'Cashfree will retry the webhook automatically; if the client still has no access,',
+        `A ${data.gateway || 'Cashfree'} payment was received but the account/subscription could not be created.`,
+        'It will be retried automatically; if the client still has no access,',
         'add them manually from Admin → Clients.',
         '',
         `Source:     ${data.source}`,

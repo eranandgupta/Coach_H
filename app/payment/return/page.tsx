@@ -6,8 +6,9 @@ import { useSearchParams } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 
 /**
- * Cashfree sends clients here when its popup can't open (Instagram / WhatsApp in-app browsers).
- * The order's tags hold the plan and email, so /api/payment/verify can activate it from the ID alone.
+ * Cashfree sends clients here when its popup can't open (Instagram / WhatsApp in-app browsers);
+ * PayGlocal always does. Our PayGlocal order ids start with CHG, Cashfree ones with CH_.
+ * The saved order holds the plan and email, so /api/payment/verify can activate it from the ID alone.
  */
 function PaymentReturn() {
   const orderId = useSearchParams().get('order_id') || '';
@@ -20,7 +21,7 @@ function PaymentReturn() {
       setMessage('No order was found in this link.');
       return;
     }
-    fetch('/api/payment/verify', {
+    fetch(orderId.startsWith('CHG') ? '/api/payment/payglocal/verify' : '/api/payment/verify', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ orderId }),
