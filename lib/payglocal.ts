@@ -1,11 +1,16 @@
 import crypto from 'crypto';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
 import type { AuthUser } from './middleware';
 
 /**
  * PayGlocal (PayCollect hosted checkout) REST helpers: the second, international-card gateway.
  * Docs: https://payglocal.in/docs/llms.txt
  *
- * Env:
+ * Settings, from the environment or else from ~/payglocal/settings.env on the server (KEY=value lines,
+ * chmod 600, outside public_html). Hostinger's API can only replace every env var at once, so the live
+ * site uses the file. It is read on each call: edits apply without a restart.
  *   PAYGLOCAL_ENABLED         "true" shows the option to everyone, "admin" only to a signed-in admin
  *                             (for a live test). Anything else hides it and create-order refuses it.
  *   PAYGLOCAL_ENV             "production" or "sandbox" (default: sandbox, so a missing var never charges)
@@ -16,13 +21,31 @@ import type { AuthUser } from './middleware';
  *   PAYGLOCAL_PUBLIC_KEY_ID   part before the first "_" in that file's name
  */
 
+function fileSettings(): Record<string, string> {
+  try {
+    const text = fs.readFileSync(path.join(os.homedir(), 'payglocal', 'settings.env'), 'utf8');
+    return Object.fromEntries(
+      text.split('\n').flatMap((line) => {
+        const m = line.match(/^(PAYGLOCAL_[A-Z_]+)=(.*)$/);
+        return m ? [[m[1], m[2].trim()]] : [];
+      })
+    );
+  } catch {
+    return {}; // no file: PayGlocal is simply not set up here
+  }
+}
+
+export function payglocalSetting(name: string): string | undefined {
+  return process.env[name]?.trim() || fileSettings()[name] || undefined;
+}
+
 export function payglocalAvailableTo(user: AuthUser | null): boolean {
-  const flag = process.env.PAYGLOCAL_ENABLED?.trim();
+  const flag = payglocalSetting('PAYGLOCAL_ENABLED');
   return flag === 'true' || (flag === 'admin' && user?.role === 'admin');
 }
 
 const baseUrl = () =>
-  process.env.PAYGLOCAL_ENV === 'production' ? 'https://api.prod.payglocal.in' : 'https://api.uat.payglocal.in';
+  payglocalSetting('PAYGLOCAL_ENV') === 'production' ? 'https://api.prod.payglocal.in' : 'https://api.uat.payglocal.in';
 
 const TOKEN_LIFETIME_MS = 300_000;
 
@@ -33,7 +56,7 @@ export class PayglocalError extends Error {
 }
 
 function env(name: string): string {
-  const value = process.env[name]?.trim();
+  const value = payglocalSetting(name);
   if (!value) throw new Error(`${name} not configured`);
   return value;
 }

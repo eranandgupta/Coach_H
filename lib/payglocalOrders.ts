@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import { prisma } from './prisma';
 import { hashPassword } from './auth';
 import { sendCredentialsEmail, sendPaymentFulfilmentAlert, sendPaymentReceiptEmail } from './email';
-import { getPayglocalStatus, initiatePayglocalPayment } from './payglocal';
+import { getPayglocalStatus, initiatePayglocalPayment, payglocalSetting } from './payglocal';
 import { getSaleBonusDays } from './sale';
 import { createOrRenewSubscription, isDuplicatePaymentError, runPaymentTransaction } from './subscriptionService';
 
@@ -221,7 +221,7 @@ export async function fulfilPayglocalOrder(orderId: string, source: 'verify' | '
 
 /** Re-checks recent unfinished orders. Run by the reconcile cron. */
 export async function settlePendingPayglocalOrders() {
-  if (!process.env.PAYGLOCAL_MERCHANT_ID) return null; // not set up on this server
+  if (!payglocalSetting('PAYGLOCAL_MERCHANT_ID')) return null; // not set up on this server
   const orders = await prisma.paymentOrder.findMany({
     where: {
       gateway: GATEWAY,
