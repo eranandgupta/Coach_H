@@ -23,25 +23,12 @@ export default function GatewayPicker({
   disabled,
   international,
 }: {
-  /** Client is outside India: PayGlocal is listed first. Otherwise it sits behind a small link. */
+  /** Client is outside India: PayGlocal is listed first. Otherwise Cashfree is. */
   international: boolean;
   value: Gateway;
   onChange: (gateway: Gateway) => void;
   disabled?: boolean;
 }) {
-  if (!international && value === 'cashfree') {
-    return (
-      <button
-        type="button"
-        disabled={disabled}
-        onClick={() => onChange('payglocal')}
-        className="text-sm text-brand-blue hover:underline disabled:opacity-50"
-      >
-        Paying with a card issued outside India?
-      </button>
-    );
-  }
-
   return (
     <fieldset disabled={disabled} className="space-y-2">
       <legend className="text-white font-semibold text-sm mb-2">Payment method</legend>
