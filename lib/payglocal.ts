@@ -23,7 +23,8 @@ import type { AuthUser } from './middleware';
 
 function fileSettings(): Record<string, string> {
   try {
-    const text = fs.readFileSync(path.join(os.homedir(), 'payglocal', 'settings.env'), 'utf8');
+    // Not os.homedir(): Hostinger starts the app with HOME set to the domain's folder.
+    const text = fs.readFileSync(path.join(os.userInfo().homedir, 'payglocal', 'settings.env'), 'utf8');
     return Object.fromEntries(
       text.split('\n').flatMap((line) => {
         const m = line.match(/^(PAYGLOCAL_[A-Z_]+)=(.*)$/);
