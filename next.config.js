@@ -271,6 +271,19 @@ const nextConfig = {
       },
       // Food DB v6 merged the duplicate "brown-bread" entry into "bread-brown"
       { source: '/calories/brown-bread', destination: '/calories/bread-brown', permanent: true },
+      // Addresses that articles link to but that never existed: send them to the real post
+      ...[
+        ['how-to-lose-weight-without-going-to-gym', 'how-to-lose-weight-without-going-to-the-gym'],
+        ['how-much-protein-per-day-india', 'how-much-protein-per-day-indian-guide-to-muscle-fat-loss'],
+        ['how-many-steps-per-day-to-lose-weight', 'how-many-steps-a-day-to-lose-weight-india-guide'],
+        ['how-much-does-online-fitness-coach-cost-in-india', 'how-much-does-an-online-fitness-coach-cost-in-india'],
+        ['best-time-to-workout-morning-vs-evening', 'best-time-to-work-out-morning-vs-evening-india-guide'],
+        ['best-workout-schedule-for-working-professionals-india', 'best-workout-schedule-for-working-professionals-in-india'],
+        ['indian-vegetarian-bodybuilding-complete-protein-workout-guide', 'indian-vegetarian-bodybuilding-complete-protein-and-workout-guide'],
+        ['beginners-guide-to-protein-supplements-in-india', 'beginner-s-guide-to-protein-supplements-in-india'],
+        ['pcos-weight-loss-diet-exercise-plan-indian-women', 'pcos-weight-loss-diet-exercise-plan-for-indian-women'],
+        ['health-revolution-sale-july', 'from-awareness-to-action-the-health-revolution-sale-is-here'],
+      ].map(([from, to]) => ({ source: `/blog/${from}`, destination: `/blog/${to}`, permanent: true })),
     ];
   },
   async headers() {

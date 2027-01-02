@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     default: 'Coach Himanshu | NASM Certified Online Fitness Coach & Personal Trainer India',
     template: '%s | Coach Himanshu',
   },
-  description: `Transform your body with NASM Certified Fitness Coach Himanshu. Get personalized online workout plans, custom meal plans, WhatsApp support & expert nutrition guidance — delivered online to clients in India and worldwide. 1000+ transformations. Affordable coaching starting at ${formatINR(LOWEST_PLAN_PRICE)}/month.`,
+  description: `Online fitness coaching in India and worldwide with NASM-certified Coach Himanshu: workout plan, diet plan and WhatsApp support from ${formatINR(LOWEST_PLAN_PRICE)}.`,
   applicationName: 'Coach Himanshu',
   keywords: [
     'online fitness coach India',

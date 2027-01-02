@@ -25,7 +25,7 @@ const PAGE_URL = 'https://coachhimanshu.com/online-personal-trainer';
 export const metadata: Metadata = {
   title: 'Online Personal Trainer — Live 1-on-1, Worldwide',
   description:
-    `Train live 1-on-1 with Coach Himanshu, a NASM-certified online personal trainer. Real-time form correction, personalised Indian diet plan, sessions in your time zone: USA, UK, Canada, UAE, Australia, India. Packages from ${formatINR(LOWEST_ELITE_PRICE)}.`,
+    `Train live over video, 1-on-1, with NASM-certified Coach Himanshu. Form correction, diet plan and sessions in your time zone. From ${formatINR(LOWEST_ELITE_PRICE)}.`,
   keywords: [
     'online personal trainer',
     'live 1 on 1 personal training',

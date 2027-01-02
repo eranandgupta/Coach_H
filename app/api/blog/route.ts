@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/middleware';
 import { sendPushToAllClients } from '@/lib/push';
@@ -113,6 +114,7 @@ export async function POST(request: NextRequest) {
 
     // Send push notification if blog is published
     if (published) {
+      revalidatePath('/blog');
       // Tell Bing/Copilot/DuckDuckGo/Yandex about the new URL straight away.
       pingIndexNow([`/blog/${slug}`, '/blog', '/sitemap/1.xml']);
       try {

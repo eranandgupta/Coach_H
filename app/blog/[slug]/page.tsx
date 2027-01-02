@@ -39,15 +39,15 @@ const SEO_LINK_MAP: { keyword: RegExp; href: string; title: string }[] = [
   { keyword: /\bmuscle gain\b/i, href: '/#plans', title: 'Explore Muscle Gain Plans' },
   { keyword: /\btransformation\b/i, href: '/about', title: 'See Transformations' },
   // Expanded SEO links
-  { keyword: /\bprotein supplement\b/i, href: '/blog/beginners-guide-to-protein-supplements-in-india', title: 'Protein Supplements Guide' },
-  { keyword: /\bweight loss\b/i, href: '/blog/how-to-lose-weight-without-going-to-gym', title: 'Weight Loss Guide' },
+  { keyword: /\bprotein supplement\b/i, href: '/blog/beginner-s-guide-to-protein-supplements-in-india', title: 'Protein Supplements Guide' },
+  { keyword: /\bweight loss\b/i, href: '/blog/how-to-lose-weight-without-going-to-the-gym', title: 'Weight Loss Guide' },
   { keyword: /\bbody transformation\b/i, href: '/blog/complete-guide-to-body-transformation-in-90-days', title: 'Body Transformation Guide' },
   { keyword: /\b90 day\b/i, href: '/blog/complete-guide-to-body-transformation-in-90-days', title: '90-Day Transformation Guide' },
   { keyword: /\bonline trainer\b/i, href: '/blog/online-personal-trainer-vs-gym-trainer-which-is-better', title: 'Online vs Gym Trainer' },
   { keyword: /\bgym trainer\b/i, href: '/blog/online-personal-trainer-vs-gym-trainer-which-is-better', title: 'Online vs Gym Trainer' },
   { keyword: /\bpre workout meal\b/i, href: '/blog/best-pre-and-post-workout-meals-for-indian-diet', title: 'Best Pre-Workout Meals' },
   { keyword: /\bpost workout meal\b/i, href: '/blog/best-pre-and-post-workout-meals-for-indian-diet', title: 'Best Post-Workout Meals' },
-  { keyword: /\bcoaching cost\b/i, href: '/blog/how-much-does-online-fitness-coach-cost-in-india', title: 'Online Coaching Cost Guide' },
+  { keyword: /\bcoaching cost\b/i, href: '/blog/how-much-does-an-online-fitness-coach-cost-in-india', title: 'Online Coaching Cost Guide' },
   { keyword: /\bNASM certification\b/i, href: '/blog/what-nasm-certification-means-for-your-fitness-coach', title: 'NASM Certification Guide' },
   { keyword: /\bNASM certified\b/i, href: '/blog/what-nasm-certification-means-for-your-fitness-coach', title: 'NASM Certification Guide' },
   { keyword: /\bclient results\b/i, href: '/blog/real-client-transformation-how-consistent-coaching-changes-lives', title: 'Client Transformation Results' },
@@ -164,6 +164,23 @@ const addSeoLinks = (html: string): string => {
   return result;
 };
 
+const STOP_WORDS = new Set('about actually after best complete explained from guide have india indian most people that their them these this truth what when which with your'.split(' '));
+const titleWords = (title: string) =>
+  new Set((title.toLowerCase().match(/[a-z0-9]{3,}/g) ?? []).filter((w) => !STOP_WORDS.has(w)));
+
+/** Posts sharing the most title words, rarer words counting more. Ties keep newest first. */
+function pickRelated<T extends { title: string }>(title: string, others: T[], count: number): T[] {
+  const mine = titleWords(title);
+  const words = others.map((o) => titleWords(o.title));
+  const score = (set: Set<string>) =>
+    Array.from(set).reduce((sum, w) => (mine.has(w) ? sum + 1 / words.filter((x) => x.has(w)).length : sum), 0);
+  return others
+    .map((post, i) => ({ post, score: score(words[i]) }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, count)
+    .map((x) => x.post);
+}
+
 interface Props {
   params: { slug: string };
 }
@@ -178,7 +195,7 @@ export default async function BlogPostPage({ params }: Props) {
     notFound();
   }
 
-  const relatedPosts = await prisma.blogPost.findMany({
+  const otherPosts = await prisma.blogPost.findMany({
     where: {
       published: true,
       slug: { not: params.slug },
@@ -192,9 +209,9 @@ export default async function BlogPostPage({ params }: Props) {
       readTime: true,
       publishedAt: true,
     },
-    take: 3,
     orderBy: { publishedAt: 'desc' },
   });
+  const relatedPosts = pickRelated(post.title, otherPosts, 3);
 
   // Full-document posts carry their own stylesheet: keep only the body and scope that CSS to
   // the article so it can't restyle the navbar / Explore More / footer (lib/blogHtml.ts).

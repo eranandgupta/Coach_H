@@ -150,7 +150,7 @@ export const PT_FAQS: PTFaq[] = [
 export function ptCityMeta(city: CityData): { title: string; description: string } {
   return {
     title: `Online Personal Trainer in ${city.name} — Live 1-on-1 Training`,
-    description: `Get a live 1-on-1 online personal trainer in ${city.name}. Real-time form correction over video, a personalised Indian diet plan around ${city.name} foods, and flexible sessions — no commute, no ${city.name} gym premium. Packages from ${formatINR(LOWEST_ELITE_PRICE)}.`,
+    description: `Live 1-on-1 online personal trainer for ${city.name}: form correction over video and a diet plan around ${city.name} food. Packages from ${formatINR(LOWEST_ELITE_PRICE)}.`,
   };
 }
 
