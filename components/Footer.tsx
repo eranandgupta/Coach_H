@@ -28,6 +28,7 @@ const GROUPS: FooterGroup[] = [
       { href: '/couples-personal-trainer', label: 'Couples Trainer' },
       { href: '/hindi-speaking-personal-trainer', label: 'Hindi-Speaking Trainer' },
       { href: '/vegetarian-personal-trainer', label: 'Vegetarian & Jain Trainer' },
+      { href: '/glp-1-personal-trainer', label: 'Training on GLP-1 Medicines' },
       { href: '/new-year-personal-trainer', label: 'New Year 1:1 Trainer' },
     ],
   },

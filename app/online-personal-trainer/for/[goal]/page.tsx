@@ -318,6 +318,7 @@ export default function GoalPersonalTrainerPage({ params }: { params: { goal: st
             {conditionSiblings.map((s) => (
               <Link key={s.slug} href={`/online-personal-trainer/for/${s.slug}`} className="hover:text-brand-blue transition-colors">For {s.name}</Link>
             ))}
+            <Link href="/glp-1-personal-trainer" className="hover:text-brand-blue transition-colors">On GLP-1 medicines</Link>
           </div>
 
           <p className="text-gray-500 text-sm mb-4">Popular cities for live 1:1 training:</p>

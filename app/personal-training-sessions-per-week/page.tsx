@@ -204,6 +204,7 @@ export default function SessionsPerWeekPage() {
               <Link href="/online-vs-in-person-personal-trainer" className="text-brand-blue hover:text-brand-gold">Online vs in-person trainer</Link>
               <Link href="/online-personal-training-first-session" className="text-brand-blue hover:text-brand-gold">What to expect in your first session</Link>
               <Link href="/online-personal-trainer-cost" className="text-brand-blue hover:text-brand-gold">Cost in your currency</Link>
+              <Link href="/glp-1-personal-trainer" className="text-brand-blue hover:text-brand-gold">Training on a GLP-1 medicine</Link>
             </div>
           </div>
         </div>

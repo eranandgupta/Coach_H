@@ -408,6 +408,7 @@ function getInternationalPages(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/new-year-fitness-resolutions`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
     { url: `${baseUrl}/online-personal-trainer-cost`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
     { url: `${baseUrl}/vegetarian-personal-trainer`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${baseUrl}/glp-1-personal-trainer`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${baseUrl}/couples-personal-trainer`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
     { url: `${baseUrl}/online-personal-training-first-session`, lastModified: now, changeFrequency: 'monthly', priority: 0.85 },
     { url: `${baseUrl}/personal-training-offer`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },

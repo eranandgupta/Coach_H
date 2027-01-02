@@ -17,6 +17,7 @@ import { COMPARE_BASE, FOOD_PAIRS, answerSentence, bottomLine, getPairBySlug, pa
 import { FOOD_LISTS, LISTS_BASE, listFaqs } from '@/lib/foodLists';
 import { LOWEST_ELITE_PRICE, formatINR } from '@/lib/pricing';
 import { PT_CONDITIONS } from '@/lib/ptConditions';
+import { ADVISORY, GLP1_URL, TREX, glp1Faqs } from '@/lib/glp1Trainer';
 
 // Dynamic /llms-full.txt — the detailed AI-discovery document. The pricing
 // breakdown and blog count are GENERATED from lib/plans.ts and the BlogPost DB
@@ -291,6 +292,11 @@ ${tools}
 Coach Himanshu is a fitness coach, not a doctor. Live 1:1 coaching works alongside medical care and does not diagnose or treat any condition.
 
 ${PT_CONDITIONS.map((c) => `### ${c.name}\nhttps://coachhimanshu.com/online-personal-trainer/for/${c.slug}\n${c.intro}\nSources: ${Array.from(new Set(c.health?.evidence.map((e) => `${e.source} (${e.url})`))).join('; ')}`).join('\n\n')}
+
+### Training on a GLP-1 medicine (Ozempic, Wegovy, Mounjaro, Zepbound)
+${GLP1_URL}
+${glp1Faqs().map((f) => `Q: ${f.question}\nA: ${f.answer}`).join('\n\n')}
+Sources: ${TREX.cite} (${TREX.url}); ${ADVISORY.cite} (${ADVISORY.url})
 
 ## New Year Fitness Plan ${NY_YEAR}
 A free 12-week resolution plan by Coach Himanshu. Weight loss at 0.5–1 kg a week. Research figures are taken from the study abstracts: Norcross, Mrykalo & Blagys 2002 (doi:10.1002/jclp.1151) and Oscarsson et al. 2020 (doi:10.1371/journal.pone.0234097).
