@@ -68,7 +68,8 @@ export async function POST(request: NextRequest) {
       if (!promo.ok) {
         return NextResponse.json({ error: promo.error }, { status: promo.status });
       }
-      lowestPrice = salePrice - promoDiscount(promo.promoCode.discountType, promo.promoCode.discountValue, salePrice);
+      // Off the price this client sees: the loyalty price if they have one, else the sale price.
+      lowestPrice -= promoDiscount(promo.promoCode.discountType, promo.promoCode.discountValue, lowestPrice);
       promoCodeUsed = promo.promoCode.code;
     }
 

@@ -38,6 +38,10 @@ export default function RenewModal({ isOpen, onClose, user, onRenewed }: RenewMo
   const [processing, setProcessing] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState('');
+  const [promoInput, setPromoInput] = useState('');
+  const [promo, setPromo] = useState<{ code: string; discount: number; total: number } | null>(null);
+  const [promoError, setPromoError] = useState('');
+  const [checkingPromo, setCheckingPromo] = useState(false);
   const loyaltyPrices = useLoyaltyPrices(isOpen);
   const [chosenGateway, setGateway] = useState<Gateway | null>(null);
   const payglocalAvailable = usePayglocalOption(isOpen);
@@ -63,6 +67,9 @@ export default function RenewModal({ isOpen, onClose, user, onRenewed }: RenewMo
     setDone(false);
     setError('');
     setSelectedId(null);
+    setPromoInput('');
+    setPromo(null);
+    setPromoError('');
     setLoadingPlans(true);
     fetch('/api/plans')
       .then((r) => r.json())
@@ -100,6 +107,37 @@ export default function RenewModal({ isOpen, onClose, user, onRenewed }: RenewMo
   const hasLoyalty = Object.keys(loyaltyPrices).length > 0;
   const orderedPlans = [...plans].sort((a, b) => Number(b.name in loyaltyPrices) - Number(a.name in loyaltyPrices));
 
+  const payable = selectedPlan ? promo?.total ?? priceOf(selectedPlan) : 0;
+
+  const selectPlan = (id: number) => {
+    setSelectedId(id);
+    setPromo(null); // the discount was worked out for the other plan
+    setPromoError('');
+  };
+
+  const applyPromo = async () => {
+    if (!selectedPlan || !promoInput.trim()) return;
+    setCheckingPromo(true);
+    setPromoError('');
+    try {
+      const res = await fetch('/api/promo-codes/validate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${localStorage.getItem('token') ?? ''}`,
+        },
+        body: JSON.stringify({ code: promoInput, cartTotal: priceOf(selectedPlan), planName: selectedPlan.name }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      setPromo({ code: data.promoCode.code, discount: data.discountAmount, total: data.finalAmount });
+    } catch (err: any) {
+      setPromoError(err?.message || 'Could not check this code. Please try again.');
+    } finally {
+      setCheckingPromo(false);
+    }
+  };
+
   const handlePay = async () => {
     if (!selectedPlan || !user?.email) return;
     setError('');
@@ -113,7 +151,8 @@ export default function RenewModal({ isOpen, onClose, user, onRenewed }: RenewMo
         },
         body: JSON.stringify({
           gateway,
-          amount: priceOf(selectedPlan),
+          amount: payable,
+          promoCode: promo?.code ?? null,
           planId: selectedPlan.id,
           planName: selectedPlan.name,
           name: user.name || '',
@@ -163,6 +202,13 @@ export default function RenewModal({ isOpen, onClose, user, onRenewed }: RenewMo
             return;
           }
           throw new Error(errData.error || 'Verification failed');
+        }
+        if (promo) {
+          fetch('/api/promo-codes/apply', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code: promo.code }),
+          }).catch(() => {});
         }
         setDone(true);
         setProcessing(false);
@@ -256,7 +302,8 @@ export default function RenewModal({ isOpen, onClose, user, onRenewed }: RenewMo
                         <button
                           key={p.id}
                           type="button"
-                          onClick={() => setSelectedId(p.id)}
+                          onClick={() => selectPlan(p.id)}
+                          disabled={processing || checkingPromo}
                           aria-pressed={active}
                           className={`w-full flex items-center justify-between px-4 py-3 rounded-xl border text-left transition-all ${
                             active
@@ -294,6 +341,55 @@ export default function RenewModal({ isOpen, onClose, user, onRenewed }: RenewMo
                   </div>
                 )}
 
+                {selectedPlan && (
+                  <div className="mb-4">
+                    {promo ? (
+                      <div className="flex items-center justify-between gap-3 rounded-xl border border-green-500/30 bg-green-500/10 px-4 py-2">
+                        <p className="text-sm text-green-400">
+                          <span className="font-semibold">{promo.code}</span>: {formatINR(promo.discount)} off
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setPromo(null)}
+                          disabled={processing}
+                          className="min-h-[44px] px-2 text-sm text-gray-300 underline disabled:opacity-40"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ) : (
+                      <form
+                        className="flex gap-2"
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          applyPromo();
+                        }}
+                      >
+                        <input
+                          type="text"
+                          value={promoInput}
+                          onChange={(e) => {
+                            setPromoInput(e.target.value.toUpperCase());
+                            setPromoError('');
+                          }}
+                          placeholder="Promo code"
+                          aria-label="Promo code"
+                          disabled={processing || checkingPromo}
+                          className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-base text-white placeholder-gray-500 focus:border-brand-blue focus:outline-none"
+                        />
+                        <button
+                          type="submit"
+                          disabled={processing || checkingPromo || !promoInput.trim()}
+                          className="min-h-[44px] rounded-xl border border-white/20 px-5 text-sm font-semibold text-white hover:bg-white/5 disabled:opacity-40"
+                        >
+                          {checkingPromo ? 'Checking' : 'Apply'}
+                        </button>
+                      </form>
+                    )}
+                    {promoError && <p role="alert" className="mt-2 text-xs leading-relaxed text-red-400">{promoError}</p>}
+                  </div>
+                )}
+
                 {payglocalAvailable && (
                   <div className="mb-4">
                     <GatewayPicker international={international} value={gateway} onChange={setGateway} disabled={processing} />
@@ -315,7 +411,7 @@ export default function RenewModal({ isOpen, onClose, user, onRenewed }: RenewMo
                 <button
                   type="button"
                   onClick={handlePay}
-                  disabled={!selectedPlan || processing}
+                  disabled={!selectedPlan || processing || checkingPromo}
                   className={`w-full py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2 ${
                     !selectedPlan || processing
                       ? 'bg-white/[0.06] text-gray-500 cursor-not-allowed'
@@ -327,7 +423,7 @@ export default function RenewModal({ isOpen, onClose, user, onRenewed }: RenewMo
                       <Loader2 className="animate-spin" size={18} /> Processing…
                     </>
                   ) : selectedPlan ? (
-                    `Pay ${formatINR(priceOf(selectedPlan))} & Renew`
+                    `Pay ${formatINR(payable)} & Renew`
                   ) : (
                     'Select a plan'
                   )}

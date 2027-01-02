@@ -131,7 +131,7 @@ export interface SaleDefinition {
   bonusDays?: PlanTable;
   /** Coupon-only (spin wheel) sale: no automatic discount. */
   couponOnly?: boolean;
-  /** One offer per purchase: promo codes are refused while this sale runs. */
+  /** Promo codes are refused while this sale runs, except codes the coach marked "Works during sales". */
   noCoupons?: boolean;
   /** Extra reward for existing clients (checked server-side in lib/loyalty.ts). */
   loyalty?: LoyaltyOffer;

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/middleware';
-import { findPromoCode, normalizePromoCode } from '@/lib/promo';
+import { requireCoachOrAdmin } from '@/lib/middleware';
+import { findPromoCode, normalizePromoCode, promoIdsInSales, setPromoWorksInSales } from '@/lib/promo';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,7 +23,11 @@ async function getHandler(request: NextRequest, context: any) {
       },
     });
 
-    return NextResponse.json({ promoCodes }, { status: 200 });
+    const inSales = await promoIdsInSales();
+    return NextResponse.json(
+      { promoCodes: promoCodes.map((p) => ({ ...p, worksInSales: inSales.has(p.id) })) },
+      { status: 200 }
+    );
   } catch (error) {
     console.error('List promo codes error:', error);
     return NextResponse.json(
@@ -47,12 +51,21 @@ async function postHandler(request: NextRequest, context: any) {
       applicablePlans,
       targetUserId,
       broadcast,
+      worksInSales,
     } = body;
 
     const cleanCode = code ? normalizePromoCode(code) : '';
     if (!cleanCode || !discountType || discountValue === undefined) {
       return NextResponse.json(
         { error: 'Code, discount type, and discount value are required' },
+        { status: 400 }
+      );
+    }
+
+    const value = Number(discountValue);
+    if (!['percentage', 'fixed'].includes(discountType) || !(value > 0) || (discountType === 'percentage' && value >= 100)) {
+      return NextResponse.json(
+        { error: 'Enter a percentage from 1 to 99, or a fixed amount above ₹0' },
         { status: 400 }
       );
     }
@@ -72,9 +85,12 @@ async function postHandler(request: NextRequest, context: any) {
       data: {
         code: cleanCode,
         discountType,
-        discountValue: parseFloat(discountValue),
+        discountValue: value,
         maxUses: maxUses ? parseInt(maxUses) : null,
-        expiryDate: expiryDate ? new Date(expiryDate) : null,
+        // A plain date means the code works until the end of that day in India.
+        expiryDate: expiryDate
+          ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(expiryDate) ? `${expiryDate}T23:59:59+05:30` : expiryDate)
+          : null,
         description: description || null,
         applicablePlans: Array.isArray(applicablePlans)
           ? JSON.stringify(applicablePlans)
@@ -85,6 +101,7 @@ async function postHandler(request: NextRequest, context: any) {
         broadcast: broadcast === undefined ? true : Boolean(broadcast),
       },
     });
+    if (worksInSales === true) await setPromoWorksInSales(promoCode.id, true);
 
     return NextResponse.json({ promoCode }, { status: 201 });
   } catch (error) {
@@ -93,6 +110,23 @@ async function postHandler(request: NextRequest, context: any) {
       { error: 'Internal server error' },
       { status: 500 }
     );
+  }
+}
+
+// PATCH - Turn "Works during sales" on or off for an existing code
+async function patchHandler(request: NextRequest) {
+  try {
+    const { id, worksInSales } = await request.json();
+    if (!Number.isInteger(id) || typeof worksInSales !== 'boolean') {
+      return NextResponse.json({ error: 'Promo code ID and worksInSales are required' }, { status: 400 });
+    }
+    const exists = await prisma.promoCode.findUnique({ where: { id }, select: { id: true } });
+    if (!exists) return NextResponse.json({ error: 'This promo code no longer exists' }, { status: 404 });
+    await setPromoWorksInSales(id, worksInSales);
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error('Update promo code error:', error);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
 
@@ -112,6 +146,7 @@ async function deleteHandler(request: NextRequest, context: any) {
     await prisma.promoCode.delete({
       where: { id: parseInt(id) },
     });
+    await setPromoWorksInSales(parseInt(id), false);
 
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
@@ -123,6 +158,7 @@ async function deleteHandler(request: NextRequest, context: any) {
   }
 }
 
-export const GET = requireAdmin(getHandler);
-export const POST = requireAdmin(postHandler);
-export const DELETE = requireAdmin(deleteHandler);
+export const GET = requireCoachOrAdmin(getHandler);
+export const POST = requireCoachOrAdmin(postHandler);
+export const PATCH = requireCoachOrAdmin(patchHandler);
+export const DELETE = requireCoachOrAdmin(deleteHandler);

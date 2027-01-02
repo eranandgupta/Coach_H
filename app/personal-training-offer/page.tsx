@@ -50,7 +50,7 @@ function faqs(sale: SaleDefinition | null, rows: OfferRow[]) {
   if (sale?.noCoupons) {
     list.push({
       question: 'Can I use a promo code with the offer?',
-      answer: `No. Promo codes cannot be combined with ${saleName(sale)} prices.`,
+      answer: `Usually not. A promo code comes off ${saleName(sale)} prices only if Coach Himanshu gave you one that works during sales.`,
     });
   }
   if (sale?.loyalty) {
@@ -230,7 +230,7 @@ export default function PersonalTrainingOfferPage() {
           <h2 className="text-2xl md:text-3xl font-bold text-white text-center mt-14 mb-3">Couple packages</h2>
           <p className="text-gray-400 text-center mb-8">Prices for two people sharing one session. <Link href="/couples-personal-trainer" className="text-brand-blue hover:text-brand-gold underline">How couple training works</Link></p>
           <OfferTable rows={couple} sale={sale} caption="Live 1:1 couple packages: offer prices" />
-          {sale?.noCoupons && <p className="text-center text-sm text-gray-500 mt-6">Promo codes cannot be combined with these prices.</p>}
+          {sale?.noCoupons && <p className="text-center text-sm text-gray-500 mt-6">Only promo codes marked by Coach Himanshu as working during sales can be added to these prices.</p>}
         </div>
       </section>
 

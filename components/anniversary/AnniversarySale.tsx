@@ -177,7 +177,7 @@ export default function AnniversarySale({ sale, onSeePlans, onLogin }: Props) {
             </div>
 
             <p className="mt-6 text-[13px] leading-relaxed text-gray-400">
-              Individual prices shown; couple rewards appear in your dashboard. One offer per purchase, not combinable with coupons.
+              Individual prices shown; couple rewards appear in your dashboard. Only promo codes your coach has allowed during sales can be added.
               Days left on your current plan are never lost.
             </p>
           </div>

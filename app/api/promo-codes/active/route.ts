@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { salesAnywhere } from '@/lib/pricing';
+import { promoIdsInSales } from '@/lib/promo';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,6 +15,8 @@ export async function GET() {
         isActive: true,
         // Coach can opt a code out of the public announcement bar at creation time.
         broadcast: true,
+        // Don't advertise a code that checkout would refuse during the current sale.
+        ...(salesAnywhere().some((s) => s.noCoupons) ? { id: { in: Array.from(await promoIdsInSales()) } } : {}),
         targetUserId: null,
         // Exclude personal one-time "Azaadi Spin" codes (prefix AZS) — these are
         // issued per-device by the spin wheel and must never be advertised publicly.

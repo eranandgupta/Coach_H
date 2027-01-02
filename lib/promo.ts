@@ -17,6 +17,21 @@ export function normalizePromoCode(code: string): string {
   return String(code).toUpperCase().replace(/\s+/g, '');
 }
 
+// "Works during sales" is one SiteSetting row per allowed code; no row means blocked in sales.
+const SALE_KEY = 'promo_sale:';
+
+/** Ids of the promo codes the coach allowed on top of sale prices. */
+export async function promoIdsInSales(): Promise<Set<number>> {
+  const rows = await prisma.siteSetting.findMany({ where: { key: { startsWith: SALE_KEY } }, select: { key: true } });
+  return new Set(rows.map((r) => Number(r.key.slice(SALE_KEY.length))));
+}
+
+export async function setPromoWorksInSales(id: number, on: boolean): Promise<void> {
+  const key = `${SALE_KEY}${id}`;
+  if (on) await prisma.siteSetting.upsert({ where: { key }, update: {}, create: { key, value: 'true' } });
+  else await prisma.siteSetting.deleteMany({ where: { key } });
+}
+
 /** Looser key for matching: look-alike characters (O/0, I/1/L) count as the same. */
 function promoMatchKey(code: string): string {
   return normalizePromoCode(code).replace(/0/g, 'O').replace(/[1L]/g, 'I');
@@ -70,19 +85,18 @@ export async function evaluatePromoCode(params: {
 }): Promise<PromoEvaluation> {
   const { code, cartTotal, planName, userId } = params;
 
-  const exclusive = salesAnywhere().find((s) => s.noCoupons);
-  if (exclusive) {
-    return {
-      ok: false,
-      error: `Coupons can't be combined with the sale price. Codes work again after ${exclusive.endDate ?? 'the sale'}.`,
-      status: 400,
-    };
-  }
-
   const promoCode = await findPromoCode(code);
 
   if (!promoCode) return { ok: false, error: 'Invalid promo code', status: 404 };
   if (!promoCode.isActive) return { ok: false, error: 'This promo code is no longer active', status: 400 };
+  const exclusive = salesAnywhere().find((s) => s.noCoupons);
+  if (exclusive && !(await promoIdsInSales()).has(promoCode.id)) {
+    return {
+      ok: false,
+      error: `This code can't be used with the sale price. It works again after ${exclusive.endDate ?? 'the sale'}.`,
+      status: 400,
+    };
+  }
   if (promoCode.expiryDate && new Date(promoCode.expiryDate) < new Date()) {
     return { ok: false, error: 'This promo code has expired', status: 400 };
   }
@@ -93,7 +107,13 @@ export async function evaluatePromoCode(params: {
     return { ok: false, error: `Minimum purchase amount of ₹${promoCode.minPurchaseAmount} required`, status: 400 };
   }
   if (promoCode.targetUserId && userId !== promoCode.targetUserId) {
-    return { ok: false, error: 'This promo code is not available for your account', status: 400 };
+    return {
+      ok: false,
+      error: userId
+        ? 'This promo code is not available for your account'
+        : 'This code was made for one client. Log in to your account first, then enter it again.',
+      status: 400,
+    };
   }
 
   if (promoCode.applicablePlans && planName) {

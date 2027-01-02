@@ -33,6 +33,7 @@ import {
   ChevronRight,
   Loader2,
   UserX,
+  Tag,
 } from 'lucide-react';
 import VideoLibrary from '@/components/VideoLibrary';
 import FunFactModal from '@/components/FunFactModal';
@@ -70,6 +71,7 @@ import { useChatDeepLink } from '@/lib/useChatDeepLink';
 import TrainerAssignmentModal from '@/components/forms/TrainerAssignmentModal';
 import TrainerManagementModal from '@/components/forms/TrainerManagementModal';
 import ManageTemplatesModal from '@/components/forms/ManageTemplatesModal';
+import PromoCodesModal from '@/components/admin/PromoCodesModal';
 
 // Simple prev/next pager for long lists.
 function Pager({ page, pageCount, onPage }: { page: number; pageCount: number; onPage: (p: number) => void }) {
@@ -145,6 +147,7 @@ export default function CoachDashboard() {
   });
   const [isTrainerAssignmentOpen, setIsTrainerAssignmentOpen] = useState(false);
   const [isTrainerManagementOpen, setIsTrainerManagementOpen] = useState(false);
+  const [isPromoCodesOpen, setIsPromoCodesOpen] = useState(false);
   const [isTemplatesModalOpen, setIsTemplatesModalOpen] = useState(false);
 
   const fetchEnrollments = async () => {
@@ -721,6 +724,15 @@ export default function CoachDashboard() {
               >
                 <Settings className="w-5 h-5" />
                 <span className="text-sm">Manage Trainer</span>
+              </motion.button>
+
+              <motion.button
+                whileTap={{ scale: 0.98 }}
+                onClick={() => setIsPromoCodesOpen(true)}
+                className="action-btn" data-tone="slate"
+              >
+                <Tag className="w-5 h-5" />
+                <span className="text-sm">Promo Codes</span>
               </motion.button>
             </div>
           </motion.div>
@@ -1403,6 +1415,12 @@ export default function CoachDashboard() {
       <TrainerManagementModal
         isOpen={isTrainerManagementOpen}
         onClose={() => setIsTrainerManagementOpen(false)}
+      />
+
+      <PromoCodesModal
+        open={isPromoCodesOpen}
+        onOpenChange={setIsPromoCodesOpen}
+        clients={clients.map((c) => ({ id: c.id, name: c.name || 'Unnamed', email: c.email }))}
       />
 
       {/* Chat Panel – Premium Right-Side Slide */}

@@ -246,12 +246,14 @@ const handleApplyPromo = async () => {
     }
 
     setIsValidatingPromo(true);
+    const token = localStorage.getItem('token');
     setPromoError('');
 
     try {
       const response = await fetch('/api/promo-codes/validate', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        // Signed-in clients can use codes made only for them.
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
         body: JSON.stringify({
           code: promoCode.toUpperCase().replace(/\s+/g, ''),
           cartTotal: getTotalPrice(),
@@ -322,7 +324,7 @@ const [isProcessingPayment, setIsProcessingPayment] = useState(false);
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...(gateway === 'payglocal' && token ? { Authorization: `Bearer ${token}` } : {}),
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({
           // PayGlocal leaves this page, so everything needed to activate the plan goes up front.
@@ -545,7 +547,7 @@ const [isProcessingPayment, setIsProcessingPayment] = useState(false);
 
                       {sale?.noCoupons && (
                         <div className="mt-6 border-t border-white/10 pt-6 text-sm leading-relaxed text-gray-300">
-                          <p>The sale price is already applied. It can&apos;t be combined with a coupon.</p>
+                          <p>The sale price is already applied. Only codes your coach has allowed during sales can be added to it.</p>
                           {sale.loyalty && (
                             <p className="mt-2">
                               Bought a plan before 20 December?{' '}
@@ -559,7 +561,7 @@ const [isProcessingPayment, setIsProcessingPayment] = useState(false);
                       )}
 
                       {/* Promo Code Section */}
-                      <div className={sale?.noCoupons ? 'hidden' : 'mt-6 pt-6 border-t border-white/10'}>
+                      <div className="mt-6 pt-6 border-t border-white/10">
                         <div className="flex items-center gap-2 mb-3">
                           <Tag className="w-5 h-5 text-brand-gold" />
                           <h3 className="text-white font-semibold">Have a Promo Code?</h3>

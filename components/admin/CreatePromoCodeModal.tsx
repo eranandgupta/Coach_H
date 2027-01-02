@@ -71,6 +71,7 @@ export default function CreatePromoCodeModal({
   const [targetClient, setTargetClient] = useState('');
   const [applicablePlans, setApplicablePlans] = useState<string[]>([]);
   const [broadcast, setBroadcast] = useState(true);
+  const [worksInSales, setWorksInSales] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -102,6 +103,7 @@ export default function CreatePromoCodeModal({
     setTargetClient('');
     setApplicablePlans([]);
     setBroadcast(true);
+    setWorksInSales(true);
     setError('');
   }
 
@@ -125,6 +127,7 @@ export default function CreatePromoCodeModal({
       if (description) body.description = description;
       if (targetClient && targetClient !== 'all') body.targetUserId = Number(targetClient);
       body.broadcast = broadcast;
+      body.worksInSales = worksInSales;
 
       const res = await fetch('/api/admin/promo-codes', {
         method: 'POST',
@@ -209,7 +212,8 @@ export default function CreatePromoCodeModal({
               onChange={(e) => setDiscountValue(e.target.value)}
               placeholder={discountType === 'percentage' ? 'e.g. 20' : 'e.g. 500'}
               required
-              min={0}
+              min={1}
+              max={discountType === 'percentage' ? 99 : undefined}
             />
           </div>
 
@@ -270,7 +274,27 @@ export default function CreatePromoCodeModal({
             </Select>
           </div>
 
-          <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
+          <div className="rounded-lg border border-white/10 bg-white/5 p-3">
+            <div className="flex items-start space-x-2">
+              <Checkbox
+                id="worksInSales"
+                checked={worksInSales}
+                onCheckedChange={(value) => setWorksInSales(value === true)}
+                className="mt-0.5"
+              />
+              <div className="space-y-0.5">
+                <Label htmlFor="worksInSales" className="text-sm font-medium cursor-pointer">
+                  Works during sales
+                </Label>
+                <p className="text-xs text-gray-400">
+                  The code comes off the sale price, so the client gets both discounts. Uncheck to
+                  block it while a sale is running.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-white/10 bg-white/5 p-3">
             <div className="flex items-start space-x-2">
               <Checkbox
                 id="broadcast"
@@ -282,7 +306,7 @@ export default function CreatePromoCodeModal({
                 <Label htmlFor="broadcast" className="text-sm font-medium cursor-pointer">
                   Broadcast on the announcement bar
                 </Label>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-gray-400">
                   Show this code publicly in the scrolling announcement bar. Uncheck for a private
                   code you share only with a specific person.
                 </p>
